@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080b12">
+<title>联机圆桌 · 选择版本 · 断线侦探社</title>
+<style>
+  :root{--bg:#080b12;--panel:#0f1520;--panel2:#131a27;--line:rgba(140,170,210,.16);--txt:#dbe6f7;--muted:#8fa0b8;
+        --dim:#63728a;--amber:#f2b53c;--teal:#2dd4bf;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{min-height:100vh;background:radial-gradient(1000px 560px at 20% -10%,#141c2e 0%,#080b12 62%);color:var(--txt);
+       font:14px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+       display:flex;align-items:center;justify-content:center;padding:26px 16px}
+  main{width:min(760px,100%)}
+  .kicker{font:10.5px/1 var(--mono);letter-spacing:2.2px;color:var(--amber);margin-bottom:14px}
+  h1{font-size:clamp(25px,5vw,34px);line-height:1.25;margin:0 0 8px;font-weight:800;letter-spacing:.3px}
+  h1 span{color:var(--amber)}
+  .lead{color:var(--muted);margin:0 0 20px;font-size:13.5px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  a.vercard{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit;border:1px solid var(--line);
+            border-radius:16px;padding:18px 18px 16px;background:linear-gradient(180deg,var(--panel2),var(--panel));transition:.16s}
+  a.vercard:hover{border-color:rgba(242,181,60,.55);transform:translateY(-2px)}
+  a.vercard.rec{border-color:rgba(242,181,60,.6);box-shadow:0 0 0 3px rgba(242,181,60,.1)}
+  .ic{width:38px;height:38px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;
+      font:800 12px/1 var(--mono);letter-spacing:.5px;color:#08110f;background:var(--amber);margin-bottom:4px}
+  a.vercard b{font-size:17px}
+  a.vercard span{color:var(--muted);font-size:12.8px;line-height:1.7}
+  a.vercard em{font-style:normal;color:var(--teal);font-weight:700;font-size:12.5px;margin-top:6px}
+  .note{margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--muted);
+        font-size:12.8px;line-height:1.85;background:rgba(15,21,32,.55)}
+  .note b{color:var(--txt)}
+  .note code{font-family:var(--mono);font-size:12px;background:rgba(0,0,0,.3);padding:1px 5px;border-radius:5px}
+  @media (max-width:620px){ .grid{grid-template-columns:1fr} body{align-items:flex-start;padding-top:38px} }
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker">WHATIFWIRE · MULTIPLAYER ROOM</div>
+  <h1>断线侦探社 · <span>联机圆桌</span></h1>
+  <p class="lead" id="lead">正在按你的设备选择版本…</p>
+  <div class="grid">
+    <a class="vercard" id="go-pc" href="pc/">
+      <span class="ic">PC</span>
+      <b>电脑版</b>
+      <span>三栏大圆桌 · 鼠标操作 · 适合 PC / 笔记本 / 平板横屏</span>
+      <em>进入电脑版 →</em>
+    </a>
+    <a class="vercard" id="go-m" href="m/">
+      <span class="ic" style="background:var(--teal)">M</span>
+      <b>手机版</b>
+      <span>竖屏单列 · 手牌置顶 · 大按钮 · 适合手机</span>
+      <em>进入手机版 →</em>
+    </a>
+  </div>
+  <div class="note">
+    <b>两个版本能一起玩吗？</b> 能。电脑版和手机版连的是同一个后端、同一套房间码，只是界面不同。<br>
+    <b>同版本直连：</b> 在房间里点「复制电脑版 / 手机版邀请链接」，发给同版本的朋友，点开就能直接入座；<br>
+    想让设备自动选版本，直接打开 <code>/online/</code>；想手动选，打开 <code>/online/?choose=1</code>。
+  </div>
+</main>
+<script>
+(function(){
+  var q = new URLSearchParams(location.search);
+  var v = (q.get('v') || '').toLowerCase();
+  if(v !== 'm' && v !== 'pc'){
+    var ua = navigator.userAgent || '';
+    var touch = /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (navigator.maxTouchPoints > 1 && Math.min(screen.width, screen.height) < 640);
+    v = touch ? 'm' : 'pc';
+  }
+  var qs = location.search || '';
+  var pc = document.getElementById('go-pc'), m = document.getElementById('go-m');
+  pc.href = 'pc/' + qs;
+  m.href = 'm/' + qs;
+  (v === 'm' ? m : pc).classList.add('rec');
+  if(q.get('choose') === '1'){
+    document.getElementById('lead').textContent = '请选择版本（两个版本可以同桌联机）：';
+    return;
+  }
+  document.getElementById('lead').textContent = '建议使用' + (v === 'm' ? '手机版' : '电脑版') + '，正在进入…';
+  setTimeout(function(){ location.replace(v + '/' + qs); }, 120);
+})();
+</script>
+</body>
+</html>

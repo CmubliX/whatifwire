@@ -1,0 +1,1623 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>计网学习地图 · 交互讲解 + 路线 + 自测 + 封装</title>
+<style>
+  :root{
+    --bg:#080b12; --panel:#0f1520; --panel2:#131a27; --line:rgba(140,170,210,.16);
+    --txt:#dbe6f7; --muted:#8fa0b8; --dim:#63728a;
+    --amber:#f2b53c; --teal:#2dd4bf; --blue:#60a5fa; --violet:#a78bfa; --green:#34d399; --red:#f87171;
+    --mono: ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:radial-gradient(1100px 560px at 18% -12%, #141c2e 0%, #080b12 62%);
+    color:var(--txt); min-height:100vh; padding:26px 20px 64px;
+    font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1060px;margin:0 auto}
+  /* ---------- 头部 ---------- */
+  .top{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap}
+  .topright{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .gocase{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(242,181,60,.38);color:var(--amber);
+    background:rgba(242,181,60,.07);border-radius:12px;padding:9px 14px;font-size:12.5px;font-weight:700;
+    text-decoration:none;transition:.18s;white-space:nowrap}
+  .gocase:hover{background:rgba(242,181,60,.15);border-color:rgba(242,181,60,.65)}
+  .kicker{font:10.5px/1 var(--mono);letter-spacing:2.2px;color:var(--amber);margin-bottom:9px}
+  h1{margin:0 0 6px;font-size:29px;letter-spacing:.5px;font-weight:800}
+  .sub{margin:0;color:var(--muted);font-size:12.5px}
+  .prog{display:flex;align-items:center;gap:12px;padding:9px 15px 9px 11px;border:1px solid var(--line);border-radius:14px;background:rgba(15,21,32,.7)}
+  .prog svg{width:46px;height:46px;display:block}
+  .prog b{font:700 19px/1 var(--mono);color:var(--amber);display:block}
+  .prog span{font:11px/1.4 var(--mono);color:var(--dim)}
+  .prog small{display:block;font-size:10px;color:var(--dim);letter-spacing:1.5px}
+  /* ---------- 页签 ---------- */
+  .tabs{display:flex;gap:6px;margin:22px 0 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .tabs button{
+    background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);
+    padding:10px 15px;font-size:13px;cursor:pointer;font-family:inherit;margin-bottom:-1px;transition:.18s;
+  }
+  .tabs button:hover{color:#c3cfe3}
+  .tabs button.on{color:var(--amber);border-bottom-color:var(--amber);font-weight:700}
+  section[hidden]{display:none}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+  /* ---------- 一 · 路线 ---------- */
+  .path-wrap{display:grid;grid-template-columns:250px 1fr;gap:16px;align-items:start}
+  .rail{display:flex;flex-direction:column;gap:9px;position:relative}
+  .rnode{
+    display:flex;align-items:center;gap:11px;width:100%;text-align:left;cursor:pointer;
+    background:rgba(19,26,39,.7);border:1px solid var(--line);border-radius:11px;padding:10px 12px;
+    color:var(--txt);font-family:inherit;transition:.18s;
+  }
+  .rnode:hover{border-color:#3b4d6b;background:rgba(22,31,48,.9)}
+  .rnode.on{border-color:rgba(242,181,60,.55);background:rgba(34,28,15,.55);box-shadow:0 0 0 1px rgba(242,181,60,.12) inset}
+  .rno{font:700 17px/1 var(--mono);color:var(--dim);width:26px;flex:none}
+  .rnode.on .rno{color:var(--amber)}
+  .rnode b{display:block;font-size:13.5px}
+  .rnode small{display:block;font:10.5px/1.5 var(--mono);color:var(--dim)}
+  .rdot{margin-left:auto;width:9px;height:9px;border-radius:50%;border:1px solid #3b4a63;flex:none}
+  .rdot.part{border-color:rgba(242,181,60,.7);background:rgba(242,181,60,.35)}
+  .rdot.full{border-color:var(--green);background:var(--green)}
+  .shead{border-bottom:1px dashed var(--line);padding-bottom:13px;margin-bottom:14px}
+  .shead h2{display:inline-block;margin:0 10px 0 0;font-size:21px}
+  .stag{font:700 12px/1 var(--mono);color:var(--amber);border:1px solid rgba(242,181,60,.4);border-radius:6px;padding:4px 7px;vertical-align:3px;margin-right:9px}
+  .stime{font:11px/1 var(--mono);color:var(--dim)}
+  .sgoal{margin:12px 0 0;color:#c3cfe3;font-size:13px}
+  .sgoal b{display:inline-block;font:10.5px/1 var(--mono);letter-spacing:1.4px;color:var(--amber);margin-right:9px}
+  .tasks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .task{display:flex;gap:11px;padding:10px 12px;border:1px solid transparent;border-radius:10px;cursor:pointer;transition:.15s}
+  .task:hover{background:rgba(19,26,39,.85);border-color:var(--line)}
+  .task.on .box{background:rgba(52,211,153,.18);border-color:var(--green);color:var(--green)}
+  .task.on b{color:#8fa8c8;text-decoration:line-through;text-decoration-color:rgba(143,168,200,.4)}
+  .box{flex:none;width:18px;height:18px;border:1px solid #3b4a63;border-radius:5px;margin-top:2px;display:grid;place-items:center;font-size:11px;line-height:1;color:transparent;font-weight:700}
+  .task b{display:block;font-size:13px;font-weight:600}
+  .task small{display:block;color:var(--dim);font-size:11.5px;margin-top:2px}
+  .accept,.tip{margin-top:12px;padding:9px 13px;border-radius:0 8px 8px 0;font-size:12.5px;line-height:1.6}
+  .accept{background:rgba(45,212,191,.08);border-left:3px solid var(--teal);color:#b6dfda}
+  .tip{background:rgba(242,181,60,.07);border-left:3px solid rgba(242,181,60,.7);color:#c9b98f}
+  .accept span,.tip span{display:inline-block;font:10.5px/1 var(--mono);letter-spacing:1.4px;margin-right:9px;opacity:.85}
+  /* ---------- 二 · 五层 ---------- */
+  .lay-wrap{display:grid;grid-template-columns:240px 1fr;gap:16px;align-items:start}
+  .stack{display:flex;flex-direction:column;gap:7px}
+  .lcard{
+    text-align:left;width:100%;padding:11px 13px;border-radius:10px;cursor:pointer;font-family:inherit;
+    background:rgba(19,26,39,.7);border:1px solid var(--line);border-left:3px solid var(--c);
+    color:var(--txt);transition:.18s;position:relative;
+  }
+  .lcard:hover{background:rgba(24,33,50,.95)}
+  .lcard.on{background:#1a2233;border-color:var(--c);border-left-color:var(--c);box-shadow:0 0 0 1px rgba(255,255,255,.03) inset}
+  .lcard b{display:block;font-size:14px;font-weight:700}
+  .lcard small{display:block;font-size:11px;color:var(--muted);margin-top:2px;line-height:1.45}
+  .lunit{display:block;font:9.5px/1 var(--mono);letter-spacing:1.3px;color:var(--dim);margin-bottom:5px}
+  .lpass{position:absolute;right:9px;top:9px;font-size:11px;color:var(--green);opacity:0}
+  .lcard.pass .lpass{opacity:1}
+  .ld-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+  .ld-head h2{margin:0;font-size:22px;color:var(--c)}
+  .ld-kicker{font:10px/1 var(--mono);letter-spacing:1.8px;color:var(--dim)}
+  .ld-unit{font:11px/1 var(--mono);color:var(--muted);margin-left:auto}
+  .ld-q{margin:8px 0 15px;padding:11px 14px;border-radius:9px;background:rgba(255,255,255,.028);border:1px solid var(--line);font-size:13px;color:var(--muted)}
+  .ld-q b{display:block;font-size:15.5px;color:var(--txt);margin-top:4px;font-weight:700}
+  .ld-sec{margin-top:14px}
+  .ld-sec h4,.quiz h4{margin:0 0 7px;font:10.5px/1 var(--mono);letter-spacing:1.6px;color:var(--dim);font-weight:600}
+  .ld-sec p{margin:0;font-size:13px;line-height:1.72;color:#cfe0f3}
+  .ld-sec p.find{font-family:var(--mono);font-size:11.5px;color:var(--muted);background:rgba(96,165,250,.07);border:1px solid rgba(96,165,250,.18);border-radius:7px;padding:8px 11px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chips span{font-size:11.5px;padding:3px 9px;border:1px solid var(--line);border-radius:6px;color:#c3cfe3;background:rgba(255,255,255,.02)}
+  .quiz{margin-top:18px;padding-top:15px;border-top:1px dashed var(--line)}
+  .qq{margin:0 0 9px;font-size:13px;font-weight:600}
+  .qopts{display:flex;flex-direction:column;gap:6px}
+  .qopts button{text-align:left;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:#0d1420;color:var(--txt);font:12.5px/1.5 inherit;cursor:pointer;font-family:inherit;transition:.15s}
+  .qopts button:hover{border-color:#3b4d6b}
+  .qopts button.ok{border-color:rgba(52,211,153,.7);background:rgba(52,211,153,.1);color:#a7f3d0}
+  .qopts button.no{border-color:rgba(248,113,113,.6);background:rgba(248,113,113,.08);color:#fecaca}
+  .qfb{margin-top:9px;font-size:12.5px;line-height:1.6;padding:8px 11px;border-radius:7px;background:rgba(52,211,153,.07);color:#b6e8d2}
+  .qfb.warn{background:rgba(248,113,113,.07);color:#e8bcbc}
+  /* ---------- 三 · 封装流水线 ---------- */
+  .flowtop{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:13px}
+  .flowtop .hint{margin:0;color:var(--dim);font-size:12px}
+  .fbtn{border:1px solid var(--line);background:#131d2f;color:var(--txt);border-radius:9px;padding:9px 15px;font:13px/1 inherit;cursor:pointer;font-family:inherit;transition:.15s}
+  .fbtn:hover{border-color:#3b4d6b}
+  .fbtn.primary{background:rgba(242,181,60,.14);border-color:rgba(242,181,60,.55);color:#f5c869;font-weight:700}
+  .fbtn.primary:hover{background:rgba(242,181,60,.2)}
+  .fbtn:disabled{opacity:.4;cursor:default}
+  .fbtn.ghost{background:transparent;color:var(--muted)}
+  .flow-stage{
+    position:relative;height:540px;border:1px solid var(--line);border-radius:14px;overflow:hidden;
+    background:
+      radial-gradient(520px 280px at 50% 46%, rgba(45,212,191,.055), transparent 70%),
+      linear-gradient(180deg,#0b1019 0%,#090d15 100%);
+  }
+  .flow-stage::before{
+    content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;
+    background:repeating-linear-gradient(180deg,rgba(140,170,210,.14) 0 5px,transparent 5px 11px);
+  }
+  .flab{position:absolute;font-size:11.5px;color:var(--dim);transform:translateY(-50%);white-space:nowrap}
+  .hline{position:absolute;left:0;right:0;height:1px;pointer-events:none;
+    background:linear-gradient(90deg,rgba(140,170,210,0) 0%,rgba(140,170,210,.09) 14%,rgba(140,170,210,.09) 86%,rgba(140,170,210,0) 100%)}
+  .flab.left{left:1%;width:15%;text-align:right}
+  .flab.right{left:85%;width:14%;text-align:left}
+  .flab b{display:block;font:9px/1.4 var(--mono);color:#4d5b73;letter-spacing:1px;font-weight:400}
+  .dev{
+    position:absolute;transform:translate(-50%,-50%);z-index:2;text-align:center;
+    padding:7px 12px;border:1px dashed rgba(140,170,210,.3);border-radius:11px;
+    background:rgba(12,18,28,.94);font-size:11px;color:var(--muted);line-height:1.45;transition:.3s;
+  }
+  .dev b{display:block;font-size:11.5px;color:#c3cfe3;font-weight:600}
+  .dev svg{display:block;margin:0 auto 4px}
+  .dev.hot{border-color:rgba(242,181,60,.75);color:var(--amber);box-shadow:0 0 22px rgba(242,181,60,.18)}
+  .dev.hot b{color:var(--amber)}
+  .pkt{
+    position:absolute;transform:translate(-50%,-50%);z-index:5;display:flex;align-items:stretch;
+    transition:left .55s cubic-bezier(.4,0,.2,1), top .55s cubic-bezier(.4,0,.2,1), opacity .3s;
+    opacity:1;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5));
+  }
+  .pkt.hid{opacity:0}
+  .seg{font:10px/1 var(--mono);padding:8px 7px;border:1px solid;background:#0b1220;white-space:nowrap;letter-spacing:.4px}
+  .seg:first-child{border-radius:7px 0 0 7px}
+  .seg:last-child{border-radius:0 7px 7px 0}
+  .seg.on{outline:2px solid rgba(255,255,255,.45);outline-offset:1px;position:relative;z-index:1}
+  .h-frame{border-color:rgba(52,211,153,.55);color:#6ee7b7;background:rgba(52,211,153,.1)}
+  .h-ip{border-color:rgba(45,212,191,.55);color:#7ee0d3;background:rgba(45,212,191,.09)}
+  .h-tcp{border-color:rgba(167,139,250,.55);color:#c4b5fd;background:rgba(167,139,250,.1)}
+  .h-data{border-color:rgba(96,165,250,.5);color:#93c5fd;background:rgba(96,165,250,.08)}
+  .h-bits{border-color:rgba(148,163,184,.45);color:#a8b6c9;background:rgba(148,163,184,.06);letter-spacing:1.4px}
+  .flowlog{margin-top:13px;display:flex;flex-direction:column;gap:5px;max-height:170px;overflow:auto}
+  .fli{display:flex;gap:10px;font-size:12.5px;color:#c3cfe3;padding:7px 11px;border-radius:8px;background:rgba(19,26,39,.55);border:1px solid transparent}
+  .fli:last-child{border-color:var(--line);color:var(--txt)}
+  .fli .n{flex:none;font:10px/1.9 var(--mono);color:var(--dim)}
+  .fli b{color:#e8f0fb;font-weight:600}
+  .fli.empty{color:var(--dim);border:1px dashed var(--line);background:transparent}
+  @media(max-width:820px){
+    .path-wrap,.lay-wrap{grid-template-columns:1fr}
+    .rail{flex-direction:row;overflow-x:auto;padding-bottom:4px}
+    .rnode{min-width:190px}
+    .flowlog{max-height:200px}
+    h1{font-size:24px}
+  }
+  @media(prefers-reduced-motion:reduce){.pkt{transition:none}}
+
+/* ===== 交互讲解页（作用域隔离） ===== */
+#tab-intro .kicker{font:10.5px/1 var(--mono);letter-spacing:2.2px;color:var(--amber);margin-bottom:9px}#tab-intro h1{margin:0 0 7px;font-size:27px;letter-spacing:.4px;font-weight:800}#tab-intro .sub{margin:0;color:var(--muted);font-size:12.5px}/* ---------- 场景 ---------- */#tab-intro .scenerow{overflow-x:auto;margin-top:18px;border-radius:18px}#tab-intro .scene{
+    position:relative;min-width:720px;height:400px;border:1px solid var(--line);border-radius:18px;
+    overflow:hidden;
+    background:
+      radial-gradient(560px 240px at 26% 80%, rgba(96,165,250,.065), transparent 70%),
+      radial-gradient(480px 220px at 80% 62%, rgba(45,212,191,.055), transparent 70%),
+      linear-gradient(180deg,#0b1019 0%,#090d15 100%);
+  }#tab-intro .vline{position:absolute;left:71.5%;top:6%;bottom:6%;width:0;border-left:2px dashed rgba(140,170,210,.16)}#tab-intro .zone{position:absolute;top:92%;transform:translateY(-50%);font:10.5px/1 var(--mono);letter-spacing:.6px;color:#5f6f86;white-space:nowrap}#tab-intro .zone.l{left:3%}#tab-intro .zone.r{left:75%}#tab-intro .link{position:absolute;pointer-events:none}#tab-intro .link.h{left:12%;width:71%;top:64%;height:2px;
+    background:linear-gradient(90deg,rgba(140,170,210,.12),rgba(140,170,210,.34) 30%,rgba(140,170,210,.34) 70%,rgba(140,170,210,.12));
+    transition:.25s}#tab-intro .link.v{left:12%;top:33.5%;height:11.5%;width:0;border-left:2px dashed rgba(140,170,210,.26);transition:.25s}#tab-intro .link.hl{filter:drop-shadow(0 0 6px rgba(242,181,60,.5))}#tab-intro .link.h.hl{background:linear-gradient(90deg,rgba(242,181,60,.15),rgba(242,181,60,.75),rgba(242,181,60,.15))}#tab-intro .link.v.hl{border-left-color:rgba(242,181,60,.8)}#tab-intro .node{
+    position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:5px;
+    background:none;border:none;padding:6px;cursor:pointer;font-family:inherit;color:var(--txt);
+    border-radius:16px;transition:.18s;
+  }#tab-intro .node .ico{
+    width:82px;height:82px;border-radius:24px;display:grid;place-items:center;
+    border:1.5px solid rgba(140,170,210,.22);background:rgba(14,20,31,.92);color:var(--c);
+    box-shadow:0 8px 22px rgba(0,0,0,.38);transition:.2s;
+  }#tab-intro .node:hover .ico{transform:translateY(-4px);border-color:var(--c);box-shadow:0 10px 26px rgba(0,0,0,.42),0 0 0 4px var(--cg)}#tab-intro .node.on .ico{transform:translateY(-4px);border-color:var(--c);box-shadow:0 0 0 4px var(--cg),0 0 34px var(--cg)}#tab-intro .node .nm{font-size:12.5px;font-weight:700;letter-spacing:.2px;white-space:nowrap}#tab-intro .node.on .nm{color:#fff}#tab-intro .node .rl{font-size:10px;color:var(--dim);margin-top:-3px;white-space:nowrap}#tab-intro .node svg{display:block}#tab-intro .pkt{
+    position:absolute;transform:translate(-50%,-50%);display:flex;gap:5px;align-items:center;z-index:6;
+    transition:left .62s cubic-bezier(.4,0,.2,1), top .62s cubic-bezier(.4,0,.2,1), opacity .3s;
+    pointer-events:none;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45));
+  }#tab-intro .pkt.hid{opacity:0}#tab-intro .pill{font:10.5px/1 var(--mono);padding:6px 8px;border-radius:7px;border:1px solid;background:#0b1220;white-space:nowrap;letter-spacing:.4px}#tab-intro .pill.mac{border-color:rgba(52,211,153,.55);color:#6ee7b7}#tab-intro .pill.ip{border-color:rgba(45,212,191,.55);color:#7ee0d3}#tab-intro .pill.port{border-color:rgba(167,139,250,.55);color:#c4b5fd}#tab-intro .pill.data{border-color:rgba(96,165,250,.55);color:#93c5fd}#tab-intro .pill.on{outline:2px solid rgba(255,255,255,.55);outline-offset:1px}/* ---------- 说明条 ---------- */#tab-intro .capbar{display:flex;gap:18px;align-items:flex-start;margin-top:12px;flex-wrap:wrap}#tab-intro .capleft{flex:1;min-width:250px}#tab-intro .dots{display:flex;gap:6px;margin-bottom:7px}#tab-intro .dot{width:8px;height:8px;padding:0;border-radius:50%;border:1px solid rgba(140,170,210,.35);background:transparent;cursor:pointer;transition:.18s}#tab-intro .dot:hover{border-color:#7d90ab}#tab-intro .dot.on{width:22px;border-radius:4px;background:var(--amber);border-color:var(--amber)}#tab-intro #cap{margin:0;font-size:13px;color:#c3cfe3;line-height:1.55;min-height:40px}#tab-intro .ctrl{display:flex;gap:8px;flex:none;padding-top:2px}#tab-intro .gbtn{border:1px solid var(--line);background:#131d2f;color:var(--txt);border-radius:9px;padding:9px 14px;font:13px/1 inherit;cursor:pointer;font-family:inherit;transition:.15s}#tab-intro .gbtn:hover{border-color:#3b4d6b}#tab-intro .gbtn.primary{background:rgba(242,181,60,.14);border-color:rgba(242,181,60,.55);color:#f5c869;font-weight:700}#tab-intro .gbtn.primary:hover{background:rgba(242,181,60,.2)}#tab-intro .gbtn:disabled{opacity:.38;cursor:default}/* ---------- 讲解卡 ---------- */#tab-intro .card{
+    margin-top:16px;background:var(--panel);border:1px solid var(--line);border-top:2px solid var(--c);
+    border-radius:16px;padding:17px 22px 18px;transition:border-color .2s;
+  }#tab-intro .ctop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#tab-intro .badge{font:10.5px/1 var(--mono);letter-spacing:1px;padding:5px 9px;border-radius:6px;color:var(--c);background:var(--cg);border:1px solid rgba(255,255,255,.06)}#tab-intro .ctag{margin-left:auto;font:10.5px/1 var(--mono);letter-spacing:.8px;color:var(--dim)}#tab-intro .card h2{margin:8px 0 5px;font-size:21px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;line-height:1.3}#tab-intro .card h2 .an{font-size:12.5px;color:var(--muted);font-weight:500}#tab-intro .cone{margin:0;font-size:14.5px;color:#e8f0fb;line-height:1.6}#tab-intro .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px}#tab-intro .box{padding:10px 13px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.02)}#tab-intro .box h4{margin:0 0 5px;font:10.5px/1 var(--mono);letter-spacing:1.3px;color:var(--dim);font-weight:600}#tab-intro .box ul{margin:0;padding-left:16px;font-size:12.5px;line-height:1.65;color:#cfe0f3}#tab-intro .box.only{border-left:3px solid rgba(52,211,153,.55)}#tab-intro .box.not{border-left:3px solid rgba(248,113,113,.45)}#tab-intro .box.not h4{color:#a98a8a}#tab-intro .memo{margin-top:13px;display:flex;align-items:center;gap:10px;background:rgba(242,181,60,.075);border:1px solid rgba(242,181,60,.22);border-radius:10px;padding:9px 13px;font-size:13px;color:#f0d9a0}#tab-intro .memo span{font:10.5px/1 var(--mono);letter-spacing:1.3px;color:var(--amber);flex:none;padding-right:11px;border-right:1px solid rgba(242,181,60,.25);white-space:nowrap}/* ---------- 五层记忆条 ---------- */#tab-intro .chainwrap{margin-top:20px}#tab-intro .chaincap{margin:0 0 9px;font-size:12px;color:var(--muted)}#tab-intro .chaincap b{color:#dbe6f7;font-weight:600}#tab-intro .chain{display:flex;gap:8px;flex-wrap:wrap}#tab-intro .chip{
+    display:flex;flex-direction:column;gap:3px;align-items:flex-start;padding:9px 14px;border-radius:10px;
+    border:1px solid var(--line);border-left:3px solid var(--c);background:rgba(19,26,39,.7);
+    color:var(--txt);cursor:pointer;font-family:inherit;transition:.16s;flex:1 1 140px;text-align:left;
+  }#tab-intro .chip:hover{background:rgba(24,33,50,.95)}#tab-intro .chip.on{background:#171f30;border-color:var(--c);border-left-color:var(--c)}#tab-intro .chip b{font-size:13px}#tab-intro .chip small{font-size:11px;color:var(--muted)}@media(max-width:640px){#tab-intro .two{grid-template-columns:1fr}#tab-intro h1{font-size:22px}#tab-intro .ctrl{width:100%;justify-content:flex-start;flex-wrap:wrap}}@media(prefers-reduced-motion:reduce){#tab-intro .pkt{transition:none}}#tab-intro .box{display:block;width:auto;height:auto;flex:none;place-items:stretch;color:inherit;font-size:inherit;line-height:inherit}
+
+  /* ================= AI 批改 / 助手 ================= */
+  .tbody{flex:1;min-width:0}
+  .tacts{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:7px}
+  .tlink{background:none;border:none;padding:0;color:#f2b53c;font:12px/1.4 inherit;cursor:pointer;font-family:inherit;text-decoration:underline;text-decoration-color:rgba(242,181,60,.35);text-underline-offset:3px}
+  .tlink:hover{color:#ffd479}
+  .gbadge{font:10.5px/1 var(--mono);color:var(--green);border:1px solid rgba(52,211,153,.4);background:rgba(52,211,153,.08);border-radius:6px;padding:4px 7px}
+  .tpanel{margin-top:11px;padding:13px 14px;border:1px solid var(--line);border-radius:11px;background:rgba(13,20,32,.75)}
+  .tp-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+  .tp-k{display:block;font:10px/1.4 var(--mono);letter-spacing:1.5px;color:var(--dim);margin-bottom:6px}
+  .prac{margin-top:14px;border:1px solid rgba(242,181,60,.25);background:rgba(242,181,60,.045);border-radius:11px;padding:11px 13px}
+  .pracbox{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px;flex-wrap:wrap}
+  .pi{font-size:12.5px;color:var(--txt);line-height:1.55;flex:1;min-width:200px}
+  .pi b{color:var(--amber);font:700 11.5px/1.4 var(--mono);margin-right:4px}
+  .pi small{display:block;color:var(--muted);font-size:11.8px;margin-top:2px}
+  .pracgo{font-size:12px;font-weight:700;color:#08110f;background:var(--amber);border-radius:9px;padding:7px 12px;
+    text-decoration:none;white-space:nowrap;transition:.18s}
+  .pracgo:hover{filter:brightness(1.08)}
+  .tp-top .tp-k{margin-bottom:0}
+  .tpanel .ref{font-size:13px;line-height:1.78;color:#dbe7f7;background:rgba(255,255,255,.025);border-left:3px solid rgba(242,181,60,.55);border-radius:0 8px 8px 0;padding:9px 12px;margin-bottom:12px}
+  .rubric{margin-bottom:13px}
+  .rubric ol{margin:0;padding-left:20px;font-size:12.5px;line-height:1.7;color:#b9c8dc}
+  .mybox{border-top:1px dashed var(--line);padding-top:11px}
+  .tans{width:100%;background:#0b1220;border:1px solid var(--line);border-radius:9px;color:var(--txt);font:12.5px/1.6 inherit;padding:9px 11px;resize:vertical;font-family:inherit}
+  .tans:focus{outline:none;border-color:#3b4d6b}
+  .uprow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:9px}
+  .upbtn{display:inline-flex;align-items:center;gap:6px;cursor:pointer;background:#131d2f;border:1px solid var(--line);border-radius:9px;padding:8px 13px;font-size:12.5px;color:var(--txt)}
+  .upbtn:hover{border-color:#3b4d6b}
+  .upbtn input{display:none}
+  .upname{font-size:11.5px;color:var(--dim)}
+  .bbtn{border:1px solid var(--line);background:#131d2f;color:var(--txt);border-radius:9px;padding:8px 14px;font:12.5px/1 inherit;cursor:pointer;font-family:inherit;transition:.15s}
+  .bbtn:hover{border-color:#3b4d6b}
+  .bbtn.primary{background:rgba(242,181,60,.14);border-color:rgba(242,181,60,.55);color:#f5c869;font-weight:700}
+  .bbtn.primary:hover{background:rgba(242,181,60,.2)}
+  .bbtn:disabled{opacity:.4;cursor:default}
+  .thumb{margin-top:10px}
+  .thumb img{max-width:min(340px,100%);border-radius:9px;border:1px solid var(--line);display:block}
+  .gres{margin-top:11px}
+  .gload{font-size:12.5px;color:var(--muted);padding:9px 11px;border-radius:8px;background:rgba(255,255,255,.025)}
+  .gerr{font-size:12.5px;line-height:1.65;color:#f0c2c2;padding:9px 11px;border-radius:8px;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.28)}
+  .ghead{display:flex;align-items:center;gap:13px;margin-bottom:9px}
+  .gscore{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:74px;height:74px;border-radius:50%;border:2px solid;background:rgba(255,255,255,.02)}
+  .gscore b{font:700 24px/1 var(--mono)}
+  .gscore span{font:10px/1.4 var(--mono);opacity:.85;margin-top:3px}
+  .gscore.lv-A{border-color:var(--green);color:var(--green)}
+  .gscore.lv-B{border-color:var(--blue);color:var(--blue)}
+  .gscore.lv-C{border-color:var(--amber);color:var(--amber)}
+  .gscore.lv-D{border-color:var(--red);color:var(--red)}
+  .gsum b{display:block;font-size:13.5px;line-height:1.55;color:#eaf2fd}
+  .gsum small{display:block;font-size:10.5px;color:var(--dim);margin-top:3px}
+  .gsec{margin-top:9px;padding:9px 11px;border-radius:8px;border-left:3px solid}
+  .gsec h5{margin:0 0 4px;font:10px/1.4 var(--mono);letter-spacing:1.4px;opacity:.85}
+  .gsec ul{margin:0;padding-left:17px;font-size:12.5px;line-height:1.65}
+  .gsec.ok{background:rgba(52,211,153,.07);border-left-color:var(--green);color:#b7ead5}
+  .gsec.no{background:rgba(248,113,113,.07);border-left-color:var(--red);color:#f0c9c9}
+  .gadv,.gnext{display:flex;gap:9px;align-items:flex-start;margin-top:9px;font-size:12.5px;line-height:1.65}
+  .gadv span,.gnext span{flex:none;font:9.5px/1.9 var(--mono);letter-spacing:1.2px;padding:1px 7px;border-radius:5px;border:1px solid}
+  .gadv span{color:#f2b53c;border-color:rgba(242,181,60,.4);background:rgba(242,181,60,.08)}
+  .gadv{color:#e9d6a7}
+  .gnext span{color:#7ee0d3;border-color:rgba(45,212,191,.35);background:rgba(45,212,191,.07)}
+  .gnext{color:#bfe5df}
+  .ai-fab{position:fixed;right:20px;bottom:20px;z-index:55;border:1px solid rgba(242,181,60,.55);background:linear-gradient(180deg,#2a2213,#1b160d);color:#f5c869;border-radius:999px;padding:11px 18px;font:700 13px/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.45)}
+  .ai-fab:hover{filter:brightness(1.12)}
+  .ai-fab[hidden]{display:none}
+  .ai-drawer{position:fixed;top:0;right:0;bottom:0;width:min(400px,100vw);z-index:70;background:#0d131e;border-left:1px solid var(--line);box-shadow:-18px 0 40px rgba(0,0,0,.5);display:flex;flex-direction:column}
+  .ai-drawer[hidden]{display:none}
+  .ai-head{display:flex;align-items:center;gap:10px;padding:13px 15px;border-bottom:1px solid var(--line)}
+  .ai-head b{font-size:14px}
+  .ai-who{font-size:10.5px;color:var(--dim);margin-right:auto;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ai-chips{display:flex;gap:6px;flex-wrap:wrap;padding:10px 15px 2px}
+  .ai-chips button{font-size:11.5px;padding:5px 9px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:#b9c8dc;cursor:pointer;font-family:inherit}
+  .ai-chips button:hover{border-color:#3b4d6b;color:#e2ecf9}
+  .ai-msgs{flex:1;overflow:auto;padding:10px 15px 4px;display:flex;flex-direction:column;gap:9px}
+  .am{max-width:90%;font-size:12.8px;line-height:1.68;padding:9px 12px;border-radius:12px;word-break:break-word}
+  .am.user{align-self:flex-end;background:rgba(242,181,60,.13);border:1px solid rgba(242,181,60,.35);color:#f3e2ba;border-bottom-right-radius:4px}
+  .am.ai{align-self:flex-start;background:rgba(19,26,39,.9);border:1px solid var(--line);color:#dbe7f7;border-bottom-left-radius:4px}
+  .am.note{align-self:center;font-size:11.5px;color:#e8bcbc;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.25);border-radius:8px;max-width:96%}
+  .ai-in{display:flex;gap:8px;align-items:flex-end;padding:11px 15px 14px;border-top:1px solid var(--line)}
+  .ai-in textarea{flex:1;min-height:44px;max-height:130px;resize:vertical;background:#0b1220;border:1px solid var(--line);border-radius:10px;padding:9px 11px;color:var(--txt);font:12.5px/1.55 inherit;font-family:inherit}
+  .ai-in textarea:focus{outline:none;border-color:#3b4d6b}
+  .modal{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:18px;background:rgba(4,7,12,.72)}
+  .modal[hidden]{display:none}
+  .mbox{width:min(480px,100%);max-height:92vh;overflow:auto;background:#0f1623;border:1px solid var(--line);border-radius:15px;padding:18px 20px}
+  .mbox h3{margin:0 0 4px;font-size:17px;display:flex;align-items:center;justify-content:space-between}
+  .mnote{margin:4px 0 12px;font-size:11.8px;color:var(--muted);line-height:1.65}
+  .presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:13px}
+  .presets button{font-size:11.5px;padding:5px 9px;border-radius:7px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:#c3cfe3;cursor:pointer;font-family:inherit}
+  .presets button:hover{border-color:#3b4d6b}
+  .mbox label{display:block;font:10.5px/1 var(--mono);letter-spacing:1.2px;color:var(--dim);margin:11px 0 6px}
+  .mbox input{width:100%;background:#0b1220;border:1px solid var(--line);border-radius:9px;padding:9px 11px;color:var(--txt);font:12.5px/1.5 var(--mono)}
+  .mbox input:focus{outline:none;border-color:#3b4d6b}
+  .mfoot{display:flex;justify-content:flex-end;gap:9px;margin-top:16px}
+  .mfoot .bbtn{padding:9px 16px}
+  @media(max-width:640px){
+    .ai-fab{right:14px;bottom:14px;padding:10px 15px}
+    .ghead{flex-wrap:wrap}
+    .topright{width:100%;justify-content:space-between}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="kicker">WHATIFWIRE · LEARNING MAP</div>
+      <h1>计网学习地图</h1>
+      <p class="sub">目标不是“读完”，而是“能预测” —— 先看全程，再逐层回填细节</p>
+    </div>
+    <div class="topright">
+      <a class="gocase" id="go-detect" href="../detective/index.html" title="去断线侦探社，把学到的规则拿去实战">去断线侦探社 →</a>
+      <div class="prog" title="路线任务完成进度">
+      <svg viewBox="0 0 44 44" aria-hidden="true">
+        <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(140,170,210,.18)" stroke-width="4"/>
+        <circle id="ring-fg" cx="22" cy="22" r="18" fill="none" stroke="#f2b53c" stroke-width="4"
+                stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="113.1"
+                transform="rotate(-90 22 22)" style="transition:stroke-dashoffset .45s"/>
+      </svg>
+      <div>
+        <b id="prog-num">0</b>
+        <span id="prog-tot">/ 0</span>
+        <small>已完成</small>
+      </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="intro" class="on">① 交互讲解</button>
+    <button data-tab="path">② 六周路线</button>
+    <button data-tab="layers">③ 五层解剖</button>
+    <button data-tab="flow">④ 封装流水线</button>
+  </nav>
+
+  <!-- ===== 零 · 交互讲解 ===== -->
+  <section id="tab-intro">
+
+  <header>
+    <div class="kicker">WHATIFWIRE · 互动讲解</div>
+    <h1>一次网页访问：每一站只管一件事</h1>
+    <p class="sub">点场景里的任意设备看讲解，或点「跟着包裹走一遍」。颜色 = 它所在的层。</p>
+  </header>
+
+  <div class="scenerow">
+    <div class="scene" id="scene">
+      <div class="vline"></div>
+      <div class="zone l">局域网 · 同一广播域</div>
+      <div class="zone r">公网 · 互联网</div>
+      <div class="link h" id="linkh"></div>
+      <div class="link v" id="linkv"></div>
+    </div>
+  </div>
+
+  <div class="capbar">
+    <div class="capleft">
+      <div class="dots" id="dots"></div>
+      <p id="cap">点场景里的设备，看它只管什么、不管什么。</p>
+    </div>
+    <div class="ctrl">
+      <button class="gbtn" id="g-prev">‹ 上一步</button>
+      <button class="gbtn primary" id="g-play">跟着包裹走一遍</button>
+      <button class="gbtn" id="g-next">下一步 ›</button>
+    </div>
+  </div>
+
+  <div class="card" id="card"></div>
+
+  <div class="chainwrap">
+    <p class="chaincap">五层一条线，按顺序记：<b>内容 → 分机号 → 门牌 → 下一站标签 → 信号</b>（点一层看它管什么）</p>
+    <div class="chain" id="chain"></div>
+  </div>
+
+  </section>
+
+  <!-- ===== 一 · 路线 ===== -->
+  <section id="tab-path" hidden>
+    <div class="path-wrap">
+      <aside class="rail" id="rail"></aside>
+      <div class="panel" id="stage"></div>
+    </div>
+  </section>
+
+  <!-- ===== 二 · 五层 ===== -->
+  <section id="tab-layers" hidden>
+    <div class="lay-wrap">
+      <div class="stack" id="stack"></div>
+      <div class="panel" id="lay-detail"></div>
+    </div>
+  </section>
+
+  <!-- ===== 三 · 封装 ===== -->
+  <section id="tab-flow" hidden>
+    <div class="panel">
+      <div class="flowtop">
+        <button class="fbtn primary" id="f-play">发送请求</button>
+        <button class="fbtn" id="f-step">单步</button>
+        <button class="fbtn ghost" id="f-reset">重置</button>
+        <span class="hint" id="f-count">0 / 12</span>
+        <span class="hint" style="margin-left:auto">每走一步，包外面就多一层“信封”</span>
+      </div>
+      <div class="flow-stage" id="flow-stage"></div>
+      <div class="flowlog" id="flow-log"></div>
+    </div>
+  </section>
+</div>
+
+<button class="ai-fab" id="ai-fab" type="button" title="随时问 AI 助教">AI 助手</button>
+
+<aside class="ai-drawer" id="ai-drawer" hidden>
+  <div class="ai-head">
+    <b>AI 助手</b>
+    <span class="ai-who" id="ai-who">会看你当前打开的页签和任务</span>
+    <button class="tlink" id="ai-set" type="button">设置</button>
+    <button class="tlink" id="ai-close" type="button">关闭</button>
+  </div>
+  <div class="ai-chips" id="ai-chips"></div>
+  <div class="ai-msgs" id="ai-msgs"></div>
+  <div class="ai-in">
+    <textarea id="ai-input" rows="2" placeholder="问它任何计网问题；Enter 发送，Shift+Enter 换行"></textarea>
+    <button class="bbtn primary" id="ai-send" type="button">发送</button>
+  </div>
+</aside>
+
+<div class="modal" id="set-modal" hidden>
+  <div class="mbox">
+    <h3>AI 设置<button class="tlink" id="set-close" type="button">关闭</button></h3>
+    <p class="mnote">「拍照批改」和「AI 助手」共用一套 OpenAI 兼容接口。配置只存在你自己的浏览器里（localStorage），除了你填的接口地址不会发到别处。批改要识别照片，请选支持图片的模型；若浏览器提示跨域（CORS）被拦，说明该服务不允许网页直连，换一个支持直连的网关即可。</p>
+    <div class="presets" id="set-presets">
+      <button type="button" data-b="https://api.openai.com/v1" data-m="gpt-4o-mini">OpenAI（gpt-4o-mini）</button>
+      <button type="button" data-b="https://dashscope.aliyuncs.com/compatible-mode/v1" data-m="qwen-vl-plus">通义千问（qwen-vl-plus）</button>
+      <button type="button" data-b="https://open.bigmodel.cn/api/paas/v4" data-m="glm-4v-flash">智谱 GLM（glm-4v-flash）</button>
+      <button type="button" data-b="https://api.deepseek.com" data-m="deepseek-chat">DeepSeek（仅文字）</button>
+    </div>
+    <label for="set-base">Base URL</label>
+    <input id="set-base" type="text" placeholder="https://api.openai.com/v1" autocomplete="off" spellcheck="false">
+    <label for="set-key">API Key</label>
+    <input id="set-key" type="password" placeholder="sk-..." autocomplete="off" spellcheck="false">
+    <label for="set-model">模型（批改需支持图片）</label>
+    <input id="set-model" type="text" placeholder="gpt-4o-mini" autocomplete="off" spellcheck="false">
+    <div class="mfoot">
+      <button class="bbtn" id="set-cancel" type="button">取消</button>
+      <button class="bbtn primary" id="set-save" type="button">保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(s){ return document.querySelector(s); };
+  var SAVE = 'ww_learning_v1';
+  var SC = (function(){ try{ return new URLSearchParams(location.search).get('sharecode') || ''; }catch(e){ return ''; } })();
+  function detUrl(hash){ return '../detective/index.html' + (SC ? '?sharecode=' + encodeURIComponent(SC) : '') + (hash || ''); }
+  /* 任务 → 侦探社里可以直接上手的案例 */
+  var PRACTICE = {
+    's1:t3': { hash:'#/case/cold-start',    no:'WW-0417', t:'首屏的第六百毫秒',        d:'关键路径 +600ms，看它怎样全额传导到首屏' },
+    's1:t4': { hash:'#/case/cold-start',    no:'WW-0417', t:'首屏的第六百毫秒',        d:'就是这道“注入 DNS 响应 +200ms”的完整案件版' },
+    's2:t4': { hash:'#/case/extra-rtt',     no:'WW-0503', t:'多出来的 140 毫秒',       d:'TLS 证书校验让握手里多出 140ms' },
+    's3:t5': { hash:'#/case/silent-victim', no:'WW-0611', t:'迟到的图片，没迟到的首屏', d:'旁路事件 +380ms，首屏一动不动' },
+    's4:t4': { hash:'#/editor',             no:'剧本工坊', t:'自己写一份卷宗',          d:'5 个字段就能成案，写完还能摆上圆桌让人来破' }
+  };
+  var _gd = document.getElementById('go-detect');
+  if(_gd) _gd.href = detUrl('');
+  var state = { tasks:{}, passed:{}, answers:{} };
+  try{
+    var raw = localStorage.getItem(SAVE);
+    if(raw){ var p = JSON.parse(raw); if(p && typeof p==='object'){ state.tasks = p.tasks||{}; state.passed = p.passed||{}; state.answers = p.answers||{}; } }
+  }catch(e){}
+  function save(){ try{ localStorage.setItem(SAVE, JSON.stringify(state)); }catch(e){} }
+
+  /* ================= 数据：六周路线 ================= */
+  var STAGES = [
+    {
+      id:'s1', no:'01', name:'骨架', time:'第 1 周',
+      goal:'不看资料，能默画出一次网页访问的全程，并说出每段大概多少毫秒。',
+      tasks:[
+        {k:'t1', t:'画出 16 个事件：点击 → DNS 查询/响应 → SYN/SYN-ACK/ACK → TLS → GET/响应 → 首屏', d:'16 个里含两条旁路：DNS 预取、图标请求'},
+        {k:'t2', t:'给每段估一个毫秒数，总和凑到 ≈ 400ms，再检查是否合理', d:'说不清的数字，标出来，留到第 2 阶段回填'},
+        {k:'t3', t:'圈出关键路径，解释为什么“旁路事件变慢”首屏却不动', d:'关键路径 = 决定总耗时的那条依赖链'},
+        {k:'t4', t:'打开实验室，注入 DNS 响应 +200ms：先写预测，再看结果', d:'预测和实际差多少？差在哪一步'}
+      ],
+      accept:'白纸默画全程 + 复述每段耗时，不看任何资料。',
+      tip:'先别背协议名。先回答“这一步为什么存在、删掉会坏什么”。'
+    },
+    {
+      id:'s2', no:'02', name:'分层', time:'第 2~3 周',
+      goal:'把全程按五层切开，逐层回答“我这一层解决什么问题、又故意不管什么”。',
+      tasks:[
+        {k:'t1', t:'物理层 + 链路层：成帧、CRC、MAC、ARP、交换机自学习', d:'关键问题：交换机为什么不需要懂 IP？'},
+        {k:'t2', t:'网络层：最长前缀匹配、TTL、分片、NAT', d:'关键问题：为什么“尽力而为”反而让网络更可靠？'},
+        {k:'t3', t:'传输层：端口、三次握手、四次挥手、滑动窗口、慢启动、AIMD、RTO', d:'关键问题：网络不保证送达，两端怎么自己补？'},
+        {k:'t4', t:'应用层：DNS 层级与 TTL、HTTP/1.1 keep-alive、HTTP/2 多路复用、TLS 1.3、QUIC', d:'关键问题：为什么 HTTP/2 治不好 TCP 的队头阻塞？'},
+        {k:'t5', t:'给每一层写一句“这一层不知道什么”', d:'否定式定义比背概念有效：例如链路层不知道跨网要走几跳'}
+      ],
+      accept:'两句话说清 8 个“为什么”（见「五层解剖」里的自测题）。',
+      tip:'正着学容易滑过去，倒着问“删掉它会坏什么”会快很多。'
+    },
+    {
+      id:'s3', no:'03', name:'动手', time:'第 4~5 周',
+      goal:'让知识被手验证：抓包、算数、注入扰动，三条腿一起走。',
+      tasks:[
+        {k:'t1', t:'Wireshark 抓一次 HTTPS 请求：认出握手 3 行、ClientHello 的 SNI、GET 与 200', d:'只看这几个字段，其他先忽略'},
+        {k:'t2', t:'tcpdump 抓 10 个包，手读 TCP flags（SYN / ACK / PSH / FIN）', d:'能说出每个包在干什么'},
+        {k:'t3', t:'算一次带宽时延积：RTT 50ms、10Mbps 的 BDP，说明窗口该给多大', d:'BDP = 带宽 × RTT，这是管道里能同时装多少数据'},
+        {k:'t4', t:'用 curl -w 看一次请求的四段耗时：DNS、连接、TLS、首字节', d:'对照你第 1 周估的数字，差多少？'},
+        {k:'t5', t:'在实验室里注入 3 个不同的扰动，预测误差都压到 100ms 以内', d:'包括一次旁路事件，预测结果应为 +0ms'}
+      ],
+      accept:'抓包能一眼读出“握手 → 请求 → 响应”；能预测某个事件 +200ms 的后果。',
+      tip:'抓到的包一定会比你背的书多。别慌，只找那几个字段。'
+    },
+    {
+      id:'s4', no:'04', name:'反演', time:'第 6 周起',
+      goal:'改参数看后果，最后能自己出题考别人 —— 能出题，才算真懂。',
+      tasks:[
+        {k:'t1', t:'把 MTU 调小，看分片与 PMTUD；想清楚“路径 MTU 发现”为什么存在', d:'抓包能更容易看到分片'},
+        {k:'t2', t:'把 DNS TTL 设成 0，估算重复查询多出来的 RTT', d:'缓存换延迟，代价是可能过期'},
+        {k:'t3', t:'比较 HTTP/1.1、HTTP/2、HTTP/3 在 2% 丢包下的表现差异', d:'为什么 H3 要换到 UDP 上自己做可靠性'},
+        {k:'t4', t:'给侦探社写一个自己的剧本 JSON，并算出正确答案', d:'最少 5 个字段就能出题：events + incident'},
+        {k:'t5', t:'30 秒把任意一个“为什么”讲给外行听', d:'讲不明白，就是还没懂'}
+      ],
+      accept:'能自己设计一道新案，并算出正确答案。',
+      tip:'把“我懂了”换个说法，叫“我能用它出题”。'
+    }
+  ];
+
+  /* ================= 参考答案与评分要点（19 个任务） ================= */
+  var REFS = {
+    's1:t1': { ref: '关键路径（首屏一定要发生）：点击 → DNS 查询 → DNS 响应 → TCP SYN → SYN-ACK → ACK → ClientHello → ServerHello → Finished → HTTP GET → HTTP 响应 → 首屏渲染；两条旁路：DNS 预取（挂在 ACK 之后，提前解析下一个域名）、图标请求 favicon.ico（挂在 GET 之后，和主文档并行）。关键路径 14 个事件 + 2 条旁路 = 16 个。',
+      pts: ['按依赖顺序写出关键路径上的事件（缺 TLS 或握手环节扣分）', '明确指出 DNS 预取与 favicon 是旁路', '说明旁路不在首屏依赖链上'] },
+    's1:t2': { ref: '参考量级：DNS 48ms（查询 12 + 响应 36）；TCP 握手 53ms（SYN 3 + SYN-ACK 47 + ACK 3，本质 1 个 RTT）；TLS 1.3 握手 60ms（ClientHello 4 + ServerHello 52 + Finished 4，1 个 RTT）；HTTP 请求与响应 185ms（GET 5 + 响应 180）；首屏渲染 56ms。合计 ≈ 402ms。局域网传输时延可以忽略，最大头是 HTTP 响应的 180ms（服务端生成页面）。',
+      pts: ['四段（DNS / TCP / TLS / HTTP）都有毫秒估算', '总和接近 400ms 且分段相加自洽', '指出 HTTP 响应是最大耗时', '理解 1 RTT ≈ 50ms'] },
+    's1:t3': { ref: '关键路径 = 起点到终点的最长依赖链；链上每个事件的结束时间等于起点到它的最长路径长度。关键事件 +X → 总耗时 +X（全额传导）；旁路事件不在该链上，+200ms 只会占掉它自己的时间窗，首屏不变（+0ms）。例：DNS 响应 +200 → 402 变 602；favicon +200 → 仍是 402。',
+      pts: ['给出关键路径的定义（最长依赖链 / 决定总耗时）', '解释 +X 全额传导', '解释旁路 +0 的原因', '能对上项目里的实测（402 → 602）'] },
+    's1:t4': { ref: '预测：DNS 响应 +200ms → 402 → 602ms（+200 全额传导），DNS 之后的事件整体后移：SYN、SYN-ACK、TLS 握手、GET、响应、首屏全部 +200。若注入的是 DNS 预取或 favicon +200ms，总耗时仍是 402ms（+0）。复盘：偏差主要来自没先写预测、或把旁路误当关键路径。',
+      pts: ['先写预测再跑（有明确的预测数值）', '预测 +200ms（402 → 602）', '说明哪些事件后移', '复盘误差来源'] },
+    's2:t1': { ref: '物理层：把 0/1 编码、调制成电压/光/电磁波，约定速率、电平与接口。链路层：把比特组成帧（帧头：目的 MAC、源 MAC、类型；帧尾：CRC），CRC 只能检错不能纠错；交换机自学习 MAC 表按目的 MAC 转发，同一广播域内直接投递、不经过网关。ARP 在同一网段内把“下一跳 IP”解析成 MAC。交换机不需要懂 IP：它只负责一帧交给这一跳的下一台设备；跨网段时包的目的 IP 是远端主机，但帧的目的 MAC 是网关，两者本来就不同步。',
+      pts: ['物理层：编码/调制 + 速率、电平、接口约定', '链路层：成帧 + MAC + CRC 检错（不纠错）', 'ARP 的职责：同网段内 IP → MAC', '解释交换机为何不用懂 IP（只管一跳）'] },
+    's2:t2': { ref: '网络层提供统一寻址（IP）与逐跳转发：路由表 + 最长前缀匹配选下一跳；每跳 TTL−1，减到 0 就丢弃并发 ICMP 超时（traceroute 就是利用它）；超过 MTU 时分片，主机用 DF=1 做 PMTUD；NAT 由边界路由器做“内网 IP:端口 → 公网 IP:端口”的映射并维持连接表。它尽力而为：不保证送达、顺序和完整，正因为中间不存每条连接的状态、不重传，才能扩展到全球规模；丢了由两端传输层补 —— 端到端原则。',
+      pts: ['最长前缀匹配 + 下一跳', 'TTL 的作用（防环、traceroute）', '分片 / MTU / PMTUD', 'NAT 的地址端口映射', '尽力而为为何更可扩展（无状态 + 端到端重传）'] },
+    's2:t3': { ref: '端口号把数据段交给正确进程。三次握手的意义：同步双方初始序号，确认彼此收发都正常，并防止历史重复 SYN 建出幽灵连接。四次挥手是因为 TCP 全双工，两个方向要各自关闭，主动关闭方最后等 2MSL。滑动窗口 = 流量控制，防止把对方缓冲区打满，窗口大小应与 BDP（带宽 × RTT）匹配。慢启动从 cwnd=1 指数增长到 ssthresh，之后拥塞避免按 AIMD（加性增、乘性减）调整。RTO 由 RTT 采样估算（含重传歧义处理），超时重传，配合累积 ACK 与 3 个重复 ACK 的快速重传。',
+      pts: ['端口 + 序号/确认的职责', '三次握手为何不能两次', '四次挥手与 2MSL 的含义', '滑动窗口 = 流量控制，并和 BDP 挂钩', '慢启动 + AIMD 拥塞控制', 'RTO 估计与超时/快速重传'] },
+    's2:t4': { ref: 'DNS 是层级分布式数据库（根 → 顶级域 → 权威 → 递归解析器），TTL 决定缓存多久。HTTP/1.1 用 keep-alive 复用连接，但同一连接上请求串行，仍有队头阻塞。HTTP/2 用多路复用把多个流放进一条 TCP 连接，可 TCP 不区分流：丢一个包会卡住整条连接上的所有流（TCP 层队头阻塞），所以治标不治本。HTTP/3 换成 QUIC（基于 UDP），每个流独立重传、独立排错，且握手内嵌 TLS 1.3（1-RTT / 0-RTT），还支持连接迁移。',
+      pts: ['DNS 层级 + TTL 缓存', 'HTTP/1.1 keep-alive 与串行队头阻塞', 'HTTP/2 多路复用仍受 TCP 队头阻塞拖累', 'HTTP/3 = QUIC over UDP：按流独立重传、更快建连'] },
+    's2:t5': { ref: '应用层：不知道包怎么送、走哪条路。传输层：不知道中间经过哪些路由器，也不负责找路。网络层：不记录每条连接的状态，不保证送达。链路层：不知道跨了几跳、终点在哪。物理层：不认任何地址和格式，只把比特变成信号送上线。',
+      pts: ['五层各写出一句“不知道什么”', '每句是否定式（不知道 / 不管），不是正面复述功能', '每句能经得起反问：删掉这一层会坏什么'] },
+    's3:t1': { ref: '用 Wireshark 或 curl 抓一次 HTTPS：TCP 层是三行握手 SYN / SYN-ACK / ACK；TLS 层先 ClientHello（tls.handshake.type==1，其中 SNI 扩展明文写着域名 example.com，可用 tls.handshake.extensions_server_name 过滤），再 ServerHello（选版本、给密钥共享），之后记录都标成 Application Data —— 所以 GET 与 200 是密文，除非设 SSLKEYLOGFILE 才能解密看到。',
+      pts: ['给出抓包方式或显示过滤器', '指出三次握手的 3 个包', '指出 ClientHello 里的 SNI 是明文的', '知道后续 HTTP 被加密，需要 key log 才能解'] },
+    's3:t2': { ref: '抓包命令：tcpdump -n -i any -c 10 tcp port 443（想读原始值可加 -S）。10 个包的典型顺序：SYN → SYN-ACK → ACK → PSH,ACK（携带 GET）→ PSH,ACK（携带响应）→ FIN,ACK → ACK → FIN,ACK → ACK → 之后为空或 RST。标志位：SYN=0x02 发起建连，SYN-ACK=0x12，ACK=0x10，PSH=0x08 提示尽快交给应用，FIN=0x01 关闭一个方向，RST=0x04 强行复位。',
+      pts: ['给出抓包命令', '按顺序写出约 10 个包', '正确解释 SYN / SYN-ACK / ACK / PSH / FIN', '说清每个包在干什么'] },
+    's3:t3': { ref: 'BDP = 带宽 × RTT = 10 Mbps × 0.05 s = 500,000 bit = 62.5 KB（约 44 个 1460 字节的满段）。含义：管道里最多同时能装 62.5KB，若发送窗口小于它，发送方会发满窗口就停下来等 ACK，链路打不满；窗口 ≥ 62.5KB 才能跑满 10Mbps。所以窗口要与 BDP 匹配。',
+      pts: ['写出公式 BDP = 带宽 × RTT', '算出 500,000 bit = 62.5KB（约 44 段）', '解释窗口太小会跑不满带宽', '结论：窗口应 ≥ BDP'] },
+    's3:t4': { ref: '命令示例：curl -s -o /dev/null -w "dns:%{time_namelookup} connect:%{time_connect} tls:%{time_appconnect} ttfb:%{time_starttransfer} total:%{time_total}\\n" https://example.com 。各段如何相减：TCP 耗时 = time_connect − time_namelookup；TLS 耗时 = time_appconnect − time_connect；等待首字节 = time_starttransfer − time_appconnect；总耗时 = time_total。数值单位是秒。第二次通常更快，因为 DNS 缓存命中、TCP/TLS 连接可复用（keep-alive）。',
+      pts: ['写出 -w 的格式化参数', '说明四段是怎么相减得到的', '给出一组实测数值并与 400ms 基线对比', '解释第二次为何变快（缓存/连接复用）'] },
+    's3:t5': { ref: '三个扰动示例：① 关键路径 DNS 响应 +200 → 预测 402 → 602ms；② 关键路径 ServerHello +140 → 预测 402 → 542ms；③ 旁路 favicon +200 → 预测仍是 402ms（+0）。结论：只有关键路径事件变慢才改变总耗时；旁路只在自己的时间窗里被吸收。误差来源：漏写依赖、把旁路误判为关键路径、基线没测准。',
+      pts: ['三个扰动里至少有一个是旁路，且预测 +0', '预测与实测误差 < 100ms', '能说出误差来源', '总结出传导规律'] },
+    's4:t1': { ref: 'MTU 1500 → IPv4 头 20 + TCP 头 20，最大 MSS 1460。IPv4 在 DF=0 时允许路由器分片（每片有偏移与 MF 标志，末片 MF=0）；IPv6 只允许源端分片。DF=1 的包超过路径 MTU 时路由器丢弃并回 ICMP “需要分片”（类型 3 代码 4，并带下一跳 MTU），主机据此缩小报文重试 —— 这就是 PMTUD。风险：中间设备屏蔽 ICMP 造成 PMTUD 黑洞；分片后丢任意一片都要整包重传。',
+      pts: ['1500 → 1460 的换算', 'IPv4 可分片 vs IPv6 仅源端分片', 'PMTUD 依赖 DF 位 + ICMP 类型 3 代码 4', '说明分片的代价（丢片整包重传）'] },
+    's4:t2': { ref: 'TTL=0 意味着缓存立刻过期，每次访问都要重新查询。按一次 DNS 48ms 估算：若首屏串行依赖 1 个域名，刷新一次多约 48ms（1 个 RTT）；让 N 个域名在关键路径上串行查询，就多约 N × 48ms。代价是用延迟换新鲜度（记录变更能立刻生效）。所以正常域名设较长 TTL，并用 DNS 预取把下一个域名的查询挪到旁路。',
+      pts: ['TTL=0 意味着每次都要重查', '按 48ms/次 估算新增耗时', '说清“缓存换延迟”的权衡', '提到 DNS 预取/缓存的收益'] },
+    's4:t3': { ref: '2% 丢包下：HTTP/1.1 请求串行，丢包后要等 RTO 重传，资源越多越慢；HTTP/2 所有流共用一条 TCP，丢一个包阻塞这条连接上所有流（TCP 层队头阻塞），高丢包时吞吐下降最明显；HTTP/3 的 QUIC 在 UDP 上按流重传，丢包只影响丢的那条流，其他流照常交付，且 0/1-RTT 建连、支持连接迁移，弱网首屏更快。结论：丢包越重、并发流越多，H3 的优势越大。',
+      pts: ['HTTP/1.1 串行与队头阻塞', 'HTTP/2 共享 TCP → 丢包阻塞所有流', 'HTTP/3 = QUIC/UDP，按流独立重传 + 更快建连', '结合 2% 丢包给出定性或定量的对比'] },
+    's4:t4': { ref: '最小 5 字段：title、events（每个事件含 id、label、duration、deps）、incident（哪个事件、加多少 ms）、question（选项列表）、answer（正确选项）。例：events 用基线 16 个事件，incident = {event: dns_r, delta: 600}，答案应为“DNS 响应”，总耗时 402 → 1002ms；干扰项选也在关键路径上、但传导量不同的（如 ServerHello），或会让人误判的旁路（favicon，答了就是 +0）。',
+      pts: ['给出最小可用 JSON 结构（≥5 字段）', '事件带 deps，能算出正确答案', '算出注入 delta 后的总耗时', '干扰项设计有依据（同为关键路径或旁路陷阱）'] },
+    's4:t5': { ref: '30 秒版本示例：“你在浏览器里敲一个网址，就像寄一封要回信的信。先问查号台要地址（DNS），再确认对方在不在、能不能收（握手），然后把请求装进信封，每一站只照信封上写的下一站名字往下传（交换机和路由器），到了对方拆信处理，把网页寄回来。每站只管一件小事，丢了就由两端重寄 —— 所以页面慢的时候，先看是哪一站慢。” 约 130 字，30 秒够用。',
+      pts: ['少用或先类比再给术语', '覆盖查地址 → 建连接 → 逐跳转发 → 返回四步', '有具体、自圆其说的类比', '篇幅约 120~160 字（30 秒）'] }
+  };
+
+  /* ================= 数据：五层解剖 ================= */
+  var LAYERS = [
+    {
+      id:'app', name:'应用层', en:'APPLICATION', color:'#60a5fa', unit:'报文 Message',
+      q:'要做什么事、数据长什么样',
+      concepts:['DNS','HTTP','TLS','语义与格式'],
+      why:'它只定义“说什么”，不定义“怎么送”。所以同一份 HTTP 语义可以跑在 TCP 上，也可以跑在 QUIC 上 —— 上层不受传输方式变化的影响，这正是分层带来的可替换性。',
+      find:'dns_q → dns_r、get、resp（你的 16 个事件里最靠上的那几个）',
+      quiz:{ q:'应用层拿到“我要访问 example.com”这个意图后，第一件事是？',
+        opts:['给这台机器分配一个 IP 地址','把它翻译成约定的报文格式（请求行 + 头）','发起三次握手','先申请一个本地端口'],
+        ans:1, why:'应用层的工作只有“语义与格式”。寻址、连接、端口都归下层管。' }
+    },
+    {
+      id:'transport', name:'传输层', en:'TRANSPORT', color:'#a78bfa', unit:'段 Segment',
+      q:'交给哪个进程、丢了怎么办',
+      concepts:['TCP','UDP','端口','序号/确认','滑动窗口','慢启动','拥塞控制'],
+      why:'网络层不保证送达：丢包、乱序、重复都可能发生。既然中间“不负责”，就只能由两端自己负责 —— 序号解决乱序，确认加超时重传解决丢包，窗口避免把对方淹了。这就是端到端原则的具体落地。',
+      find:'syn、synack、ack、tls、get、resp（端口 + 序号 + 校验都在这里）',
+      quiz:{ q:'TCP 为什么是三次握手，而不是两次？',
+        opts:['因为两次太短，来不及校验数据','要防止历史重复的 SYN 建立错误连接，并确认双方收发都正常','因为 TCP 必须对称','为了让中间设备有时间建表'],
+        ans:1, why:'两次握手无法确认“客户端能收”。旧的重复 SYN 还可能让服务端单方面建出幽灵连接。' }
+    },
+    {
+      id:'network', name:'网络层', en:'NETWORK', color:'#2dd4bf', unit:'包 Packet',
+      q:'怎么跨网找到对方、走哪条路',
+      concepts:['IP','路由表','最长前缀匹配','TTL','分片','NAT','尽力而为'],
+      why:'全球无数个互不相通的异构网络要拼成一个网，必须有一层提供统一寻址 + 逐跳转发。而且这一层必须尽量“无状态”：只存路由表、不记每条连接，才能扩展到几十亿台设备。',
+      find:'syn、synack 的往返路径、dns 往返、resp 的 180ms 里有它',
+      quiz:{ q:'路由器转发一个包时，改写的是哪个地址？',
+        opts:['把目的 IP 改成下一跳的 IP','修改帧头里的目的 MAC（逐跳换），目的 IP 保持不变','同时改源 IP 和目的 IP','只改 TTL，别的都不动'],
+        ans:1, why:'IP 地址端到端不变，MAC 只负责一跳。所以每一跳帧头都被换掉，包里的目的 IP 纹丝不动。' }
+    },
+    {
+      id:'link', name:'链路层', en:'LINK', color:'#34d399', unit:'帧 Frame',
+      q:'这一跳怎么交给下一台设备',
+      concepts:['以太网','MAC','ARP','成帧','CRC','交换机自学习'],
+      why:'多台设备共享同一段介质，必须解决三件事：谁在说话（寻址）、一帧从哪开始到哪结束（成帧）、传坏了怎么发现（CRC）。交换机的活很简单：记 MAC 表、按表转发，所以它不需要懂 IP。',
+      find:'syn、synack 的每个包在这一层都被包成帧（地址是 MAC，不是 IP）',
+      quiz:{ q:'同一台交换机下，A 给 B 发包，帧里的“目的 MAC”写谁的？',
+        opts:['网关的 MAC','B 的 MAC，因为 A 和 B 在同一个广播域','广播地址，让所有人听','A 自己的 MAC'],
+        ans:1, why:'同一广播域内不需要网关，直接写 B 的 MAC。若跨网段，才写网关的 MAC —— 但目的 IP 仍是 B 的。' }
+    },
+    {
+      id:'phy', name:'物理层', en:'PHYSICAL', color:'#94a3b8', unit:'比特 Bit',
+      q:'0 和 1 怎么变成电、光、波',
+      concepts:['编码','调制','速率','采样','接口约定','介质'],
+      why:'比特是抽象符号。必须约定多高的电压、多快的速率、接收端如何采样、接口怎么接 —— 否则对方分不清哪一位是 1、哪一位是 0。物理层不认任何结构，只负责把比特搬到线上。',
+      find:'你时间轴上“每段耗时”的最底层：传播时延 = 距离 ÷ 介质中的速度',
+      quiz:{ q:'物理层最核心的约定是什么？',
+        opts:['统一分配 IP 地址','把比特映射成物理量，并约定速率、电平与采样方式','决定包该走哪条路','把数据练成帧并做 CRC'],
+        ans:1, why:'编码 + 时钟 + 接口约定，三者缺一个接收端都会解错。' }
+    }
+  ];
+
+  /* ================= 数据：封装流水线 ================= */
+  var FLOW = [
+    { x:28, y:12, h:[], d:'HTTP GET /', note:'<b>应用层</b> 构造 HTTP 请求：只说“要什么”，这时还没有任何投递信息。' },
+    { x:28, y:29, h:['TCP'], d:'HTTP GET /', note:'<b>传输层</b> 套上 TCP 头：端口号、序号、校验和 —— 从此可以端到端地可靠送达。' },
+    { x:28, y:46, h:['IP','TCP'], d:'HTTP GET /', note:'<b>网络层</b> 套上 IP 头：源/目的 IP、TTL —— 从此可以跨网、逐跳转发。' },
+    { x:28, y:63, h:['FRAME','IP','TCP'], d:'HTTP GET /', note:'<b>链路层</b> 套上帧头：目的 MAC（下一跳）+ CRC —— 只管这一跳。' },
+    { x:28, y:80, h:['FRAME','IP','TCP'], d:'HTTP GET /', bits:true, note:'<b>物理层</b> 整帧拆成比特流，变成电/光信号，上线。' },
+    { x:50, y:53, h:['FRAME','IP','TCP'], d:'HTTP GET /', hl:'FRAME', dev:'sw',
+      note:'<b>交换机</b> 只解开到链路层：看目的 MAC 决定从哪个口转发。它看不懂 IP，也不会改它。' },
+    { x:50, y:36, h:['FRAME','IP','TCP'], d:'HTTP GET /', hl:'IP', dev:'rtr',
+      note:'<b>路由器</b> 解开到网络层：查路由表（最长前缀匹配）、TTL 减 1、换一个新的目的 MAC，再发出去。' },
+    { x:72, y:80, h:['FRAME','IP','TCP'], d:'HTTP GET /', bits:true, note:'<b>物理层</b> 信号到接收方网卡，重新变成比特流。' },
+    { x:72, y:63, h:['IP','TCP'], d:'HTTP GET /', note:'<b>链路层</b> 校验 CRC 通过，确认目的 MAC 是自己 —— 拆掉帧头。' },
+    { x:72, y:46, h:['TCP'], d:'HTTP GET /', note:'<b>网络层</b> 确认目的 IP 是自己 —— 拆掉 IP 头。' },
+    { x:72, y:29, h:[], d:'HTTP GET /', note:'<b>传输层</b> 按端口找到对应进程；按序号重组、校验，拆掉 TCP 头。' },
+    { x:72, y:12, h:[], d:'HTTP 200', note:'<b>应用层</b> 交给浏览器渲染。到这里，一次请求的“网络部分”走完了。' }
+  ];
+
+  /* ================= 一 · 路线渲染 ================= */
+  var curStage = 0;
+
+  function stageDone(s){
+    var n = 0;
+    s.tasks.forEach(function(t){ if(state.tasks[s.id + ':' + t.k]) n++; });
+    return n;
+  }
+
+  function renderRail(){
+    var rail = $('#rail');
+    rail.innerHTML = '';
+    STAGES.forEach(function(s, i){
+      var done = stageDone(s);
+      var btn = document.createElement('button');
+      btn.className = 'rnode' + (i === curStage ? ' on' : '');
+      btn.type = 'button';
+      btn.innerHTML =
+        '<span class="rno">' + s.no + '</span>' +
+        '<div><b>' + s.name + '</b><small>' + s.time + ' · ' + done + '/' + s.tasks.length + '</small></div>' +
+        '<span class="rdot' + (done === s.tasks.length ? ' full' : (done ? ' part' : '')) + '"></span>';
+      btn.addEventListener('click', function(){
+        curStage = i; renderRail(); renderStage();
+      });
+      rail.appendChild(btn);
+    });
+  }
+
+  function findStageTask(id){
+    var sp = String(id).split(':');
+    for(var i = 0; i < STAGES.length; i++){
+      if(STAGES[i].id === sp[0]){
+        for(var k = 0; k < STAGES[i].tasks.length; k++){
+          if(STAGES[i].tasks[k].k === sp[1]) return { s: STAGES[i], t: STAGES[i].tasks[k] };
+        }
+      }
+    }
+    return null;
+  }
+
+  function renderStage(){
+    var s = STAGES[curStage];
+    var el = $('#stage');
+    var list = s.tasks.map(function(t){
+      var id = s.id + ':' + t.k;
+      var on = !!state.tasks[id];
+      var ans = state.answers[id] || {};
+      var badge = ans.grade ? '<span class="gbadge">' + ans.grade.score + ' 分</span>' : '';
+      return '<li class="task' + (on ? ' on' : '') + '" data-id="' + id + '">' +
+        '<span class="box" title="点这里标记完成">✓</span>' +
+        '<div class="tbody">' +
+          '<b>' + t.t + '</b>' + (t.d ? '<small>' + t.d + '</small>' : '') +
+          '<div class="tacts"><button type="button" class="tlink" data-act="toggle">' +
+            (OP === id ? '收起参考答案与批改' : '参考答案 · 拍照批改') + '</button>' + badge + '</div>' +
+          '<div class="tpanel" hidden></div>' +
+        '</div></li>';
+    }).join('');
+    el.innerHTML =
+      '<div class="shead">' +
+        '<div><span class="stag">' + s.no + '</span><h2>' + s.name + '</h2><span class="stime">' + s.time + '</span></div>' +
+        '<p class="sgoal"><b>目标</b>' + s.goal + '</p>' +
+      '</div>' +
+      '<ul class="tasks">' + list + '</ul>' +
+      '<div class="accept"><span>验收</span>' + s.accept + '</div>' +
+      '<div class="tip"><span>提示</span>' + s.tip + '</div>';
+
+    Array.prototype.forEach.call(el.querySelectorAll('.task'), function(li){
+      var id = li.dataset.id;
+      li.addEventListener('click', function(ev){
+        if(ev.target.closest('.box')){
+          state.tasks[id] = !state.tasks[id];
+          save(); renderStage(); renderRail(); updateProgress();
+          return;
+        }
+        if(ev.target.closest('.tpanel')) return;
+        if(ev.target.closest('[data-act="toggle"]') || ev.target.closest('.tbody > b') || ev.target.closest('.tbody > small')){
+          OP = (OP === id) ? null : id;
+          renderStage();
+        }
+      });
+    });
+
+    if(OP){
+      var cur = el.querySelector('.task[data-id="' + OP + '"]');
+      if(cur) openPanel(OP, cur);
+    }
+  }
+
+  function updateProgress(){
+    var total = 0, done = 0;
+    STAGES.forEach(function(s){
+      total += s.tasks.length;
+      done += stageDone(s);
+    });
+    $('#prog-num').textContent = done;
+    $('#prog-tot').textContent = '/ ' + total;
+    var C = 2 * Math.PI * 18;
+    var fg = 113.1 * (done / total);
+    $('#ring-fg').setAttribute('stroke-dashoffset', String(C * (1 - done / total)));
+  }
+
+  /* ================= 二 · 五层渲染 ================= */
+  var curLayer = 0;
+
+  function renderStack(){
+    var host = $('#stack');
+    host.innerHTML = '';
+    LAYERS.forEach(function(l, i){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'lcard' + (i === curLayer ? ' on' : '') + (state.passed[l.id] ? ' pass' : '');
+      b.style.setProperty('--c', l.color);
+      b.innerHTML =
+        '<span class="lunit">' + l.en + '</span>' +
+        '<b>' + l.name + '</b><small>' + l.q + '</small>' +
+        '<span class="lpass">✓</span>';
+      b.addEventListener('click', function(){ curLayer = i; renderStack(); renderLayer(); });
+      host.appendChild(b);
+    });
+  }
+
+  function renderLayer(){
+    var l = LAYERS[curLayer];
+    var el = $('#lay-detail');
+    el.style.setProperty('--c', l.color);
+    el.innerHTML =
+      '<div class="ld-head"><span class="ld-kicker">' + l.en + '</span><h2>' + l.name + '</h2><span class="ld-unit">交付 · ' + l.unit + '</span></div>' +
+      '<div class="ld-q">它唯一要回答的问题<b>' + l.q + '</b></div>' +
+      '<div class="ld-sec"><h4>关键词</h4><div class="chips">' +
+        l.concepts.map(function(c){ return '<span>' + c + '</span>'; }).join('') + '</div></div>' +
+      '<div class="ld-sec"><h4>为什么必须是这一层</h4><p>' + l.why + '</p></div>' +
+      '<div class="ld-sec"><h4>在你的项目里找</h4><p class="find">' + l.find + '</p></div>' +
+      '<div class="quiz" id="quiz">' +
+        '<h4>自测</h4>' +
+        '<p class="qq">' + l.quiz.q + '</p>' +
+        '<div class="qopts">' + l.quiz.opts.map(function(o, i){
+          return '<button data-i="' + i + '">' + String.fromCharCode(65 + i) + '. ' + o + '</button>';
+        }).join('') + '</div>' +
+        '<div class="qfb" id="qfb" hidden></div>' +
+      '</div>';
+
+    var fb = $('#qfb');
+    Array.prototype.forEach.call(el.querySelectorAll('.qopts button'), function(btn){
+      btn.addEventListener('click', function(){
+        var i = Number(btn.dataset.i);
+        if(i === l.quiz.ans){
+          btn.classList.add('ok');
+          fb.hidden = false; fb.className = 'qfb';
+          fb.textContent = '答对了。' + l.quiz.why;
+          state.passed[l.id] = true; save(); renderStack();
+        } else {
+          btn.classList.add('no');
+          fb.hidden = false; fb.className = 'qfb warn';
+          fb.textContent = '再想想 —— 这段不只是记结论，要看它“为什么必须在这一层”。';
+        }
+      });
+    });
+  }
+
+  /* ================= 三 · 封装流水线 ================= */
+  var idx = 0, timer = null;
+
+  function buildFlow(){
+    var st = $('#flow-stage');
+    st.innerHTML = '';
+    LAYERS.forEach(function(l, i){
+      var y = 12 + i * 17;
+      st.insertAdjacentHTML('beforeend',
+        '<div class="hline" style="top:' + y + '%"></div>' +
+        '<div class="flab left" style="top:' + y + '%">' + l.name + '</div>' +
+        '<div class="flab right" style="top:' + y + '%">' + l.name + '</div>');
+    });
+    st.insertAdjacentHTML('beforeend',
+      '<div class="dev" id="dev-sw" style="left:50%;top:63%">' +
+        '<svg width="30" height="16" viewBox="0 0 30 16" aria-hidden="true">' +
+          '<rect x="2" y="3" width="26" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/>' +
+          '<path d="M7 8h5M18 8h5M11 5.5l-2.5 2.5L11 10.5M19 5.5L21.5 8 19 10.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>' +
+        '</svg>' +
+        '<b>交换机</b>只看 MAC' +
+      '</div>' +
+      '<div class="dev" id="dev-rtr" style="left:50%;top:46%">' +
+        '<svg width="30" height="18" viewBox="0 0 30 18" aria-hidden="true">' +
+          '<circle cx="15" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="1.4"/>' +
+          '<path d="M15 2v14M8.5 5.5c3.5 2 3.5 5 0 7M21.5 5.5c-3.5 2-3.5 5 0 7" fill="none" stroke="currentColor" stroke-width="1.1"/>' +
+        '</svg>' +
+        '<b>路由器</b>只看 IP' +
+      '</div>' +
+      '<div class="pkt" id="pkt"></div>');
+  }
+
+  function segClass(h){
+    return h === 'FRAME' ? 'h-frame' : (h === 'IP' ? 'h-ip' : 'h-tcp');
+  }
+
+  function renderPacket(step){
+    var inner = '';
+    if(step.bits){
+      inner = '<span class="seg h-bits">0 1 0 1 &nbsp;1 1 0 0 &nbsp;0 1 1 0 &nbsp;…</span>';
+    } else {
+      step.h.forEach(function(h){
+        var on = step.hl === h ? ' on' : '';
+        inner += '<span class="seg ' + segClass(h) + on + '">' + h + '</span>';
+      });
+      inner += '<span class="seg h-data' + (step.hl === 'DATA' ? ' on' : '') + '">' + step.d + '</span>';
+    }
+    $('#pkt').innerHTML = inner;
+  }
+
+  function pushLog(i){
+    var log = $('#flow-log');
+    if(i === 0){
+      log.innerHTML = '<div class="fli empty"><span class="n">00</span><p>点「发送请求」开始：包会从发送方应用层出发，穿过网络，再回到接收方应用层。</p></div>';
+      return;
+    }
+    var row = document.createElement('div');
+    row.className = 'fli';
+    row.innerHTML = '<span class="n">' + String(i).padStart(2, '0') + '</span><p>' + FLOW[i].note + '</p>';
+    log.appendChild(row);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function applyStep(i, animate){
+    var s = FLOW[i];
+    var pkt = $('#pkt');
+    if(!animate){ pkt.style.transition = 'none'; }
+    pkt.style.left = s.x + '%';
+    pkt.style.top = s.y + '%';
+    if(!animate){
+      // 强制回流后恢复过渡，避免首帧动画
+      void pkt.offsetWidth;
+      pkt.style.transition = '';
+    }
+    renderPacket(s);
+    $('#dev-sw').classList.toggle('hot', s.dev === 'sw');
+    $('#dev-rtr').classList.toggle('hot', s.dev === 'rtr');
+  }
+
+  function resetFlow(){
+    if(timer){ clearInterval(timer); timer = null; }
+    idx = 0;
+    $('#flow-log').innerHTML = '';
+    $('#pkt').classList.remove('hid');
+    applyStep(0, false);
+    $('#f-count').textContent = '0 / ' + (FLOW.length - 1);
+    $('#f-play').disabled = false;
+    $('#f-play').textContent = '发送请求';
+    pushLog(0);
+  }
+
+  function stepForward(){
+    if(idx >= FLOW.length - 1) return false;
+    idx++;
+    applyStep(idx, true);
+    pushLog(idx);
+    $('#f-count').textContent = idx + ' / ' + (FLOW.length - 1);
+    return true;
+  }
+
+  function finishPlay(){
+    if(timer){ clearInterval(timer); timer = null; }
+    $('#f-play').disabled = false;
+    $('#f-play').textContent = '再播一次';
+  }
+
+  function play(){
+    if(timer) return;
+    if(idx >= FLOW.length - 1) resetFlow();
+    $('#f-play').disabled = true;
+    $('#f-play').textContent = '播放中…';
+    timer = setInterval(function(){
+      if(!stepForward()) finishPlay();
+    }, 820);
+  }
+
+  /* ================= 启动 ================= */
+  function initTabs(){
+    Array.prototype.forEach.call($('#tabs').querySelectorAll('button'), function(b){
+      b.addEventListener('click', function(){
+        var tab = b.dataset.tab;
+        Array.prototype.forEach.call($('#tabs').querySelectorAll('button'), function(x){
+          x.classList.toggle('on', x === b);
+        });
+        ['intro', 'path', 'layers', 'flow'].forEach(function(t){
+          $('#tab-' + t).hidden = (t !== tab);
+        });
+        if(tab === 'layers'){ renderStack(); renderLayer(); } if(window.__aiChips && $('#ai-drawer') && !$('#ai-drawer').hidden) window.__aiChips();
+      });
+    });
+  }
+
+  /* ================= AI：参考答案批改 + 助手 ================= */
+  var K_AI = 'wiw.ai.v1', K_CHAT = 'ww.learn.chat.v1';
+  var OP = null, IMGS = {};
+  var CHAT = [];
+  try{ var _cc = JSON.parse(localStorage.getItem(K_CHAT) || '[]'); if(_cc && _cc.length) CHAT = _cc; }catch(e){}
+
+  function cfgGet(){ try{ return JSON.parse(localStorage.getItem(K_AI) || '{}') || {}; }catch(e){ return {}; } }
+  function cfgSet(v){ try{ localStorage.setItem(K_AI, JSON.stringify(v)); }catch(e){} }
+  function esc(sv){ return String(sv == null ? '' : sv).replace(/[&<>]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]; }); }
+  function chatSave(){ try{ localStorage.setItem(K_CHAT, JSON.stringify(CHAT.slice(-20))); }catch(e){} }
+
+  var GRADE_SYS = '你是一位严谨的计算机网络课助教，按给定的评分要点批改学生作答。学生可能提交手写答案的照片：请尽量识别，字迹不清处直说无法判断，不要臆造；如果照片内容与题目明显无关，score 给 0-20 并在 verdict 里说明。评分按要点覆盖度给分，可给部分分。只输出一个 JSON 对象，不要 markdown 代码块，字段：score（0-100 整数）、verdict（不超过40字总评）、hit（数组：答对的点，每条不超过30字）、miss（数组：缺的点或说错的地方，每条不超过40字）、advice（不超过90字：具体怎么改）、next（不超过30字：下一步练什么）。';
+  var A_SYS = '你是「计网学习地图」里的 AI 助教，面向从零开始学计算机网络的学生。回答要求：1) 第一句先给结论，再用类比或“这一层只管什么、不管什么”的框架解释；2) 默认 160 字以内，复杂问题分 2-4 条；3) 不要编造实验数据；4) 学生在做路线任务时，先给思路和自查问题，再酌情给答案要点；5) 用中文，术语第一次出现时给出英文缩写。';
+
+  function parseJson(sv){
+    if(!sv) return null;
+    sv = String(sv).trim();
+    var m = sv.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    if(m) sv = m[1].trim();
+    var a = sv.indexOf('{'), b = sv.lastIndexOf('}');
+    if(a < 0 || b < 0) return null;
+    try{ return JSON.parse(sv.slice(a, b + 1)); }catch(e){ return null; }
+  }
+
+  function readPhoto(file, cb){
+    var fr = new FileReader();
+    fr.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        var w = img.width, h = img.height, max = 1280, sc = Math.min(1, max / Math.max(w, h));
+        var cv = document.createElement('canvas');
+        cv.width = Math.max(1, Math.round(w * sc));
+        cv.height = Math.max(1, Math.round(h * sc));
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        cb(cv.toDataURL('image/jpeg', 0.82));
+      };
+      img.onerror = function(){ cb(''); };
+      img.src = fr.result;
+    };
+    fr.onerror = function(){ cb(''); };
+    fr.readAsDataURL(file);
+  }
+
+  function flash(host, msg, kind){
+    if(!host) return;
+    host.hidden = false;
+    host.innerHTML = '<div class="' + (kind === 'err' ? 'gerr' : 'gload') + '">' + esc(msg) + '</div>';
+  }
+
+  function gradeHtml(g, at){
+    var lv = g.score >= 90 ? 'A' : g.score >= 75 ? 'B' : g.score >= 60 ? 'C' : 'D';
+    var out = '<div class="ghead">' +
+      '<div class="gscore lv-' + lv + '"><b>' + g.score + '</b><span>分 · ' + lv + '</span></div>' +
+      '<div class="gsum"><b>' + esc(g.verdict || '') + '</b>' + (at ? '<small>评于 ' + esc(at) + '</small>' : '') + '</div>' +
+      '</div>';
+    var hit = g.hit || [], miss = g.miss || [];
+    if(hit.length){
+      out += '<div class="gsec ok"><h5>答到的点</h5><ul>' + hit.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+    }
+    if(miss.length){
+      out += '<div class="gsec no"><h5>缺的 / 要改的</h5><ul>' + miss.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+    }
+    if(g.advice) out += '<div class="gadv"><span>怎么改</span><div>' + esc(g.advice) + '</div></div>';
+    if(g.next) out += '<div class="gnext"><span>下一步</span><div>' + esc(g.next) + '</div></div>';
+    return out;
+  }
+
+  function panelHtml(id){
+    var r = REFS[id];
+    if(!r) return '';
+    var ans = state.answers[id] || {};
+    var g = ans.grade;
+    var thumb = IMGS[id] ? '<img src="' + IMGS[id] + '" alt="作答照片">' : '';
+    return '<div class="tp-top"><span class="tp-k">参考答案</span><button type="button" class="tlink" data-act="close">收起</button></div>' +
+      '<div class="ref">' + r.ref + '</div>' +
+      '<div class="rubric"><span class="tp-k">评分要点（AI 按这几条给分）</span><ol>' +
+        r.pts.map(function(x){ return '<li>' + x + '</li>'; }).join('') +
+      '</ol></div>' +
+      '<div class="mybox">' +
+        '<span class="tp-k">我的作答</span>' +
+        '<textarea class="tans" rows="3" placeholder="直接打字，或点下面的「拍照 / 上传」交手写答案；照片会先在本地压缩再发给 AI">' + esc(ans.text || '') + '</textarea>' +
+        '<div class="uprow">' +
+          '<label class="upbtn">拍照 / 上传<input type="file" accept="image/*" capture="environment"></label>' +
+          '<span class="upname">' + (IMGS[id] ? '已选择照片' : '未选择照片') + '</span>' +
+          '<button type="button" class="bbtn primary" data-act="grade">AI 批改</button>' +
+        '</div>' +
+        '<div class="thumb"' + (thumb ? '' : ' hidden') + '>' + thumb + '</div>' +
+        '<div class="gres"' + (g ? '' : ' hidden') + '>' + (g ? gradeHtml(g, ans.at) : '') + '</div>' +
+      '</div>' +
+      pracHtml(id);
+  }
+
+  function pracHtml(id){
+    var pr = PRACTICE[id];
+    if(!pr) return '';
+    return '<div class="prac">' +
+      '<span class="tp-k">相关实战 · 断线侦探社</span>' +
+      '<div class="pracbox">' +
+        '<div class="pi"><b>' + pr.no + '</b>' + pr.t + '<small>' + pr.d + '</small></div>' +
+        '<a class="pracgo" href="' + detUrl(pr.hash) + '" target="_blank" rel="noopener">去侦探社 →</a>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function openPanel(id, li){
+    var host = li.querySelector('.tpanel');
+    if(!host) return;
+    host.hidden = false;
+    host.innerHTML = panelHtml(id);
+    var ta = host.querySelector('.tans');
+    if(ta) ta.addEventListener('input', function(){
+      state.answers[id] = state.answers[id] || {};
+      state.answers[id].text = ta.value;
+      save();
+    });
+    var file = host.querySelector('.upbtn input');
+    if(file) file.addEventListener('change', function(){
+      var f = file.files && file.files[0];
+      if(!f) return;
+      var nameEl = host.querySelector('.upname'), thumb = host.querySelector('.thumb');
+      if(nameEl) nameEl.textContent = '处理中…';
+      readPhoto(f, function(data){
+        if(!data){ if(nameEl) nameEl.textContent = '这张图读不出来，换一张再试'; return; }
+        IMGS[id] = data;
+        if(nameEl) nameEl.textContent = '已选择照片（约 ' + Math.round(data.length / 1365) + 'KB）';
+        if(thumb){ thumb.hidden = false; thumb.innerHTML = '<img src="' + data + '" alt="作答照片">'; }
+      });
+    });
+    var gb = host.querySelector('[data-act="grade"]');
+    if(gb) gb.addEventListener('click', function(){ runGrade(id, host); });
+    var cb = host.querySelector('[data-act="close"]');
+    if(cb) cb.addEventListener('click', function(){ OP = null; renderStage(); });
+  }
+
+  function runGrade(id, host){
+    var ft = findStageTask(id), r = REFS[id];
+    if(!ft || !r) return;
+    var ta = host.querySelector('.tans');
+    var gres = host.querySelector('.gres');
+    var txt = ta ? ta.value.trim() : '';
+    var img = IMGS[id] || '';
+    if(!txt && !img){ flash(gres, '先写一点答案，或者上传一张照片，再点「AI 批改」。', 'err'); return; }
+    var cfg = cfgGet();
+    if(!cfg.key){
+      flash(gres, '还没填 API Key。点右下角「AI 设置」填一次（批改要用支持图片的模型，比如 gpt-4o-mini、qwen-vl-plus、glm-4v-flash）。', 'err');
+      openSet();
+      return;
+    }
+    flash(gres, img ? 'AI 正在识别照片、对照参考答案批改…' : 'AI 正在对照参考答案批改…');
+    var prompt = '任务：' + ft.t.t + '\n' +
+      (ft.t.d ? '说明：' + ft.t.d + '\n' : '') +
+      '评分要点（总分 100，按覆盖度给分，可给部分分）：\n' +
+      r.pts.map(function(x, i){ return (i + 1) + '. ' + x; }).join('\n') + '\n' +
+      '参考答案：\n' + r.ref + '\n' +
+      '学生作答文字：' + (txt || '（未填写，只有照片）');
+    var content = img
+      ? [{ type:'text', text: prompt }, { type:'image_url', image_url:{ url: img } }]
+      : prompt;
+    var url = (cfg.base || 'https://api.openai.com/v1').replace(/\/+$/, '') + '/chat/completions';
+    fetch(url, {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + cfg.key },
+      body: JSON.stringify({
+        model: cfg.model || 'gpt-4o-mini',
+        temperature: 0.2,
+        max_tokens: 900,
+        messages: [{ role:'system', content: GRADE_SYS }, { role:'user', content: content }]
+      })
+    })
+    .then(function(res){ return res.json(); })
+    .then(function(j){
+      var c = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+      if(!c){
+        var em = j && j.error ? (j.error.message || JSON.stringify(j.error)) : JSON.stringify(j);
+        throw new Error(String(em).slice(0, 160));
+      }
+      var g = parseJson(c);
+      if(!g || typeof g.score !== 'number') throw new Error('模型没按 JSON 返回：' + String(c).slice(0, 140));
+      g.score = Math.max(0, Math.min(100, Math.round(g.score)));
+      state.answers[id] = state.answers[id] || {};
+      state.answers[id].text = txt;
+      state.answers[id].grade = g;
+      state.answers[id].at = new Date().toLocaleString();
+      save();
+      renderStage();
+      var out = $('#stage').querySelector('.task[data-id="' + id + '"] .gres');
+      if(out) out.scrollIntoView({ block:'nearest' });
+    })
+    .catch(function(e){
+      var p2 = host.querySelector('.gres');
+      flash(p2, '批改没成功：' + (e.message || '网络错误') + '。参考答案就在上面，可以先自己对照；也可能是当前模型不支持图片（换 gpt-4o-mini / qwen-vl-plus / glm-4v-flash）或浏览器跨域被拦。', 'err');
+    });
+  }
+
+  /* ---------- 设置弹窗 ---------- */
+  function openSet(){
+    var c = cfgGet();
+    $('#set-base').value = c.base || '';
+    $('#set-key').value = c.key || '';
+    $('#set-model').value = c.model || '';
+    $('#set-modal').hidden = false;
+  }
+  function closeSet(){ $('#set-modal').hidden = true; }
+
+  /* ---------- AI 助手 ---------- */
+  var CHIPS = {
+    intro: ['用一句话解释关键路径', '交换机为什么不懂 IP？', 'DNS 预取为什么是 +0ms？', 'MAC 和 IP 各自管哪一段？'],
+    path: ['第 1 周怎么拆到每天？', 'BDP 怎么算，举个例子', '抓包只认哪几个字段？', '怎么判断自己真的会了？'],
+    layers: ['为什么 TCP 是三次握手', 'HTTP/2 为什么治不好丢包', '分片和 MSS 什么关系', '物理层到底约定了什么'],
+    flow: ['帧和包有什么区别', '交换机拆到哪一层、为什么', 'TTL 减 1 发生在哪一步', '为什么到主机要一层层拆头']
+  };
+
+  function activeTab(){
+    var b = document.querySelector('#tabs button.on');
+    return b ? b.dataset.tab : 'intro';
+  }
+
+  function ctxText(){
+    var t = activeTab();
+    var name = { intro:'交互讲解（一次网页访问的每一站）', path:'六周路线', layers:'五层解剖（自测）', flow:'封装流水线' }[t] || '';
+    var sv = '学生当前页签：' + name + '。';
+    if(t === 'path' && STAGES[curStage]){
+      sv += ' 当前阶段：' + STAGES[curStage].no + ' ' + STAGES[curStage].name + '（目标：' + STAGES[curStage].goal + '）。';
+    }
+    if(OP){
+      var ft = findStageTask(OP), r = REFS[OP];
+      if(ft) sv += ' 学生正打开的任务：' + ft.t.t + '。';
+      if(r){ sv += ' 该任务参考答案：' + r.ref.slice(0, 380) + ' '; sv += ' 评分要点：' + r.pts.join('；').slice(0, 260) + '。'; }
+      var g = state.answers[OP] && state.answers[OP].grade;
+      if(g) sv += ' 学生上次批改得分 ' + g.score + '，缺的点：' + (g.miss || []).join('；').slice(0, 180) + '。';
+    }
+    return sv;
+  }
+
+  function renderChips(){
+    var host = $('#ai-chips');
+    if(!host) return;
+    var list = CHIPS[activeTab()] || CHIPS.intro;
+    host.innerHTML = list.map(function(q){ return '<button type="button" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('');
+    Array.prototype.forEach.call(host.querySelectorAll('button'), function(b){
+      b.addEventListener('click', function(){ aiSend(b.dataset.q); });
+    });
+  }
+
+  function drawChat(){
+    var host = $('#ai-msgs');
+    if(!host) return;
+    if(!CHAT.length){
+      host.innerHTML = '<div class="am ai">我是这门课的 AI 助教。可以问我“为什么”“这两层怎么分工”“这个任务怎么写”，也可以让我按你上次的批改结果给你出个小练习。</div>';
+      return;
+    }
+    host.innerHTML = CHAT.map(function(m){
+      var body = esc(m.content).replace(/\n/g, '<br>');
+      return '<div class="am ' + (m.role === 'user' ? 'user' : 'ai') + '">' + body + '</div>';
+    }).join('');
+    host.scrollTop = host.scrollHeight;
+  }
+
+  function pushNote(txt){
+    var host = $('#ai-msgs');
+    if(!host) return;
+    var d = document.createElement('div');
+    d.className = 'am note';
+    d.textContent = txt;
+    host.appendChild(d);
+    host.scrollTop = host.scrollHeight;
+  }
+
+  function aiSend(text){
+    text = String(text || '').trim();
+    if(!text) return;
+    var inp = $('#ai-input');
+    if(inp) inp.value = '';
+    CHAT.push({ role:'user', content: text });
+    chatSave();
+    drawChat();
+    var cfg = cfgGet();
+    if(!cfg.key){ pushNote('还没填 API Key：点右上角「设置」填一次，就能开始问。'); openSet(); return; }
+    var host = $('#ai-msgs');
+    var th = document.createElement('div');
+    th.className = 'am ai';
+    th.textContent = '正在想…';
+    host.appendChild(th);
+    host.scrollTop = host.scrollHeight;
+    var hist = CHAT.slice(-10).map(function(m){ return { role:m.role, content:m.content }; });
+    var url = (cfg.base || 'https://api.openai.com/v1').replace(/\/+$/, '') + '/chat/completions';
+    fetch(url, {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + cfg.key },
+      body: JSON.stringify({
+        model: cfg.model || 'gpt-4o-mini',
+        temperature: 0.4,
+        max_tokens: 700,
+        messages: [{ role:'system', content: A_SYS + ' 课程上下文：' + ctxText() }].concat(hist)
+      })
+    })
+    .then(function(res){ return res.json(); })
+    .then(function(j){
+      var c = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+      if(!c){
+        var em = j && j.error ? (j.error.message || JSON.stringify(j.error)) : JSON.stringify(j);
+        throw new Error(String(em).slice(0, 140));
+      }
+      CHAT.push({ role:'assistant', content:c });
+      chatSave();
+      drawChat();
+    })
+    .catch(function(e){
+      if(th && th.parentNode) th.parentNode.removeChild(th);
+      pushNote('助手没回上来：' + (e.message || '网络错误') + '（检查 Base URL / Key / 模型名）');
+    });
+  }
+
+  function initAI(){
+    var fab = $('#ai-fab'), drawer = $('#ai-drawer');
+    if(fab && drawer){
+      fab.addEventListener('click', function(){
+        drawer.hidden = false; fab.hidden = true;
+        renderChips(); drawChat();
+        setTimeout(function(){ var i2 = $('#ai-input'); if(i2) i2.focus(); }, 30);
+      });
+      $('#ai-close').addEventListener('click', function(){
+        drawer.hidden = true; fab.hidden = false;
+      });
+      $('#ai-set').addEventListener('click', openSet);
+      $('#ai-send').addEventListener('click', function(){ aiSend($('#ai-input').value); });
+      $('#ai-input').addEventListener('keydown', function(e){
+        if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); aiSend($('#ai-input').value); }
+      });
+    }
+    if($('#set-modal')){
+      $('#set-close').addEventListener('click', closeSet);
+      $('#set-cancel').addEventListener('click', closeSet);
+      $('#set-modal').addEventListener('click', function(e){ if(e.target === $('#set-modal')) closeSet(); });
+      $('#set-save').addEventListener('click', function(){
+        cfgSet({ base: $('#set-base').value.trim(), key: $('#set-key').value.trim(), model: $('#set-model').value.trim() });
+        closeSet();
+      });
+      Array.prototype.forEach.call($('#set-presets').querySelectorAll('button'), function(b){
+        b.addEventListener('click', function(){
+          $('#set-base').value = b.dataset.b;
+          $('#set-model').value = b.dataset.m;
+        });
+      });
+    }
+  }
+  window.__aiChips = renderChips;
+
+  initTabs();
+  try{
+    var want = (location.hash || '').replace('#', '');
+    if(want){ var tb = document.querySelector('#tabs button[data-tab="' + want + '"]'); if(tb) tb.click(); }
+  }catch(e){}
+  renderRail(); renderStage(); updateProgress();
+  renderStack(); renderLayer();
+  buildFlow(); resetFlow();
+  initAI();
+
+  $('#f-play').addEventListener('click', play);
+  $('#f-step').addEventListener('click', function(){
+    if(timer) return;
+    if(!stepForward()) finishPlay();
+  });
+  $('#f-reset').addEventListener('click', function(){ resetFlow(); });
+})();
+</script>
+<script>
+
+(function(){
+  "use strict";
+  var $ = function(s){ return document.querySelector(s); };
+  var COL = { app:'#60a5fa', tr:'#a78bfa', net:'#2dd4bf', link:'#34d399', phy:'#94a3b8' };
+  function rgba(hex, a){
+    var n = parseInt(hex.slice(1), 16);
+    return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+
+  /* ================= 图标 ================= */
+  var ICON = {
+    client:'<svg width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+      '<rect x="8" y="10" width="32" height="21" rx="3"/>' +
+      '<path d="M5 36h38l-3 4H8z"/>' +
+      '<path d="M18 16h12M20.5 23h7" opacity=".55"/></svg>',
+    dns:'<svg width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+      '<rect x="10" y="6" width="28" height="36" rx="4"/>' +
+      '<path d="M18 6v36"/>' +
+      '<text x="27.5" y="29" font-size="17" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="ui-monospace,Menlo,monospace">?</text></svg>',
+    switch:'<svg width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+      '<rect x="6" y="15" width="36" height="18" rx="3.5"/>' +
+      '<path d="M13 24h22" opacity=".4"/>' +
+      '<path d="M17 19l-4 5 4 5M31 19l4 5-4 5"/></svg>',
+    router:'<svg width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+      '<circle cx="24" cy="24" r="10"/>' +
+      '<path d="M17 19l14 10M31 19L17 29" opacity=".45"/>' +
+      '<path d="M24 8l3 4.5h-6zM24 40l3-4.5h-6zM8 24l4.5-3v6zM40 24l-4.5-3v6z" fill="currentColor" stroke="none"/></svg>',
+    server:'<svg width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+      '<rect x="11" y="6" width="26" height="15" rx="3"/>' +
+      '<rect x="11" y="27" width="26" height="15" rx="3"/>' +
+      '<circle cx="17.5" cy="13.5" r="1.7" fill="currentColor" stroke="none"/>' +
+      '<circle cx="17.5" cy="34.5" r="1.7" fill="currentColor" stroke="none"/>' +
+      '<path d="M24 13.5h8M24 34.5h8" opacity=".5"/></svg>'
+  };
+
+  /* ================= 设备 ================= */
+  var NODES = {
+    client:{ name:'你的电脑', role:'浏览器 · 起点', x:12, y:64, color:COL.app, icon:ICON.client,
+      tag:'应用层 · 起点', analogy:'写信的人',
+      one:'它只要说清楚「想要什么」；装信封、找路，都交给下面三层。',
+      only:['发出 HTTP 请求，先让 DNS 查地址','把回来的内容渲染成页面'],
+      not:['不决定包走哪条路','不关心丢没丢、走了几跳'],
+      memo:'浏览器只认“名字”，不认“路线”' },
+    dns:{ name:'DNS 查号台', role:'把名字翻成地址', x:12, y:19, color:COL.app, icon:ICON.dns,
+      tag:'应用层服务', analogy:'查号台',
+      one:'把域名翻译成 IP 地址；查过一次就缓存起来。',
+      only:['名字 → 地址（A / AAAA 记录）','查过缓存，TTL 到期才重问'],
+      not:['拿到地址之后怎么送，与它无关'],
+      memo:'名字给人记，地址给机器用' },
+    switch:{ name:'交换机', role:'链路层 · 只看 MAC', x:36, y:64, color:COL.link, icon:ICON.switch,
+      tag:'链路层设备', analogy:'小区传达室',
+      one:'只看 MAC 地址：同一片局域网里，把帧从对的口送出去。',
+      only:['学 MAC 表，按表转发','用 CRC 查出坏帧'],
+      not:['看不懂 IP，也不管跨网'],
+      memo:'交换机不认路，只认“下一站的名字”' },
+    router:{ name:'路由器', role:'网络层 · 只看 IP', x:59, y:64, color:COL.net, icon:ICON.router,
+      tag:'网络层设备', analogy:'邮局分拣中心',
+      one:'只看目的 IP，查路由表，决定下一跳往哪走。',
+      only:['最长前缀匹配，选出下一跳','TTL 减 1，换一张新的 MAC 标签'],
+      not:['不保证送达：丢了靠两端重传','不管信里写的是什么'],
+      memo:'路由器只认“城市”，每过一站换一次标签' },
+    server:{ name:'服务器', role:'终点 · 回 HTTP 200', x:83, y:64, color:COL.app, icon:ICON.server,
+      tag:'应用层 · 终点', analogy:'收件人',
+      one:'拆掉所有信封，按端口找到那个程序，回一个 200。',
+      only:['拆头，按端口交给对应的程序','生成响应（这里是 HTTP 200）'],
+      not:['不管包是怎么来的、路上经过谁'],
+      memo:'终点只关心“信里的内容”' }
+  };
+
+  /* ================= 五层 ================= */
+  var LAYERS = {
+    L_app:{ name:'应用层', key:'应用层', short:'内容', color:COL.app,
+      tag:'第 5 层 · 报文', analogy:'信里写了什么',
+      one:'定义「做什么、数据长什么样」：HTTP 请求、DNS 查询都在这一层。',
+      only:['报文格式与语义（请求行、请求头）','决定要请求什么'],
+      not:['不管怎么送、走哪条路'],
+      memo:'应用层：写的是什么', focus:['client','dns','server'] },
+    L_tr:{ name:'传输层', key:'传输层', short:'分机号', color:COL.tr,
+      tag:'第 4 层 · 段', analogy:'分机号 + 编号 + 回执',
+      one:'交给哪个程序（端口）；丢了就重发，乱了就重排。',
+      only:['端口号：找到电脑里的那个程序','序号 + 确认：可靠送达'],
+      not:['不管中间经过哪些路由器'],
+      memo:'传输层：分机号，丢了重发', focus:['client','server'] },
+    L_net:{ name:'网络层', key:'网络层', short:'门牌', color:COL.net,
+      tag:'第 3 层 · 包', analogy:'门牌地址 + 路线',
+      one:'给每台机器一个地址，让包能跨网；它只负责指路。',
+      only:['IP 地址：全网唯一的位置','路由表：下一跳往哪走'],
+      not:['不保证送到：丢了靠两端重传'],
+      memo:'网络层：写门牌，指方向', focus:['router'] },
+    L_link:{ name:'链路层', key:'链路层', short:'下一站标签', color:COL.link,
+      tag:'第 2 层 · 帧', analogy:'每一站贴的“下一站”标签',
+      one:'只管这一跳：在同一段链路里，把帧交给下一台设备。',
+      only:['MAC 地址：下一站是谁','成帧 + CRC 校验'],
+      not:['不管跨网，也不管终点在哪'],
+      memo:'链路层：只送到下一站', focus:['switch'] },
+    L_phy:{ name:'物理层', key:'物理层', short:'信号', color:COL.phy,
+      tag:'第 1 层 · 比特', analogy:'上路运输的车',
+      one:'把 0 和 1 变成电压、光、电波，送上线。',
+      only:['编码与调制：0/1 → 信号','约定速率、电平和接口'],
+      not:['不认任何格式与地址'],
+      memo:'物理层：把比特送出去', focus:[] }
+  };
+  var LAYER_ORDER = ['L_app','L_tr','L_net','L_link','L_phy'];
+
+  /* ================= 导览步骤 ================= */
+  var STEPS = [
+    { node:'client', pkt:null,
+      cap:'浏览器：我要看 example.com —— 但我只认名字，不知道它住哪。先问查号台。' },
+    { node:'dns', pkt:null,
+      cap:'DNS 查号台：把域名翻成 IP 地址，查过一次就记在缓存里（TTL 到期才重问）。' },
+    { node:'client', pkt:['port','data'],
+      cap:'回到电脑，开始装箱：内容外面是「端口」（传输层），再套「地址」（网络层），最后贴「下一站标签」（链路层）。' },
+    { node:'switch', pkt:['mac','ip','port','data'], hl:'mac',
+      cap:'交换机只看 MAC：同一片局域网里，按 MAC 表把帧从正确的口送出去。' },
+    { node:'router', pkt:['mac','ip','port','data'], hl:'ip',
+      cap:'路由器只看 IP：查路由表、TTL 减 1，换一张新的「下一站标签」，继续逐跳走。' },
+    { node:'server', pkt:['mac','ip','port','data'],
+      cap:'服务器：拆掉各层的头，按端口找到网站程序，回一个 HTTP 200。' },
+    { node:'client', pkt:['data'], data:'HTTP 200',
+      cap:'响应回到浏览器，渲染成首屏。一次访问走完 —— 每一站都只干了一件事。' }
+  ];
+
+  /* ================= 场景构建 ================= */
+  var scene = $('#scene');
+  var nodeEls = {};
+  Object.keys(NODES).forEach(function(id){
+    var n = NODES[id];
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'node';
+    b.dataset.node = id;
+    b.style.left = n.x + '%';
+    b.style.top = n.y + '%';
+    b.style.setProperty('--c', n.color);
+    b.style.setProperty('--cg', rgba(n.color, .2));
+    b.innerHTML = '<div class="ico">' + n.icon + '</div><div class="nm">' + n.name + '</div><div class="rl">' + n.role + '</div>';
+    b.addEventListener('click', function(){ pickNode(id); });
+    scene.appendChild(b);
+    nodeEls[id] = b;
+  });
+  var pkt = document.createElement('div');
+  pkt.className = 'pkt hid';
+  scene.appendChild(pkt);
+
+  /* ================= 五层记忆条 ================= */
+  var chainHost = $('#chain');
+  LAYER_ORDER.forEach(function(lid){
+    var l = LAYERS[lid];
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip';
+    b.dataset.layer = lid;
+    b.style.setProperty('--c', l.color);
+    b.innerHTML = '<b>' + l.name + '</b><small>' + l.short + '</small>';
+    b.addEventListener('click', function(){ pickLayer(lid); });
+    chainHost.appendChild(b);
+  });
+
+  /* ================= 状态 ================= */
+  var CUR = { kind:'node', id:'client' };
+  var step = -1;
+  var playing = false;
+  var timer = null;
+
+  function focusOn(ids, flags){
+    Object.keys(nodeEls).forEach(function(k){
+      nodeEls[k].classList.toggle('on', ids.indexOf(k) !== -1);
+    });
+    $('#linkh').classList.toggle('hl', !!(flags && flags.h));
+    $('#linkv').classList.toggle('hl', !!(flags && flags.v));
+  }
+  function clearChain(){
+    Array.prototype.forEach.call(chainHost.children, function(c){ c.classList.remove('on'); });
+  }
+
+  /* ================= 讲解卡 ================= */
+  function renderCard(){
+    var d = (CUR.kind === 'node') ? NODES[CUR.id] : LAYERS[CUR.id];
+    var card = $('#card');
+    card.style.setProperty('--c', d.color);
+    card.style.setProperty('--cg', rgba(d.color, .2));
+    card.innerHTML =
+      '<div class="ctop">' +
+        '<span class="badge">' + d.tag + '</span>' +
+        '<span class="ctag">' + (step >= 0 ? '第 ' + (step + 1) + ' / ' + STEPS.length + ' 步' : '自己点选的') + '</span>' +
+      '</div>' +
+      '<h2>' + d.name + '<span class="an">相当于「' + d.analogy + '」</span></h2>' +
+      '<p class="cone">' + d.one + '</p>' +
+      '<div class="two">' +
+        '<div class="box only"><h4>它只管</h4><ul>' +
+          d.only.map(function(x){ return '<li>' + x + '</li>'; }).join('') +
+        '</ul></div>' +
+        '<div class="box not"><h4>它不管</h4><ul>' +
+          d.not.map(function(x){ return '<li>' + x + '</li>'; }).join('') +
+        '</ul></div>' +
+      '</div>' +
+      '<div class="memo"><span>一句话记住</span>' + d.memo + '</div>';
+  }
+
+  /* ================= 步骤点 ================= */
+  function renderDots(){
+    var host = $('#dots');
+    host.innerHTML = '';
+    STEPS.forEach(function(_, i){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'dot' + (i === step ? ' on' : '');
+      b.title = '第 ' + (i + 1) + ' 步';
+      b.addEventListener('click', function(){ if(playing) setPlay(false); gotoStep(i); });
+      host.appendChild(b);
+    });
+  }
+
+  /* ================= 包裹 ================= */
+  var LBL = { mac:'MAC', ip:'IP', port:'端口', data:'数据' };
+  function paintPacket(s){
+    if(!s || !s.pkt){ pkt.classList.add('hid'); return; }
+    pkt.classList.remove('hid');
+    pkt.style.left = NODES[s.node].x + '%';
+    pkt.style.top = '42.5%';
+    pkt.innerHTML = s.pkt.map(function(k){
+      var txt = (k === 'data') ? (s.data || 'GET /') : LBL[k];
+      return '<span class="pill ' + k + (s.hl === k ? ' on' : '') + '">' + txt + '</span>';
+    }).join('');
+  }
+
+  /* ================= 导览 ================= */
+  function gotoStep(i){
+    i = Math.max(0, Math.min(STEPS.length - 1, i));
+    step = i;
+    var s = STEPS[i];
+    CUR = { kind:'node', id:s.node };
+    focusOn([s.node], { v:(s.node === 'dns') });
+    clearChain();
+    renderCard();
+    renderDots();
+    paintPacket(s);
+    $('#cap').textContent = s.cap;
+    $('#g-prev').disabled = (i === 0);
+    $('#g-next').disabled = (i === STEPS.length - 1);
+  }
+
+  function setPlay(on){
+    playing = on;
+    if(timer){ clearInterval(timer); timer = null; }
+    var b = $('#g-play');
+    if(on){
+      b.textContent = '暂停';
+      if(step < 0 || step >= STEPS.length - 1) gotoStep(0);
+      timer = setInterval(function(){
+        if(step >= STEPS.length - 1){ setPlay(false); return; }
+        gotoStep(step + 1);
+        if(step >= STEPS.length - 1) setPlay(false);
+      }, 2500);
+    } else {
+      b.textContent = (step >= STEPS.length - 1) ? '再走一遍' : '跟着包裹走一遍';
+    }
+  }
+
+  /* ================= 手动点选 ================= */
+  function pickNode(id){
+    if(playing) setPlay(false);
+    step = -1;
+    CUR = { kind:'node', id:id };
+    focusOn([id], { v:(id === 'dns') });
+    clearChain();
+    pkt.classList.add('hid');
+    renderCard(); renderDots();
+    $('#cap').textContent = '点场景里的设备看讲解；想按顺序看，就点「跟着包裹走一遍」。';
+    $('#g-prev').disabled = true;
+    $('#g-next').disabled = false;
+    $('#g-play').textContent = '跟着包裹走一遍';
+  }
+  function pickLayer(lid){
+    if(playing) setPlay(false);
+    step = -1;
+    CUR = { kind:'layer', id:lid };
+    focusOn(LAYERS[lid].focus, { h:(lid === 'L_phy') });
+    clearChain();
+    Array.prototype.forEach.call(chainHost.children, function(c){
+      c.classList.toggle('on', c.dataset.layer === lid);
+    });
+    pkt.classList.add('hid');
+    renderCard(); renderDots();
+    $('#cap').textContent = '这一层只做一件事；问自己：如果把它删掉，会坏什么？';
+    $('#g-prev').disabled = true;
+    $('#g-next').disabled = false;
+    $('#g-play').textContent = '跟着包裹走一遍';
+  }
+
+  /* ================= 绑定 ================= */
+  $('#g-prev').addEventListener('click', function(){
+    if(playing) setPlay(false);
+    if(step > 0) gotoStep(step - 1);
+  });
+  $('#g-next').addEventListener('click', function(){
+    if(playing) setPlay(false);
+    gotoStep(step + 1);
+  });
+  $('#g-play').addEventListener('click', function(){ setPlay(!playing); });
+  document.addEventListener('keydown', function(e){
+    var host = $('#tab-intro');
+    if(!host || host.hidden) return;
+    if(e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if(e.key === 'ArrowLeft' && step > 0){ if(playing) setPlay(false); gotoStep(step - 1); }
+    if(e.key === 'ArrowRight' && step < STEPS.length - 1){ if(playing) setPlay(false); gotoStep(step + 1); }
+  });
+
+  gotoStep(0);
+})();
+
+</script>
+
+</body>
+</html>

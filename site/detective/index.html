@@ -1,0 +1,2403 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>断线侦探社 · WhatIfWire</title>
+<style>
+  :root{
+    --bg:#0a0c11; --panel:#11151d; --panel2:#151b26; --line:#232c3c;
+    --txt:#e8ecf4; --muted:#93a1b8; --dim:#5c6a80;
+    --blue:#5b8cff; --teal:#2dd4bf; --amber:#f2b53c; --violet:#a78bfa;
+    --green:#34d399; --red:#e2504a; --pink:#f472b6;
+    --paper:#efe6d0; --paper2:#e6dabd; --ink:#1c1a15; --stamp:#b3261e;
+    --r:14px;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{margin:0}
+  body{background:
+        radial-gradient(1100px 520px at 12% -12%, #16233d 0%, var(--bg) 58%),
+        radial-gradient(900px 480px at 92% 4%, #1a1526 0%, transparent 60%);
+       color:var(--txt);min-height:100vh;
+       font:14px/1.62 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 18px 70px}
+
+  /* ---------- top bar ---------- */
+  .top{position:sticky;top:0;z-index:30;backdrop-filter:blur(10px);
+       background:linear-gradient(180deg,rgba(10,12,17,.92),rgba(10,12,17,.72));
+       border-bottom:1px solid var(--line)}
+  .top-in{max-width:1080px;margin:0 auto;padding:11px 18px;display:flex;align-items:center;gap:14px}
+  .brand{font-weight:800;letter-spacing:.4px;font-size:15px;white-space:nowrap}
+  .brand em{font-style:normal;color:var(--amber)}
+  .brand small{display:block;font-weight:400;font-size:10.5px;color:var(--dim);letter-spacing:1.2px;margin-top:-2px}
+  nav{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  nav button{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:9px;
+             padding:6px 12px;font-size:12.5px;cursor:pointer;transition:.16s}
+  nav button:hover{color:var(--txt);border-color:#35435c}
+  nav button.on{background:#1b2740;color:var(--txt);border-color:#3a5124;box-shadow:inset 0 0 0 1px rgba(242,181,60,.35)}
+  nav a.navlink{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:9px;
+             padding:6px 12px;font-size:12.5px;text-decoration:none;display:inline-flex;align-items:center;transition:.16s}
+  nav a.navlink:hover{color:var(--txt);border-color:#5a4a22;background:rgba(242,181,60,.06)}
+
+  h1,h2,h3{margin:0}
+  .lead{color:var(--muted);font-size:13px}
+  .big{font-size:26px;letter-spacing:.2px;margin:22px 0 6px}
+
+  /* ---------- hub ---------- */
+  .hero{padding:26px 0 8px}
+  .hero h1{font-size:30px;letter-spacing:.5px}
+  .hero h1 span{color:var(--amber)}
+  .kpis{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 4px}
+  .kpi{border:1px solid var(--line);border-radius:10px;padding:8px 13px;background:#0e131c;font-size:12px;color:var(--muted)}
+  .kpi b{color:var(--txt);font-size:15px;font-variant-numeric:tabular-nums;margin-right:3px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin-top:18px}
+  .ccard{position:relative;text-align:left;cursor:pointer;border:1px solid var(--line);border-radius:16px;
+         background:linear-gradient(170deg,#141a25 0%,#0f131b 100%);padding:18px 18px 15px;color:inherit;
+         transition:.18s;overflow:hidden}
+  .ccard:hover{transform:translateY(-2px);border-color:#3d4a63;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+  .ccard .no{font:11px/1 ui-monospace,Menlo,monospace;color:var(--dim);letter-spacing:1.4px}
+  .ccard h3{font-size:17px;margin:8px 0 6px;line-height:1.35}
+  .ccard p{margin:0;color:var(--muted);font-size:12.5px;min-height:38px}
+  .ccard .foot{display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .dots{display:inline-flex;gap:3px;margin-left:auto}
+  .dots i{width:6px;height:6px;border-radius:50%;background:#26303f;display:block}
+  .dots i.on{background:var(--amber)}
+  .seal{position:absolute;right:-14px;top:10px;transform:rotate(9deg);border:2px solid var(--stamp);
+        color:var(--stamp);font:700 10px/1 serif;padding:5px 9px;border-radius:4px;letter-spacing:2px;opacity:.85}
+  .pill{font-size:10.5px;border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--muted)}
+  .pill.new{color:var(--teal);border-color:rgba(45,212,191,.4)}
+  .pill.mine{color:var(--amber);border-color:rgba(242,181,60,.4)}
+
+  /* ---------- generic panel ---------- */
+  .panel{border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(180deg,var(--panel) 0%,var(--panel2) 100%);
+         padding:16px 18px;margin-top:14px}
+  .panel h2{font-size:14px;display:flex;align-items:center;gap:9px;margin:0 0 3px}
+  .panel h2 .tag{font-size:10px;font-weight:800;color:#0a0c11;background:var(--amber);border-radius:5px;padding:1px 7px;letter-spacing:.6px}
+  .panel h2 .tag.t{background:var(--teal)}
+  .hint{color:var(--muted);font-size:12.3px;margin:4px 0 12px}
+
+  /* ---------- case header ---------- */
+  .chead{display:flex;gap:16px;align-items:flex-start;margin-top:22px}
+  .chead .no{font:11px/1 ui-monospace,Menlo,monospace;color:var(--amber);letter-spacing:2px}
+  .chead h1{font-size:25px;margin:7px 0 4px}
+  .chead .meta{color:var(--muted);font-size:12.5px}
+  .chead .right{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+
+  /* ---------- dossier paper ---------- */
+  .paper{position:relative;background:
+      repeating-linear-gradient(0deg,rgba(0,0,0,.012) 0 1px,transparent 1px 3px),
+      linear-gradient(150deg,var(--paper) 0%,var(--paper2) 100%);
+      color:var(--ink);border-radius:10px;padding:20px 22px 16px;margin-top:14px;
+      box-shadow:0 18px 40px rgba(0,0,0,.5), inset 0 0 60px rgba(120,90,40,.13);
+      font-family:Georgia,"Songti SC","SimSun",serif}
+  .paper::before{content:"";position:absolute;inset:7px;border:1px solid rgba(60,45,20,.18);border-radius:6px;pointer-events:none}
+  .paper .ph{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px dashed rgba(60,45,20,.35);padding-bottom:7px}
+  .paper .ph .t{font-size:12px;letter-spacing:3px;color:#5a4a2c}
+  .paper .ph .d{font:11px/1 ui-monospace,monospace;color:#6d5c3c}
+  .paper .symptom{font-size:14.5px;line-height:1.85;margin:13px 0 0;white-space:pre-wrap}
+  .paper .symptom b{background:linear-gradient(transparent 62%,rgba(200,60,40,.28) 62%)}
+  .paper .stampbox{position:absolute;right:20px;bottom:14px;transform:rotate(-7deg);border:2px solid var(--stamp);
+      color:var(--stamp);font:700 11px/1 Georgia,serif;letter-spacing:2px;padding:6px 9px;border-radius:4px;opacity:.55}
+
+  /* ---------- timeline rows ---------- */
+  .rowwrap{margin:12px 0 2px}
+  .rowhead{display:flex;align-items:baseline;gap:10px;margin-bottom:2px}
+  .rowname{font-size:12.5px;font-weight:700}
+  .rowsub{font:11px/1 ui-monospace,monospace;color:var(--dim)}
+  .axis{position:relative;height:118px;border-bottom:1px dashed var(--line);margin:0 2px}
+  .tick{position:absolute;bottom:0;width:1px;height:7px;background:#33405a}
+  .tick span{position:absolute;top:9px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .node{position:absolute;bottom:16px;transform:translateX(-50%);text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;user-select:none}
+  .node .ball{width:12px;height:12px;border-radius:50%;background:currentColor;box-shadow:0 0 0 2px var(--bg);transition:transform .14s}
+  .node .lbl{font-size:10.5px;color:#a9b7cd;white-space:nowrap;max-width:104px;overflow:hidden;text-overflow:ellipsis}
+  .node .t{font-size:9.5px;color:var(--dim);font-variant-numeric:tabular-nums}
+  .node.lane1{bottom:64px}
+  .node.pickable{cursor:pointer}
+  .node.pickable:hover .ball{transform:scale(1.55)}
+  .node.sel .ball{transform:scale(1.75);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--amber)}
+  .node.sel .lbl{color:var(--amber)}
+  .node.mk-shift .ball{box-shadow:0 0 0 2px var(--bg),0 0 0 4px rgba(242,181,60,.55)}
+  .node.mk-miss .ball{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--red);background:var(--red)!important}
+  .node.mk-ok .ball{box-shadow:0 0 0 2px var(--bg),0 0 0 3px rgba(52,211,153,.75)}
+  /* 复盘：按事件逐行对比的双条图 */
+  .rep-tl{margin-top:10px}
+  .cmp-scale{display:flex;justify-content:space-between;margin:0 0 3px 92px;font:10px/1 ui-monospace,monospace;color:var(--dim)}
+  .cmp-row{display:grid;grid-template-columns:84px 1fr;gap:8px;align-items:center;padding:2px 0}
+  .cmp-name{font-size:11px;color:#a9b7cd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cmp-name.crit{color:var(--amber)}
+  .cmp-name.culprit{font-weight:700;color:#ffd98a}
+  .cmp-name .star{color:var(--amber);margin-right:3px;font-size:10px}
+  .cmp-track{position:relative;height:20px;border-radius:4px;
+             background-image:linear-gradient(to right,rgba(140,170,210,.10) 1px,transparent 1px);
+             background-size:25% 100%}
+  .cmp-track .bar{position:absolute;height:6px;border-radius:3px;min-width:3px}
+  .cmp-track .bar.base{top:3px;background:rgba(120,140,170,.42)}
+  .cmp-track .bar.base.crit{background:rgba(242,181,60,.55)}
+  .cmp-track .bar.obs{top:11px;background:rgba(120,140,170,.34)}
+  .cmp-track .bar.obs.sh{background:var(--amber)}
+  .cmp-d{position:absolute;top:7px;font:700 9.5px/1 ui-monospace,monospace;color:var(--amber);
+         transform:translateX(4px);white-space:nowrap}
+  .cmp-d.at-end{transform:translateX(calc(-100% - 4px))}
+  .tlegend{display:flex;gap:8px 16px;flex-wrap:wrap;margin-top:10px;font-size:11.5px;color:var(--muted)}
+  .tlegend span{display:inline-flex;align-items:center;gap:6px}
+  .tlegend i{width:14px;height:5px;border-radius:3px;display:inline-block;flex:none}
+  .tlegend i.crit{background:rgba(242,181,60,.75)}
+  .tlegend i.sh{background:var(--amber)}
+  .tlegend i.idle{background:rgba(120,140,170,.45)}
+  .node .mk{position:absolute;top:-15px;left:50%;transform:translateX(-50%);font:700 9.5px/1 ui-monospace,monospace;
+            background:#1e1618;color:#ff9c92;border:1px solid #55292a;border-radius:4px;padding:1px 4px;white-space:nowrap}
+  .L-user{color:#6e7d92}.L-dns{color:var(--blue)}.L-tcp{color:var(--teal)}.L-tls{color:var(--violet)}
+  .L-http{color:var(--amber)}.L-render{color:var(--green)}.L-other{color:#8d9bb5}
+  .legend{display:flex;gap:13px;flex-wrap:wrap;margin-top:10px;font-size:11px;color:var(--muted)}
+  .legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
+  .switches{display:flex;gap:14px;align-items:center;margin:8px 0 2px;font-size:12px;color:var(--muted)}
+  .switches label{cursor:pointer;display:flex;align-items:center;gap:6px}
+
+  /* ---------- two column ---------- */
+  .grid2{display:grid;grid-template-columns:1.05fr .95fr;gap:14px;align-items:start}
+  @media(max-width:860px){.grid2{grid-template-columns:1fr}}
+
+  /* ---------- clue cards ---------- */
+  .clues{display:grid;gap:9px}
+  .clue{position:relative;text-align:left;cursor:pointer;border:1px solid var(--line);border-radius:11px;background:#0e1219;
+         color:var(--txt);padding:11px 13px;font-size:12.5px;transition:.16s;overflow:hidden}
+  .clue:hover:not(.open){border-color:#3d4a63;background:#111724}
+  .clue .t{display:flex;align-items:center;gap:8px}
+  .clue .kind{font-size:10px;border-radius:5px;padding:1px 6px;background:#1b2740;color:#9db4dd;border:1px solid #2a3a57}
+  .clue .nm{font-weight:700}
+  .clue .cost{margin-left:auto;font-size:10.5px;color:var(--amber)}
+  .clue .body{display:none;margin-top:7px;color:#c6d2e6;line-height:1.75;white-space:pre-wrap;
+              border-left:2px solid var(--amber);padding-left:10px}
+  .clue.open{cursor:default;background:#111927;border-color:#33405a}
+  .clue.open .body{display:block;animation:fade .28s ease}
+  .clue.open .cost{color:var(--dim);text-decoration:line-through}
+  @keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+  /* ---------- kit ---------- */
+  .pickbox{background:#0e1219;border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:9px;
+           padding:10px 12px;font-size:12.4px;color:var(--muted);line-height:1.7}
+  .pickbox b{color:var(--txt)}
+  .fld{display:block;font-size:12px;color:var(--muted);margin:12px 0 6px}
+  input[type=number],input[type=text],input[type=password],select,textarea{
+      width:100%;background:#0c1018;border:1px solid var(--line);color:var(--txt);border-radius:9px;
+      padding:9px 11px;font-size:13.5px;outline:none;font-family:inherit}
+  input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+  textarea{resize:vertical;line-height:1.65}
+  .presets{display:flex;gap:7px;margin:9px 0 11px;flex-wrap:wrap}
+  .presets button{flex:1;min-width:58px}
+  button{background:#182236;color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:8px 12px;
+         cursor:pointer;font-size:12.5px;font-family:inherit;transition:.15s}
+  button:hover:not(:disabled){border-color:#3d5580;background:#1d2a44}
+  button:disabled{opacity:.38;cursor:not-allowed}
+  button.primary{width:100%;background:linear-gradient(135deg,#2f4f8f,#243a66);border-color:#3a5488;font-weight:700;padding:11px}
+  button.primary:hover:not(:disabled){filter:brightness(1.16)}
+  button.ghost{background:transparent;color:var(--muted)}
+  button.warn{background:#2a1719;border-color:#55292a;color:#ff9c92}
+  .runres{margin-top:12px;border-radius:10px;padding:11px 13px;font-size:12.6px;border:1px solid;line-height:1.7}
+  .runres.miss{background:rgba(226,80,74,.09);border-color:rgba(226,80,74,.4);color:#ffb4ac}
+  .runres.hit{background:rgba(52,211,153,.09);border-color:rgba(52,211,153,.45);color:#8ff0c9}
+  .runres .kv{font-family:ui-monospace,monospace;font-size:11.5px;margin-top:6px;color:#cfd8e8}
+
+  /* ---------- accuse ---------- */
+  .fieldq{font-size:13.5px;margin:4px 0 10px}
+  .opts{display:grid;gap:7px}
+  .opt{text-align:left;display:flex;gap:9px;align-items:flex-start;border:1px solid var(--line);background:#0e1219;border-radius:9px;
+       padding:9px 11px;font-size:12.5px;color:var(--txt);cursor:pointer}
+  .opt .k{font:700 11px/1.5 ui-monospace,monospace;color:var(--dim);flex:none}
+  .opt:hover{border-color:#3d4a63}
+  .opt.on{border-color:var(--amber);background:#1b1810}
+  .opt.on .k{color:var(--amber)}
+
+  /* ---------- report ---------- */
+  .report-head{position:relative;text-align:center;padding:26px 0 6px}
+  .stamp{display:inline-block;font:800 26px/1 Georgia,"Songti SC",serif;letter-spacing:10px;padding:14px 20px 14px 28px;
+         border:3px double var(--seal);color:var(--seal);border-radius:8px;transform:rotate(-7deg);
+         animation:stamp .55s cubic-bezier(.2,1.5,.4,1) both}
+  @keyframes stamp{0%{opacity:0;transform:rotate(-7deg) scale(2.2)}60%{opacity:1}100%{opacity:.92;transform:rotate(-7deg) scale(1)}}
+  .seal.bad{--seal:#8b8f9a}
+  .grade{display:flex;justify-content:center;gap:16px;margin-top:16px;flex-wrap:wrap}
+  .gradebox{border:1px solid var(--line);border-radius:12px;padding:12px 20px;background:#0e1219;min-width:112px}
+  .gradebox .k{font-size:11px;color:var(--muted)}
+  .gradebox .v{font-size:27px;font-weight:800;font-variant-numeric:tabular-nums}
+  .checks{display:grid;gap:8px;margin-top:6px}
+  .chk{display:flex;gap:10px;align-items:flex-start;font-size:12.8px;border:1px solid var(--line);border-radius:9px;padding:9px 12px;background:#0e1219}
+  .chk .ic{flex:none;font-size:13px}
+  .chk.yes{border-color:rgba(52,211,153,.35)} .chk.yes .ic{color:var(--green)}
+  .chk.no{border-color:rgba(226,80,74,.35)} .chk.no .ic{color:var(--red)}
+  .chk .sub{color:var(--muted);font-size:11.6px}
+  .chain{display:flex;flex-wrap:wrap;gap:6px 4px;align-items:center;margin-top:8px}
+  .chain .st{display:inline-flex;gap:6px;align-items:center;background:#16203a;border-radius:7px;padding:3px 8px;font-size:11.5px}
+  .chain .d{color:#ff9c92;font-weight:700;font-family:ui-monospace,monospace}
+  .chain .ar{color:var(--dim)}
+  .truth{font-size:13.5px;line-height:1.85;color:#dfe6f2}
+  .coach{background:linear-gradient(160deg,#101a2c,#0d1220);border:1px solid #26344d;border-radius:12px;padding:14px 16px;margin-top:12px}
+  .coach .who{font-size:11px;color:var(--teal);letter-spacing:1px;margin-bottom:6px}
+  .coach .msg{font-size:13px;line-height:1.85;white-space:pre-wrap}
+  .aiout{margin-top:9px;font-size:12.5px;color:#b8c6dd;border-left:2px solid var(--teal);padding-left:10px;white-space:pre-wrap}
+  .quiz .q{font-size:13.5px;margin:6px 0 10px}
+  .quiz .ok{color:var(--green);font-size:12.5px;margin-top:9px}
+  .quiz .no{color:#ff9c92;font-size:12.5px;margin-top:9px}
+  .btnrow{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+  .btnrow button{flex:1;min-width:120px}
+  details summary{cursor:pointer;color:var(--muted);font-size:12.3px}
+  pre{background:#080c14;border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;
+      font:11.5px/1.55 ui-monospace,Menlo,monospace;color:#b9c7e6;margin-top:8px;max-height:340px}
+
+  /* ---------- round table ---------- */
+  .rt-head{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;margin-top:22px}
+  .rt-head h1{font-size:24px;margin:6px 0 0}
+  .rt-head .no{font:11px/1 ui-monospace,monospace;color:var(--amber);letter-spacing:2px}
+  .rt-pick{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .rt-pick select{width:auto;min-width:150px}
+  .steps{display:flex;gap:6px;margin:14px 0 4px;flex-wrap:wrap}
+  .steps .s{flex:1;min-width:92px;text-align:center;font-size:11.5px;color:var(--dim);border:1px solid var(--line);
+             border-radius:9px;padding:6px 4px;background:#0d1219;position:relative;transition:.25s}
+  .steps .s b{display:block;font-size:9.5px;font-weight:600;opacity:.6;letter-spacing:1px}
+  .steps .s.done{color:var(--muted);border-color:#2b3648}
+  .steps .s.on{color:#0a0c11;background:linear-gradient(135deg,var(--amber),#e0a02c);border-color:transparent;font-weight:700}
+  .steps .s.on b{opacity:.75;color:#0a0c11}
+  .rt-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:14px;align-items:start;margin-top:10px}
+  @media(max-width:900px){.rt-grid{grid-template-columns:1fr}}
+  .rt-stage{padding:10px 12px 14px}
+  .rtsvg{width:100%;height:auto;display:block}
+  .rtsvg text{font-family:inherit}
+  /* ---------- 圆桌场景与人物 ---------- */
+  .seat{cursor:pointer}
+  .seat .ring{stroke:currentColor;stroke-width:2.2;transition:stroke-width .2s}
+  .seat:hover .ring{stroke-width:3.2}
+  .seat.me .ring{stroke-dasharray:5 3.2}
+  .seat.sp .ring{stroke:var(--amber);stroke-width:3;filter:drop-shadow(0 0 5px rgba(242,181,60,.65))}
+  .seat .ripple{fill:none;stroke:var(--amber);stroke-width:2;opacity:0;transform-box:fill-box;transform-origin:center}
+  .seat.sp .ripple{animation:rip 1.5s ease-out infinite}
+  .seat.sp .ripple:nth-of-type(2){animation-delay:.5s}
+  .seat.sp .ripple:nth-of-type(3){animation-delay:1s}
+  .seat .nm{fill:#d9e4f5;font-size:11.5px;font-weight:700;paint-order:stroke;stroke:#0a101a;stroke-width:3.2px;stroke-linejoin:round}
+  .seat.sp .nm{fill:var(--amber)}
+  .seat .ti{fill:#93a4bc;font-size:9.5px;paint-order:stroke;stroke:#0a101a;stroke-width:2.6px;stroke-linejoin:round}
+  .youbadge rect{fill:var(--amber)}
+  .youbadge text{fill:#0a0c11;font-size:10px;font-weight:800}
+  .hcard .hd .avsvg{flex:none;border-radius:50%;border:1px solid #33405a;background:#101828;display:block}
+  .hcard.back .hd .avsvg{filter:grayscale(1) brightness(.62);opacity:.8;border-style:dashed}
+  .hcard.back .hd .em{background:transparent;border:1px dashed #3b4a63;color:#7b8aa2}
+  .lkbox{max-width:600px!important}
+  .lkhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .lkhead h3{margin:0}
+  .lkbody{display:flex;gap:18px;margin-top:12px;align-items:flex-start}
+  .lkprev{flex:none;width:150px;height:150px;border-radius:50%;overflow:hidden;border:2px solid #3a4a66;background:#111927;box-shadow:0 10px 26px rgba(0,0,0,.45)}
+  .lkprev svg{width:100%;height:100%;display:block}
+  .lkform{flex:1;min-width:0;display:grid;gap:9px}
+  .lkrow{display:flex;align-items:flex-start;gap:9px}
+  .lklb{flex:none;width:38px;font-size:11px;color:var(--muted);padding-top:4px;letter-spacing:1px}
+  .lkchips{display:flex;flex-wrap:wrap;gap:5px}
+  .lkchip{border:1px solid var(--line);background:#0e131c;color:#c3cfe3;font-size:11px;line-height:1.5;padding:3px 9px;border-radius:7px;cursor:pointer}
+  .lkchip:hover{border-color:#3b4d6b}
+  .lkchip.on{border-color:var(--amber);color:var(--amber);background:#1b1810}
+  .lksw{display:flex;flex-wrap:wrap;gap:7px;padding-top:3px}
+  .lksw button{width:21px;height:21px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;outline:1px solid rgba(255,255,255,.14)}
+  .lksw button.on{border-color:#fff;outline:2px solid var(--amber)}
+  .lkfoot{display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .lkfoot .hint{margin:0 0 0 auto}
+  @media(max-width:620px){.lkbody{flex-direction:column;align-items:center}.lkprev{width:120px;height:120px}}
+  @keyframes rip{0%{transform:scale(.96);opacity:.55}100%{transform:scale(1.78);opacity:0}}
+  .youbadge rect{fill:var(--amber)}
+  .youbadge text{fill:#0a0c11;font-size:10px;font-weight:800}
+  .rt-ctrl{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+  .rt-ctrl button{flex:none}
+  .rt-ctrl .hint{margin:0 0 0 auto;font-variant-numeric:tabular-nums}
+  .rt-bubble{border-left:3px solid var(--amber);background:#0d1219;border-radius:0 10px 10px 0;padding:11px 14px;
+             font-size:13.5px;line-height:1.8;min-height:64px;color:#e4ebf7}
+  .rt-bubble .who{display:block;font-size:10.5px;color:var(--amber);letter-spacing:1px;margin-bottom:3px}
+  .rt-bubble.anim{animation:bub .32s ease}
+  @keyframes bub{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+  .hands{display:grid;gap:8px}
+  .hcard{border:1px solid var(--line);border-radius:10px;background:#0d1219;padding:9px 11px;font-size:12.2px;line-height:1.7;transition:.2s}
+  .hcard .hd{display:flex;align-items:center;gap:7px;font-weight:700;font-size:11.8px;margin-bottom:3px}
+  .hcard .hd .em{font-size:11.5px;font-weight:800;display:inline-block;width:21px;height:21px;line-height:21px;text-align:center;border-radius:50%;background:#1c2a44;color:#cfe0ff;border:1px solid #33405a}
+  .hcard .hd .me{font-size:9.5px;background:var(--amber);color:#0a0c11;border-radius:4px;padding:0 5px;font-weight:800}
+  .hcard .bd{color:#c3cfe3}
+  .hcard.seen{border-color:#33405a;background:#111927}
+  .hcard.back{color:var(--dim);font-size:11.5px}
+  .hcard.back .bd{color:var(--dim);letter-spacing:2px}
+  .log{display:grid;gap:8px;max-height:280px;overflow:auto;padding-right:4px}
+  .log .li{font-size:12.2px;line-height:1.7;color:#c3cfe3;border-bottom:1px dashed #1e2635;padding-bottom:7px}
+  .log .li b{color:#e8ecf4}
+  .log .li.sys b{color:var(--muted);font-weight:600}
+  .rt-truth{border:1px solid #33405a;border-radius:12px;background:linear-gradient(160deg,#121b2c,#0d121c);padding:13px 15px;margin-top:2px}
+  .rt-truth .tk{font-size:10.5px;letter-spacing:2px;color:var(--teal)}
+  .rt-truth .tv{font-size:20px;font-weight:800;margin:3px 0 6px}
+  .rt-truth .tv span{color:#ff9c92}
+  .rt-truth p{font-size:12.4px;line-height:1.8;color:#c3cfe3;margin:0 0 8px}
+  .rt-truth .vrow{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+  .rt-truth .vt{font-size:11px;border-radius:7px;padding:3px 8px;border:1px solid}
+  .rt-truth .vt.ok{color:#8ff0c9;border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.08)}
+  .rt-truth .vt.no{color:#ffab9f;border-color:rgba(226,80,74,.4);background:rgba(226,80,74,.08)}
+  .rt-entry{padding:3px 9px;font-size:11px;border-radius:7px;background:#1a2740;border:1px solid #33405a;color:#cfe0ff}
+  .rt-entry:hover{background:#22324f;border-color:#4a6390}
+
+  /* ---------- editor ---------- */
+  .ed-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;align-items:start}
+  @media(max-width:860px){.ed-grid{grid-template-columns:1fr}}
+  #ed-json{min-height:420px;font:12px/1.6 ui-monospace,Menlo,monospace;background:#080c14;color:#c9d6ee}
+  .mini{font-size:11.5px;color:var(--muted);line-height:1.8}
+  .mini code{background:#0d121c;border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:#9fd7c8;font-size:11px}
+  .vmsg{font-size:12.3px;line-height:1.8;margin-top:10px}
+  .vmsg .e{color:#ff9c92} .vmsg .w{color:var(--amber)} .vmsg .o{color:var(--green)}
+
+  /* ---------- modal / toast ---------- */
+  .modal{position:fixed;inset:0;z-index:60;background:rgba(4,6,10,.72);display:flex;align-items:center;justify-content:center;padding:20px}
+  .modal .box{width:100%;max-width:460px;background:#10151f;border:1px solid var(--line);border-radius:16px;padding:20px}
+  .modal h3{font-size:15px;margin-bottom:6px}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);z-index:80;
+         background:#1a2233;border:1px solid #33405a;border-radius:10px;padding:10px 16px;font-size:12.5px;
+         opacity:0;pointer-events:none;transition:.25s}
+  .toast.show{opacity:1;transform:translateX(-50%)}
+  .foot{color:var(--dim);font-size:11.5px;text-align:center;margin-top:28px;line-height:1.9}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">断线侦探社 <em>·</em> WhatIfWire<small>NETWORK COUNTERFACTUAL DETECTIVE</small></div>
+    <nav>
+      <button data-nav="hub" class="on">案件簿</button>
+      <button data-nav="table">圆桌会议</button>
+      <button data-nav="editor">剧本工坊</button>
+      <button id="ai-btn">AI 教练设置</button>
+      <a class="navlink" id="go-learn" href="../learning/index.html#path" title="回到计网学习地图 · 六周路线">↗ 学习地图</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ 案件簿 ============ -->
+  <section id="v-hub">
+    <div class="hero">
+      <h1>有些延迟不是问题，<span>是证据。</span></h1>
+      <p class="lead" style="max-width:640px">这里没有"标准答案动画"。只有一份发案的现场时间线、一份昨天的基准、几张可能说谎的线索卡。<br>
+      你要指认：<b>哪个环节被多加了时间、加了多少毫秒</b> —— 然后用引擎把现场逐毫秒重演一遍，验证你的假设。</p>
+      <div class="kpis">
+        <div class="kpi"><b id="k-solved">0</b>件已结案</div>
+        <div class="kpi"><b id="k-score">0</b>总侦查分</div>
+        <div class="kpi"><b id="k-cases">0</b>卷宗在册</div>
+      </div>
+    </div>
+    <div class="cards" id="hub-cards"></div>
+    <p class="foot">引擎确定性重放 · 相同输入永远得到相同指纹 · 所有案件都由同一个通用求解器运行，包括你自己写的</p>
+  </section>
+
+  <!-- ============ 案件现场 ============ -->
+  <section id="v-case" hidden>
+    <div class="chead">
+      <div>
+        <div class="no" id="c-no"></div>
+        <h1 id="c-title"></h1>
+        <div class="meta" id="c-meta"></div>
+      </div>
+      <div class="right"><button class="ghost" id="back-hub">← 案件簿</button></div>
+    </div>
+
+    <div class="paper" id="c-dossier"></div>
+
+    <div class="panel">
+      <h2><span class="tag t">现场</span> 时间线：相信眼睛，别相信监控</h2>
+      <p class="hint">点「现场观测」上任意圆点锁定嫌疑环节 → 到推演台给它加一个假设的毫秒数 → 让引擎重演，看能否复现现场每一个事件。</p>
+      <div class="switches">
+        <label><input type="checkbox" id="show-base"> 显示基准（昨天正常时）</label>
+        <span class="hint" style="margin:0">黄色圈 = 比基准晚的事件（可能只是被上游连累）</span>
+      </div>
+      <div id="rows-host"></div>
+      <div class="legend">
+        <span><i style="background:var(--blue)"></i>DNS</span><span><i style="background:var(--teal)"></i>TCP</span>
+        <span><i style="background:var(--violet)"></i>TLS</span><span><i style="background:var(--amber)"></i>HTTP</span>
+        <span><i style="background:var(--green)"></i>渲染</span>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <h2><span class="tag">搜证</span> 线索板</h2>
+        <p class="hint">每翻开一条扣 4 点侦查分。线索有限，试错也有限 —— 这就是侦探的成本。</p>
+        <div class="clues" id="clue-host"></div>
+      </div>
+      <div class="panel">
+        <h2><span class="tag">推演</span> 反事实重演台</h2>
+        <p class="hint">引擎会把你假设的时间加在选中事件上，重算整条链路，再和现场逐个事件比对残差。</p>
+        <div class="pickbox" id="pick-box">尚未锁定嫌疑环节。点上方「现场观测」上的圆点。</div>
+        <label class="fld" for="delta">假设它当时多花了（ms）</label>
+        <input type="number" id="delta" min="0" step="10" value="200" />
+        <div class="presets">
+          <button data-d="60">+60</button><button data-d="140">+140</button>
+          <button data-d="300">+300</button><button data-d="600">+600</button>
+        </div>
+        <button class="primary" id="run-btn" disabled>让引擎重演这一次假设 →</button>
+        <div id="run-result"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2><span class="tag">结案</span> 提交侦查报告</h2>
+      <p class="hint">必须先完成至少一次推演，才能结案。指认以推演台上锁定的环节和毫秒数为准。</p>
+      <div id="field-box"></div>
+      <label class="fld" for="reason">结案陈述（不计分，写给自己看）</label>
+      <textarea id="reason" rows="2" placeholder="例：所有事件整体后移 600ms，只有 DNS 响应能一次解释全部残差。"></textarea>
+      <button class="primary" id="submit-btn" disabled style="margin-top:12px">提交结案报告</button>
+      <p class="hint" id="submit-hint" style="margin-top:8px"></p>
+    </div>
+  </section>
+
+  <!-- ============ 结案报告 ============ -->
+  <section id="v-report" hidden></section>
+
+  <!-- ============ 圆桌会议 ============ -->
+  <section id="v-table" hidden>
+    <div class="rt-head">
+      <div>
+        <div class="no">ROUND TABLE · 现场圆桌</div>
+        <h1 id="rt-title">圆桌会议</h1>
+      </div>
+      <div class="rt-pick">
+        <select id="rt-case" title="切换剧本"></select>
+        <select id="rt-persp" title="切换视角"></select>
+      </div>
+    </div>
+
+    <div class="steps" id="rt-steps"></div>
+
+    <div class="panel rt-stage">
+      <div id="rt-svg"></div>
+      <div class="rt-ctrl">
+        <button class="primary" id="rt-next" style="width:auto">下一步 ▶</button>
+        <button id="rt-auto">自动播放</button>
+        <button class="ghost" id="rt-reset">重开这一局</button>
+        <button id="rt-shuffle" title="全员随机换一套造型；点单个座位可单独换装">随机造型</button>
+        <span class="hint" id="rt-stepinfo">0 / 0</span>
+      </div>
+    </div>
+
+    <div class="rt-grid">
+      <div>
+        <div class="panel">
+          <h2><span class="tag t">发言</span> <span id="rt-speaker">法官</span></h2>
+          <div class="rt-bubble" id="rt-bubble">按「下一步」开庭。也可以直接开「自动播放」，让它自己开完。</div>
+          <div id="rt-vote" hidden></div>
+        </div>
+        <div class="panel">
+          <h2><span class="tag">记录</span> 会议纪要</h2>
+          <div class="log" id="rt-log"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2><span class="tag">手牌</span> <span id="rt-handwho" style="font-weight:400;color:var(--muted);font-size:12px"></span></h2>
+        <p class="hint">每人只看得见自己那一层的数据。切到别的角色，读对方的手牌——这就是换位思考；切到上帝视角，全场明牌。<b style="color:#c3cfe3">点任意座位还能单独换装。</b></p>
+        <div class="hands" id="rt-hands"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 剧本工坊 ============ -->
+  <section id="v-editor" hidden>
+    <h2 class="big">剧本工坊</h2>
+    <p class="lead" style="max-width:660px">任何符合格式的 JSON 都能变成一桩可玩的案件。<b>最小只需要 5 个字段</b>：<code style="color:#9fd7c8">id</code> / <code style="color:#9fd7c8">title</code> / <code style="color:#9fd7c8">events</code> / <code style="color:#9fd7c8">sink</code> / <code style="color:#9fd7c8">incident</code>。案情文案、线索卡、因果判断题、复盘测验若缺省，系统会根据拓扑与关键路径<b>自动生成</b>。</p>
+    <div class="ed-grid">
+      <div class="panel">
+        <h2><span class="tag">JSON</span> 卷宗正文</h2>
+        <textarea id="ed-json" spellcheck="false"></textarea>
+        <div class="btnrow">
+          <button id="ed-check">校验</button>
+          <button id="ed-save">保存并试玩</button>
+          <button id="ed-template">载入范例</button>
+          <button id="ed-random">随机生成一案</button>
+        </div>
+        <div class="vmsg" id="ed-msg"></div>
+      </div>
+      <div class="panel">
+        <h2><span class="tag">规则</span> 字段说明</h2>
+        <div class="mini">
+          <p><b>events[]</b>：每个事件 <code>{id, label, duration, deps[], layer, detail}</code>，必须是有向无环图。<br>
+          排程公式：<code>start = max(依赖的 end)</code>，<code>end = start + duration + 注入</code>。</p>
+          <p><b>sink</b>：终点事件 id（用户感知的那个时刻，如 <code>paint</code>）。端到端只由它决定。</p>
+          <p><b>incident</b>：<code>{event, extraMs}</code> —— 本案真相：哪个事件被多加了多久。<br>
+          现场时间线 = 引擎在 <code>incident</code> 下跑出来的结果，玩家看到的就是它。</p>
+          <p><b>可选字段</b>：<code>no</code> 卷宗号、<code>difficulty</code> 1-5、<code>symptom</code>、<code>brief</code>、
+          <code>clues[]</code>（<code>{kind,name,text}</code>）、<code>field</code>（<code>{q,options[],answer}</code>）、
+          <code>quiz</code>（同结构）、<code>truth.why</code>、<code>debrief</code>、<code>tags[]</code>。</p>
+          <p><b>设计要点</b>：想让玩家必须用残差才能排除错误假设，就让候选肇事点的下游偏移互不相同；想教"延迟不传导"，就把肇事点放到 <code>sink</code> 关键路径之外。</p>
+        </div>
+        <div class="btnrow">
+          <button id="ed-export">复制全部自制剧本</button>
+          <button class="warn" id="ed-clear">清空自制剧本</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ AI 设置 ============ -->
+<div class="modal" id="look-modal" hidden>
+  <div class="box lkbox">
+    <div class="lkhead">
+      <h3>角色造型 · <span id="lk-name"></span></h3>
+      <button class="ghost" id="lk-close">关闭</button>
+    </div>
+    <p class="hint">点圆桌上的任意座位就能打开这里。发型、颜色、衣服和配饰都可以换，改完马上戴上，只保存在你本机。</p>
+    <div class="lkbody">
+      <div class="lkprev" id="lk-prev"></div>
+      <div class="lkform">
+        <div class="lkrow"><span class="lklb">发型</span><div class="lkchips" id="lk-hair"></div></div>
+        <div class="lkrow"><span class="lklb">发色</span><div class="lksw" id="lk-hairColor"></div></div>
+        <div class="lkrow"><span class="lklb">肤色</span><div class="lksw" id="lk-skin"></div></div>
+        <div class="lkrow"><span class="lklb">上衣</span><div class="lkchips" id="lk-cloth"></div></div>
+        <div class="lkrow"><span class="lklb">衣色</span><div class="lksw" id="lk-clothColor"></div></div>
+        <div class="lkrow"><span class="lklb">配饰</span><div class="lkchips" id="lk-acc"></div></div>
+      </div>
+    </div>
+    <div class="lkfoot">
+      <button id="lk-rand">随机造型</button>
+      <button class="ghost" id="lk-reset">恢复默认</button>
+      <span class="hint">改动实时生效 · 存在本机</span>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="ai-modal" hidden>
+  <div class="box">
+    <h3>AI 教练（可选）</h3>
+    <p class="hint">填一个 OpenAI 兼容接口，结案后教练会结合证据讲两句。Key 只存在你本机浏览器里，不会上传到别处。不填也能玩，教练会用规则引擎给复盘。</p>
+    <label class="fld">Base URL</label>
+    <input type="text" id="ai-base" placeholder="https://api.openai.com/v1" />
+    <label class="fld">API Key</label>
+    <input type="password" id="ai-key" placeholder="sk-..." />
+    <label class="fld">模型</label>
+    <input type="text" id="ai-model" placeholder="gpt-4o-mini" />
+    <div class="btnrow"><button id="ai-save">保存</button><button class="ghost" id="ai-cancel">关闭</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="../config.js"></script>
+<script>
+(function(){
+"use strict";
+const $ = (s,r)=> (r||document).querySelector(s);
+const $$ = (s,r)=> Array.prototype.slice.call((r||document).querySelectorAll(s));
+
+/* ==================================================================
+ * 第 1 层：确定性离散事件引擎（与原 MVP 同一套，纯函数、零依赖）
+ * ================================================================== */
+function topoSort(events){
+  const byId=new Map(events.map(e=>[e.id,e])), indeg=new Map(), out=new Map();
+  events.forEach(e=>{ indeg.set(e.id,0); out.set(e.id,[]); });
+  for(const e of events){
+    for(const d of (e.deps||[])){
+      if(!byId.has(d)) throw new Error('事件「'+e.id+'」依赖了不存在的事件「'+d+'」');
+      indeg.set(e.id, indeg.get(e.id)+1);
+      out.get(d).push(e.id);
+    }
+  }
+  const q=events.filter(e=>indeg.get(e.id)===0).map(e=>e.id);
+  const order=[];
+  while(q.length){
+    const id=q.shift(); order.push(id);
+    for(const n of out.get(id)){
+      const left=indeg.get(n)-1; indeg.set(n,left);
+      if(left===0) q.push(n);
+    }
+  }
+  if(order.length!==events.length) throw new Error('依赖图里存在环，无法排程');
+  return order;
+}
+function hash(s){
+  let h=2166136261>>>0;
+  for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619)>>>0; }
+  return '0x'+h.toString(16).padStart(8,'0');
+}
+function simulate(sc, ov){
+  ov = ov || {};
+  const order=topoSort(sc.events);
+  const byId=new Map(sc.events.map(e=>[e.id,e]));
+  const sch=new Map();
+  for(const id of order){
+    const e=byId.get(id), deps=e.deps||[];
+    const start = deps.length ? Math.max.apply(null, deps.map(d=>sch.get(d).end)) : 0;
+    const extra = ov[id]||0;
+    sch.set(id,{ id:id, label:e.label, layer:e.layer||'other', detail:e.detail||'',
+      deps:deps.slice(), start:start, duration:e.duration+extra, baseDuration:e.duration, extra:extra,
+      end:start+e.duration+extra });
+  }
+  const events=order.map(id=>sch.get(id));
+  const sinkId = sc.sink || order[order.length-1];
+  if(!sch.has(sinkId)) throw new Error('sink「'+sinkId+'」不是事件');
+  const totalMs = sch.get(sinkId).end;
+  const criticalPath=[]; let cur=sch.get(sinkId);
+  while(cur){
+    criticalPath.unshift(cur.id);
+    if(!cur.deps.length) break;
+    cur = cur.deps.map(d=>sch.get(d)).reduce((a,b)=> b.end>=a.end?b:a);
+  }
+  const sig = sc.id+'|'+order.map(id=>id+':'+sch.get(id).end).join(',');
+  return { events:events, totalMs:totalMs, criticalPath:criticalPath, fingerprint:hash(sig), sinkId:sinkId };
+}
+function residual(obs, cand){
+  const m=new Map(obs.events.map(e=>[e.id,e.end]));
+  const miss=[];
+  for(const e of cand.events){
+    const o=m.get(e.id);
+    if(o!==e.end) miss.push({ id:e.id, label:e.label, obsEnd:o, candEnd:e.end, d:e.end-o });
+  }
+  return miss;
+}
+const endOf = (sim,id)=>{ const e=sim.events.find(x=>x.id===id); return e?e.end:null; };
+
+/* ==================================================================
+ * 第 4 层：案件数据 + 自动补全（任何最小剧本 → 完整案件）
+ * ================================================================== */
+const E = (id,label,duration,deps,layer,detail)=>({id:id,label:label,duration:duration,deps:deps,layer:layer,detail:detail||''});
+
+const BUILTIN = [
+  {
+    id:'cold-start', no:'WW-0417', title:'首屏的第六百毫秒', difficulty:1,
+    tags:['DNS','关键路径'],
+    symptom:'同一台手机、同一个 Wi-Fi。昨天首页 0.4 秒就出来了，今天要 1 秒。\n市场部同事在电梯里骂了一路，运维说监控全绿——CPU 12%，错误率 0。',
+    brief:'案发 09:12。无人发布、无人改配置。\n现场抓到了完整的一次冷启动时间线（DNS → TCP → TLS → HTTP → 首屏），另外还有两个后台任务在同时跑。基准时间线也在卷宗里：那是昨天同样条件下跑出来的 402ms。\n\n你的任务：找出哪个环节被多加了时间，加了多少。',
+    sink:'paint',
+    events:[
+      E('click','用户点击',0,[],'user','t=0，用户按下回车。'),
+      E('dns_q','DNS 查询',12,['click'],'dns','本机向递归解析器发起查询。'),
+      E('dns_r','DNS 响应',36,['dns_q'],'dns','拿到 IP。最经典的可分叉点。'),
+      E('syn','TCP SYN',3,['dns_r'],'tcp','三次握手第一个包。'),
+      E('synack','SYN-ACK',47,['syn'],'tcp','服务端回应，一个 RTT。'),
+      E('ack','TCP ACK',3,['synack'],'tcp','连接建立。'),
+      E('ch','ClientHello',4,['ack'],'tls','TLS 1.3 客户端问候。'),
+      E('sh','ServerHello',52,['ch'],'tls','证书 + 密钥共享，又一个 RTT。'),
+      E('fin','Finished',4,['sh'],'tls','握手完成。'),
+      E('get','HTTP GET',5,['fin'],'http','发出 GET /。'),
+      E('prefetch','DNS 预取',30,['ack'],'dns','旁路：提前解析下一个域名，不影响首屏。'),
+      E('favicon','图标请求',40,['get'],'http','旁路：并行取 favicon.ico，不影响首屏。'),
+      E('resp','HTTP 响应',180,['get'],'http','服务端生成并回传 HTML。'),
+      E('paint','首屏渲染',56,['resp'],'render','布局 + 绘制，用户看到页面。')
+    ],
+    incident:{ event:'dns_r', extraMs:600 },
+    clues:[
+      {kind:'抓包', name:'DNS 事务耗时', text:'dns_q 12ms 正常；dns_r 636ms（基准 36ms）。响应包 TTL 正常，无重传、无 TCP 重传。'},
+      {kind:'日志', name:'服务端访问日志', text:'GET / 的服务端处理时间 180ms，与昨日持平；浏览器渲染 56ms 稳定。'},
+      {kind:'口供', name:'用户口供', text:'「我换 4G 热点也一样慢。旁边同事刷同一地址，挺快的。」'},
+      {kind:'旁路', name:'预取任务日志', text:'后台预取的域名解析也慢了约 600ms，任务超时告警两条。'}
+    ],
+    field:{ q:'用户感知的首屏，被这一下拖慢了多少？', options:['是，整整 600ms 全额传导','是，但只有一部分传导过去','否，首屏完全没受影响'], answer:0 },
+    quiz:{ q:'为什么下游 12 个事件会"整体"后移 600ms？',
+      options:['因为它们各自都变慢了 600ms','因为它们都在关键路径上：开始时间 = 依赖的最晚结束时间','因为浏览器缓存失效','因为服务器负载翻倍'],
+      answer:1,
+      explain:'关键路径上每个事件的 start 都等于上游的 end。DNS 响应多花 600ms，下游每个事件都被顺延 600ms，端到端就是 600ms，不多不少。'},
+    truth:{ why:'DNS 响应 36→636ms：递归解析器排队吸走了 600ms。它站在关键路径的最上游，所以下游 12 个事件被整体推后 600ms，用户感知到的就是整整 0.6 秒——一分不差。这也是"监控全绿"的原因：每个环节自身都没变慢，只是全体晚出发。' }
+  },
+  {
+    id:'extra-rtt', no:'WW-0503', title:'多出来的 140 毫秒', difficulty:2,
+    tags:['TLS 1.2','证书校验'],
+    symptom:'只有 HTTPS 接口变慢，同一台机器的 HTTP 接口一切正常。\n时间点很整齐：每一波请求都稳定多出 0.14 秒，不多不少。',
+    brief:'这台网关上周刚把 TLS 从 1.3 降回 1.2（某个老旧客户端不兼容），今天早上开始出现规律性的 0.14 秒。\n\n现场抓包给出 16 个事件的完整握手与首屏流程，其中包含两条旁路（统计脚本、favicon）。基准 342ms 来自降级前的录屏。\n\n注意：TLS 1.2 的握手比 1.3 多一个往返，但"多一个往返"是基线已经包含的。现场多出来的那部分，另有原因。',
+    sink:'paint',
+    events:[
+      E('click','用户点击',0,[],'user','t=0。'),
+      E('dns_q','DNS 查询',10,['click'],'dns','命中本地缓存前的一次递归。'),
+      E('dns_r','DNS 响应',26,['dns_q'],'dns','返回 IP。'),
+      E('syn','TCP SYN',3,['dns_r'],'tcp','握手开始。'),
+      E('synack','SYN-ACK',42,['syn'],'tcp','一个 RTT。'),
+      E('ack','TCP ACK',3,['synack'],'tcp','连接建立。'),
+      E('ch','ClientHello',4,['ack'],'tls','TLS 1.2 客户端问候，带上支持的密码套件。'),
+      E('sh','ServerHello',36,['ch'],'tls','服务端选定套件，一个 RTT。'),
+      E('cert','Certificate',28,['sh'],'tls','证书链下发并校验（含 OCSP 查询）。'),
+      E('cke','ClientKeyExchange',5,['cert'],'tls','客户端密钥交换。'),
+      E('fin','ChangeCipherSpec',4,['cke'],'tls','握手完成，切换加密。'),
+      E('get','HTTP GET',5,['fin'],'http','发出 GET /api/feed。'),
+      E('resp','HTTP 响应',132,['get'],'http','服务端处理并回传 JSON。'),
+      E('paint','首屏渲染',44,['resp'],'render','渲染完成。'),
+      E('analytics','统计脚本',55,['get'],'http','旁路：埋点上报，不影响首屏。'),
+      E('favicon','图标请求',38,['get'],'http','旁路：取 favicon。')
+    ],
+    incident:{ event:'cert', extraMs:140 },
+    clues:[
+      {kind:'抓包', name:'握手时序', text:'ClientHello→ServerHello 36ms（正常一往返）。ServerHello→Finished 之间出现 140ms 空档，紧跟在 Certificate 之后、且落在 Certificate→ClientKeyExchange 段内。'},
+      {kind:'抓包', name:'证书链详情', text:'证书链 3 张，合计 3.2KB，未启用 OCSP stapling。客户端需要自己去签发者查吊销状态。'},
+      {kind:'日志', name:'TLS 终止层日志', text:'证书校验 p95 从 28ms 涨到 168ms；同时段签发者 OCSP 服务响应 p99 为 1.4s。'},
+      {kind:'旁路', name:'埋点上报记录', text:'统计脚本 analytics 也晚了 140ms，但它本来就不在首屏路径上。'}
+    ],
+    field:{ q:'首屏被拖慢了多少？', options:['是，整整 140ms 全额传导','是，但只有一部分传导过去','否，首屏完全没受影响'], answer:0 },
+    quiz:{ q:'要根治这 140ms，最对症的一刀是？',
+      options:['把 DNS 换成 8.8.8.8','启用 OCSP stapling（或换短链）省掉客户端自查吊销的往返','把 favicon 换成 base64 内联','升级到 HTTP/2'],
+      answer:1,
+      explain:'空档出在证书校验段：客户端要自己去找签发者验证吊销状态。OCSP stapling 由服务端把响应"钉"在握手包上，这个往返就省了。DNS 与 favicon 都是旁路，改它们对首屏无效。'},
+    truth:{ why:'Certificate 段 28→168ms：降级到 TLS 1.2 后未启用 OCSP stapling，客户端必须同步去签发者查吊销状态，恰好撞上对方 OCSP 服务抖动。它在关键路径上，140ms 全额传导到首屏；旁路的 analytics 也跟着晚了 140ms，但那是结果不是原因。' }
+  },
+  {
+    id:'silent-victim', no:'WW-0611', title:'迟到的图片，没迟到的首屏', difficulty:3,
+    tags:['旁路','反直觉'],
+    symptom:'客服收到投诉：「你们页面变慢了！」\n可技术同事打开一看，文字秒开。用户坚持说"要转半天"，还截了图——图里确实有个转圈的占位。',
+    brief:'案发 14:20。有人把图片服务的容量策略改了，但没有人动过 HTML 网关。\n\n现场时间线里有 16 个事件：一条通往首屏的链路，和一条并行加载头图的链路。首屏与头图互不依赖——这是一个必须自己判断的结构问题。\n\n基准 286ms。你能复现现场吗？',
+    sink:'paint',
+    events:[
+      E('click','用户点击',0,[],'user','t=0。'),
+      E('dns_q','DNS 查询',9,['click'],'dns','解析站点域名。'),
+      E('dns_r','DNS 响应',30,['dns_q'],'dns','返回 IP。'),
+      E('syn','TCP SYN',3,['dns_r'],'tcp','握手开始。'),
+      E('synack','SYN-ACK',38,['syn'],'tcp','一个 RTT。'),
+      E('ack','TCP ACK',3,['synack'],'tcp','连接建立。'),
+      E('ch','ClientHello',4,['ack'],'tls','TLS 1.3 问候。'),
+      E('sh','ServerHello',40,['ch'],'tls','一个 RTT。'),
+      E('fin','Finished',4,['sh'],'tls','握手完成。'),
+      E('get','HTTP GET',5,['fin'],'http','请求 HTML。'),
+      E('prefetch','DNS 预取',25,['ack'],'dns','旁路：预解析图片域名。'),
+      E('resp','HTML 响应',110,['get'],'http','网关返回 HTML 骨架。'),
+      E('paint','首屏渲染',40,['resp'],'render','文字首屏上屏（不含图片）。'),
+      E('img_req','图片请求',5,['fin'],'http','复用同一连接，请求头图。'),
+      E('img_resp','图片响应',320,['img_req'],'http','图片服务返回 240KB JPEG。'),
+      E('img_paint','图片绘制',60,['img_resp'],'render','头图解码并绘制。')
+    ],
+    incident:{ event:'img_resp', extraMs:380 },
+    clues:[
+      {kind:'抓包', name:'两个连接的时间线', text:'HTML 响应结束于 246ms，首屏 286ms 完成；图片响应结束于 841ms，图片绘制结束于 901ms。'},
+      {kind:'日志', name:'图片服务变更记录', text:'14:05 图片服务把并发限流从 200 调到 40，排队告警 3 条。'},
+      {kind:'口供', name:'客服记录', text:'「用户说文字是马上出来的，但配图一直转圈，所以他觉得整页都慢。」'},
+      {kind:'日志', name:'前端性能埋点', text:'LCP（最大内容绘制）从 320ms 涨到 921ms；FP（首次绘制）402ms→402ms，未变。'}
+    ],
+    field:{ q:'文字首屏（sink = paint）被拖慢了多少？', options:['是，整整 380ms 全额传导','是，但只有一部分传导过去','否，首屏一分没动（仍在 286ms）'], answer:2 },
+    quiz:{ q:'为什么图片慢了 380ms，首屏却一分没动？',
+      options:['因为图片走了 CDN','因为图片链路不在首屏的关键路径上，两条分支并行、汇合点在渲染之后','因为浏览器缓存了图片','因为 DNS 预取抵消了延迟'],
+      answer:1,
+      explain:'DAG 里首屏只依赖 HTML：start = 依赖的最晚 end。图片分支的 end 再大，也不在 paint 的依赖集合里，因此不会进入它的排程——这就是旁路。反过来说：拿"图片慢"去解释"整页慢"，是把并行当串行。'},
+    truth:{ why:'图片响应 320→700ms：图片服务限流导致排队，380ms 落在 img_resp。它的下游只有 img_paint，与 paint 无依赖关系——首屏仍是 286ms，一分未动。但 LCP（最大内容绘制）从 320 涨到 921ms，所以用户"体感整页慢"是真实的，只是慢的不是首屏文字。这案子的教训是双向的：别把并行路径的延迟算进首屏预算，也别用"首屏没变"去否认用户的体感。' }
+  }
+];
+
+/* ---------- 自动补全：把最小剧本变成可玩的完整案件 ---------- */
+function normalizeCase(raw){
+  if(!raw || typeof raw!=='object') throw new Error('剧本必须是一个 JSON 对象');
+  const c = JSON.parse(JSON.stringify(raw));
+  if(!c.id) c.id = 'case-'+Math.random().toString(36).slice(2,8);
+  c.id = String(c.id);
+  if(!c.title) c.title = '未命名卷宗';
+  if(!c.no) c.no = 'WW-'+String(c.id).replace(/[^a-z0-9]/gi,'').slice(-4).toUpperCase().padStart(4,'0');
+  if(!c.difficulty) c.difficulty = 2;
+  if(!Array.isArray(c.events) || !c.events.length) throw new Error('缺少 events 数组');
+  c.events.forEach(function(e,i){
+    if(!e.id) throw new Error('第 '+(i+1)+' 个事件缺少 id');
+    if(typeof e.duration !== 'number') throw new Error('事件「'+e.id+'」的 duration 必须是数字');
+    if(e.duration < 0) throw new Error('事件「'+e.id+'」的 duration 不能为负');
+  });
+  if(!c.sink) c.sink = c.events[c.events.length-1].id;
+  const inc = c.incident;
+  if(!inc || !inc.event) throw new Error('缺少 incident.event（本案真相：谁被加了多少毫秒）');
+  if(typeof inc.extraMs !== 'number' || inc.extraMs <= 0) throw new Error('incident.extraMs 必须是不小于 1 的数字');
+
+  // 引擎校验：环、未知依赖、未知肇事点都会在这里抛错
+  const base = simulate({ id:c.id+'#base', events:c.events, sink:c.sink });
+  const obs  = simulate({ id:c.id+'#scene', events:c.events, sink:c.sink }, (function(){ const o={}; o[inc.event]=inc.extraMs; return o; })());
+  c._base = base; c._obs = obs;
+
+  const sinkEv  = base.events.find(e=>e.id===c.sink);
+  const incEv   = base.events.find(e=>e.id===inc.event);
+  if(!incEv) throw new Error('incident.event「'+inc.event+'」不在 events 里');
+  const obsDelta = obs.totalMs - base.totalMs;
+  const onCrit = base.criticalPath.indexOf(inc.event) >= 0;
+
+  // 位移清单（现场 vs 基准）
+  const shifted = obs.events.map(function(e){
+    const b = endOf(base, e.id);
+    return { id:e.id, label:e.label, base:b, obs:e.end, d:e.end-b };
+  }).filter(s=>s.d!==0);
+  c._shifted = shifted;
+
+  // 案情文案
+  if(!c.symptom) c.symptom = '用户反馈：'+sinkEv.label+' 从基准的 '+base.totalMs+'ms 变成了 '+obs.totalMs+'ms。\n没有人承认动过任何配置，监控上每个环节却都是绿的。';
+  if(!c.brief) c.brief = '基准（SOP）时间线：'+base.totalMs+'ms，关键路径 '+base.criticalPath.length+' 个事件。\n现场时间线：'+obs.totalMs+'ms，有 '+shifted.length+' 个事件的结束时间与基准不同。\n\n请找出被额外加时的环节与毫秒数。线索可以翻，也可以纯靠推演硬试——只是两种成本都要算。';
+
+  // 线索
+  if(!Array.isArray(c.clues) || !c.clues.length){
+    c.clues = [
+      { kind:'抓包', name:'现场 vs 基准差异', text:'现场比基准晚的事件共 '+shifted.length+' 个：\n'+shifted.slice(0,10).map(s=>'· '+s.label+'  +'+s.d+'ms').join('\n')+(shifted.length>10?'\n……还有 '+(shifted.length-10)+' 个':'') },
+      { kind:'日志', name:'基准关键路径', text:'SOP 关键路径：'+base.criticalPath.map(id=>base.events.find(e=>e.id===id).label).join(' → ')+'（共 '+base.criticalPath.length+' 个）。\n不在它上面的环节，晚多久都不会改变 '+sinkEv.label+'。' },
+      { kind:'口供', name:'值班工程师', text:'「我们只看到 '+sinkEv.label+' 变慢，中间每个环节的监控都是绿的——没有哪个组件自己报慢。」' }
+    ];
+  }
+  c.clues = c.clues.map(function(k,i){ return { kind:k.kind||k.source||'线索', name:k.name||('线索 '+(i+1)), text:k.text||k.body||'', cost:(typeof k.cost==='number'?k.cost:1) }; });
+
+  // 真相叙述
+  c.truth = c.truth || {};
+  if(!c.truth.why) c.truth.why = incEv.label+' 被额外加了 '+inc.extraMs+'ms。'+(onCrit
+      ? '它位于关键路径上，下游 '+shifted.length+' 个事件被整体后移，'+sinkEv.label+' 从 '+base.totalMs+'ms 变成 '+obs.totalMs+'ms，差额 '+obsDelta+'ms 全部来自这一个点。'
+      : '它不在关键路径上，'+sinkEv.label+' 仍然是 '+obs.totalMs+'ms，一分未动——这是一个"没有首屏受害者"的案子。');
+  c.truth.culprit = inc.event;
+
+  // 结案判断题
+  if(!c.field || !c.field.options || !c.field.options.length){
+    const ans = obsDelta === 0 ? 2 : (obsDelta === inc.extraMs ? 0 : 1);
+    c.field = {
+      q:'现场里用户感知的「'+sinkEv.label+'」被拖慢了多少？',
+      options:['是，整段延迟全额传导过去了','是，但只有一部分传导过去','否，它完全没受影响'],
+      answer:ans
+    };
+  }
+  // 复盘测验
+  if(!c.quiz || !c.quiz.options || !c.quiz.options.length){
+    const n = base.criticalPath.length;
+    const opts = [ n+' 个', (n+2)+' 个', Math.max(1,n-1)+' 个', (n+3)+' 个' ];
+    c.quiz = {
+      q:'基准时间线的关键路径上，共有多少个事件？',
+      options: opts, answer: 0,
+      explain:'关键路径是 '+base.criticalPath.map(id=>base.events.find(e=>e.id===id).label).join(' → ')+'，共 '+n+' 个事件；只有它上面的延迟才会传导到 '+sinkEv.label+'。'
+    };
+  }
+  if(!c.debrief) c.debrief = '把时间线看成一个 DAG：每个事件的开始时间由它所有依赖的最晚结束时间决定（start = max(end of deps)）。所以"延迟会不会传导到用户"不是看这个环节有多重要，而是看它是否在通往 '+sinkEv.label+' 的那条最长路径上。反过来，当整条链路一起平移时，真正的肇事点也只有一个——就是那个被加时的源头，其余都只是被连累。';
+  if(!c.tags) c.tags = [];
+  return c;
+}
+
+/* ==================================================================
+ * 存储
+ * ================================================================== */
+const K_CASE='wiw.cases.v1', K_BEST='wiw.best.v1', K_AI='wiw.ai.v1', K_PROG='wiw.progress.v1';
+function lsGet(k,d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+function customCases(){ const a=lsGet(K_CASE,[]); return Array.isArray(a)?a:[]; }
+function allCases(){ return customCases().concat(BUILTIN); }
+function bestMap(){ return lsGet(K_BEST,{}); }
+/* 中途进度：每个案件一份，刷新或关页后仍可接着查 */
+function progMap(){ const m=lsGet(K_PROG,{}); return (m && typeof m==='object')?m:{}; }
+function progOf(id){ return progMap()[id] || null; }
+function progSet(id,p){ const m=progMap(); if(p) m[id]=p; else delete m[id]; lsSet(K_PROG,m); }
+function progHasWork(p){
+  if(!p) return false;
+  return !!(p.picked || p.attempts || (p.clues && Object.keys(p.clues).length) ||
+    (p.fieldPick!==null && p.fieldPick!==undefined) || p.reason);
+}
+
+/* ==================================================================
+ * 状态
+ * ================================================================== */
+const S = { view:'hub', c:null, picked:null, hyp:null, attempts:0, clues:{}, showBase:false, fieldPick:null, verdict:null, maxMs:0, quizDone:false, delta:200, reason:'', res:null };
+
+/* 把存档字段装回状态 S（不碰 DOM） */
+function hydrateState(c, p){
+  p = p || {};
+  const evs = c._base.events;
+  S.picked = (p.picked && evs.some(e=>e.id===p.picked)) ? p.picked : null;
+  S.attempts = p.attempts || 0;
+  S.clues = {};
+  if(p.clues) Object.keys(p.clues).forEach(function(k){ if(p.clues[k]) S.clues[k]=true; });
+  S.showBase = !!p.showBase;
+  S.fieldPick = (typeof p.fieldPick==='number') ? p.fieldPick : null;
+  S.quizDone = !!p.quizDone;
+  S.delta = (p.delta!==undefined && p.delta!==null) ? (Number(p.delta)||0) : 200;
+  S.reason = p.reason || '';
+  S.verdict = p.verdict || null;
+  S.hyp = null; S.res = null;
+  if(p.hyp && p.hyp.event && evs.some(e=>e.id===p.hyp.event)){
+    const d = Math.max(0, Number(p.hyp.d)||0);
+    const ov = {}; ov[p.hyp.event] = d;
+    const cand = simulate({id:c.id+'#cand', events:c.events, sink:c.sink}, ov);
+    S.hyp = { event:p.hyp.event, d:d, cand:cand };
+    S.res = residual(c._obs, cand);
+  }
+}
+
+function saveProgress(){
+  if(!S.c) return;
+  const p = {
+    picked:S.picked, hyp:S.hyp?{event:S.hyp.event, d:S.hyp.d}:null, attempts:S.attempts,
+    clues:S.clues, showBase:S.showBase, fieldPick:S.fieldPick, quizDone:S.quizDone,
+    delta:S.delta, reason:S.reason, verdict:S.verdict||null, ts:Date.now()
+  };
+  progSet(S.c.id, p);
+}
+
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),2200); }
+
+/* ==================================================================
+ * 视图切换
+ * ================================================================== */
+function show(view){
+  S.view=view;
+  ['hub','case','report','editor','table'].forEach(function(v){ $('#v-'+v).hidden = (v!==view); });
+  $$('nav button[data-nav]').forEach(function(b){ b.classList.toggle('on', b.dataset.nav===view); });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ==================================================================
+ * 案件簿
+ * ================================================================== */
+function renderHub(){
+  const best = bestMap(), list = allCases();
+  const host = $('#hub-cards'); host.innerHTML='';
+  list.forEach(function(raw){
+    const c = raw.__norm || (raw.__norm = (function(){ try{ return normalizeCase(raw); }catch(e){ return null; } })());
+    if(!c) return;
+    const b = best[c.id];
+    const mine = customCases().some(x=>x.id===c.id);
+    const card = document.createElement('article');
+    card.className='ccard'; card.dataset.case=c.id; card.setAttribute('role','button'); card.tabIndex=0;
+    let dots=''; for(let i=1;i<=5;i++) dots += '<i class="'+(i<=(c.difficulty||2)?'on':'')+'"></i>';
+    card.innerHTML =
+      '<div class="no">'+c.no+'</div>'+
+      '<h3>'+c.title+'</h3>'+
+      '<p>'+String(c.symptom).split('\n')[0]+'</p>'+
+      '<div class="foot">'+
+        (mine?'<span class="pill mine">自制</span>':'<span class="pill new">内置</span>')+
+        (c.tags||[]).slice(0,2).map(t=>'<span class="pill">'+t+'</span>').join('')+
+        (b?'<span class="pill" style="color:#8ff0c9;border-color:rgba(52,211,153,.4)">最佳 '+b.grade+' · '+b.score+'</span>':'')+
+        ((!b && progHasWork(progOf(c.id)))?'<span class="pill" style="color:#ffd98a;border-color:rgba(242,181,60,.45)">续查中</span>':'')+
+        '<button class="rt-entry" type="button" data-rt="'+c.id+'">圆桌会议</button>'+
+        '<span class="dots">'+dots+'</span>'+
+      '</div>'+
+      (b?'<div class="seal" style="--seal:#8b8f9a">已 结 案</div>':'');
+    card.addEventListener('click', ()=>openCase(c.id));
+    card.addEventListener('keydown', function(ev){ if(ev.key==='Enter') openCase(c.id); });
+    const rb=card.querySelector('.rt-entry');
+    if(rb) rb.addEventListener('click', function(ev){ ev.stopPropagation(); startTable(c.id); });
+    host.appendChild(card);
+  });
+  const solved = Object.keys(best).length;
+  const total = Object.keys(best).reduce(function(a,k){ return a + (best[k].score||0); },0);
+  $('#k-solved').textContent = solved;
+  $('#k-score').textContent = total;
+  $('#k-cases').textContent = list.length;
+}
+
+/* ==================================================================
+ * 打开案件
+ * ================================================================== */
+function openCase(id, opts){
+  opts = opts || {};
+  const raw = allCases().find(x=>x.id===id);
+  if(!raw){ toast('找不到这卷宗'); return; }
+  let c;
+  try{ c = normalizeCase(raw); }
+  catch(e){ toast('这卷宗有问题：'+e.message); return; }
+  if(opts.fresh) progSet(id, null);
+  const saved = opts.fresh ? null : progOf(id);
+  const useSaved = (saved && !saved.verdict) ? saved : null;
+  if(saved && saved.verdict) progSet(id, null); // 已结案的卷宗再次打开 = 开新的一局
+  S.c = c;
+  hydrateState(c, useSaved);
+  S.maxMs = Math.max.apply(null, c._base.events.map(e=>e.end).concat(c._obs.events.map(e=>e.end))) * 1.1;
+  if(location.hash !== '#/case/'+id){ try{ history.replaceState(null,'','#/case/'+id); }catch(e){} }
+  show('case');
+  renderCase();
+  if(useSaved && progHasWork(useSaved)) toast('已恢复上次进度：线索、推演与作答都在');
+}
+
+function renderCase(){
+  const c=S.c;
+  $('#c-no').textContent = c.no+' · 卷宗';
+  $('#c-title').textContent = c.title;
+  $('#c-meta').textContent = '难度 '+(c.difficulty||2)+'/5 · 事件 '+c.events.length+' 个 · 基准 '+c._base.totalMs+'ms → 现场 '+c._obs.totalMs+'ms';
+  $('#c-dossier').innerHTML =
+    '<div class="ph"><span class="t">现 场 卷 宗</span><span class="d">'+c.no+'</span></div>'+
+    '<p class="symptom">'+String(c.symptom).replace(/\n/g,'<br>')+'</p>'+
+    '<div class="stampbox">未 结</div>';
+  if(c.brief){
+    const p=document.createElement('div'); p.className='paper'; p.style.marginTop='10px'; p.style.opacity='.95';
+    p.innerHTML='<div class="ph"><span class="t">案 情 摘 要</span><span class="d">附件 A</span></div><p class="symptom" style="font-size:13px">'+String(c.brief).replace(/\n/g,'<br>')+'</p>';
+    $('#c-dossier').appendChild(p);
+  }
+
+  // 线索板
+  const ch=$('#clue-host'); ch.innerHTML='';
+  c.clues.forEach(function(k,i){
+    const btn=document.createElement('button'); btn.type='button'; btn.className='clue'; btn.dataset.clue=i;
+    btn.innerHTML='<div class="t"><span class="kind">'+k.kind+'</span><span class="nm">'+k.name+'</span><span class="cost">翻开 −4 分</span></div><div class="body">'+k.text+'</div>';
+    if(S.clues[i]){
+      btn.classList.add('open'); btn.querySelector('.cost').textContent='已翻开';
+    }
+    btn.addEventListener('click', function(){
+      if(btn.classList.contains('open')) return;
+      btn.classList.add('open'); btn.querySelector('.cost').textContent='已翻开';
+      S.clues[i]=true; updateGate(); saveProgress();
+    });
+    ch.appendChild(btn);
+  });
+
+  // 判断题
+  const fb=$('#field-box'); fb.innerHTML='<div class="fieldq">'+c.field.q+'</div><div class="opts" id="field-opts"></div>';
+  const oh=$('#field-opts');
+  c.field.options.forEach(function(o,i){
+    const b=document.createElement('button'); b.type='button'; b.className='opt'; b.dataset.i=i;
+    b.innerHTML='<span class="k">'+String.fromCharCode(65+i)+'</span><span>'+o+'</span>';
+    b.addEventListener('click', function(){
+      S.fieldPick=i;
+      $$('.opt',oh).forEach(x=>x.classList.toggle('on', x===b));
+      updateGate(); saveProgress();
+    });
+    if(S.fieldPick===i) b.classList.add('on');
+    oh.appendChild(b);
+  });
+
+  $('#delta').value = S.delta;
+  $('#reason').value = S.reason || '';
+  $('#show-base').checked = S.showBase;
+  renderKitReset();
+  if(S.picked){
+    pickEvent(S.picked);
+    paintRunResult();
+  } else {
+    renderRows();
+    updateGate();
+  }
+}
+
+/* ---------- 时间线行渲染 ---------- */
+function renderRows(){
+  const host=$('#rows-host'); host.innerHTML='';
+  const c=S.c;
+  const shiftMarks={}; c._shifted.forEach(function(s){ shiftMarks[s.id]={kind:'shift'}; });
+
+  if(S.showBase) renderRow(host,{ label:'基准 SOP（昨天正常）', sub:'端到端 '+c._base.totalMs+'ms', sim:c._base });
+
+  renderRow(host,{ label:'现场观测（案发时）', sub:'端到端 '+c._obs.totalMs+'ms · 指纹 '+c._obs.fingerprint, sim:c._obs, pickable:true, marks:shiftMarks });
+
+  if(S.hyp){
+    const marks={};
+    const missById={}; (S.res||[]).forEach(function(m){ missById[m.id]=m; });
+    c._obs.events.forEach(function(e){
+      const m=missById[e.id];
+      if(m) marks[e.id]={kind:'miss', text:(m.d>0?'+':'')+m.d};
+      else marks[e.id]={kind:'ok'};
+    });
+    renderRow(host,{ label:'你的推演', sub:'假设 '+(c._base.events.find(e=>e.id===S.hyp.event)||{}).label+' +'+S.hyp.d+'ms → 端到端 '+S.hyp.cand.totalMs+'ms', sim:S.hyp.cand, marks:marks });
+  }
+}
+
+function renderRow(host, o){
+  const wrap=document.createElement('div'); wrap.className='rowwrap';
+  const head=document.createElement('div'); head.className='rowhead';
+  head.innerHTML='<span class="rowname">'+o.label+'</span><span class="rowsub">'+(o.sub||'')+'</span>';
+  const axis=document.createElement('div'); axis.className='axis';
+  wrap.appendChild(head); wrap.appendChild(axis); host.appendChild(wrap);
+
+  const width = axis.clientWidth || 900;
+  const pad=34, maxMs=S.maxMs||1;
+  const px=function(ms){ return pad + (ms/maxMs)*(width-pad-16); };
+
+  for(let i=0;i<=4;i++){
+    const ms=Math.round(maxMs*i/4);
+    const t=document.createElement('div'); t.className='tick'; t.style.left=px(ms)+'px';
+    t.innerHTML='<span>'+ms+'</span>'; axis.appendChild(t);
+  }
+
+  const laneLast=[-9999,-9999];
+  const list=S.hyp&&o.sim===S.hyp.cand ? o.sim.events : o.sim.events;
+  list.slice().sort(function(a,b){ return a.end-b.end; }).forEach(function(e){
+    const x=px(e.end);
+    let lane=0;
+    if(x-laneLast[0]<74 && laneLast[1] <= x-74) lane=1;
+    laneLast[lane]=x;
+    const n=document.createElement('div');
+    n.className='node L-'+(e.layer||'other')+(lane===1?' lane1':'');
+    n.style.left=x+'px';
+    n.innerHTML='<div class="ball"></div><div class="lbl">'+e.label+'</div><div class="t">'+e.end+'ms</div>';
+    if(o.pickable){
+      n.classList.add('pickable');
+      if(S.picked===e.id) n.classList.add('sel');
+      n.title=e.detail||e.label;
+      n.addEventListener('click', function(){ pickEvent(e.id); });
+    }
+    const mk=o.marks && o.marks[e.id];
+    if(mk){
+      n.classList.add('mk-'+mk.kind);
+      if(mk.text) n.insertAdjacentHTML('beforeend','<span class="mk">'+mk.text+'</span>');
+    }
+    axis.appendChild(n);
+  });
+}
+
+/* ---------- 交互 ---------- */
+function pickEvent(id){
+  const c=S.c;
+  if(S.hyp && S.hyp.event!==id){ S.hyp=null; S.res=null; $('#run-result').innerHTML=''; $('#run-result').className='runres'; }
+  S.picked=id;
+  const ev=c._base.events.find(e=>e.id===id);
+  const b=endOf(c._base,id), o=endOf(c._obs,id);
+  const d=o-b;
+  $('#pick-box').innerHTML='已锁定嫌疑：<b>'+ev.label+'</b>（'+ev.detail+'）<br>基准 '+b+'ms → 现场 '+o+'ms'+(d?'（相差 '+d+'ms）':'（没有差异）')+(b===0&&o===0?'':'');
+  $('#run-btn').disabled=false;
+  renderRows();
+  updateGate();
+  saveProgress();
+}
+
+function renderKitReset(){
+  $('#pick-box').innerHTML='尚未锁定嫌疑环节。点上方「现场观测」上的圆点。';
+  $('#run-btn').disabled = !S.picked;
+  $('#run-result').innerHTML='';
+}
+function updateGate(){
+  const ok = !!(S.picked && S.hyp && S.fieldPick!==null);
+  $('#submit-btn').disabled = !ok;
+  let msg='';
+  if(!S.picked) msg='还没锁定嫌疑环节。';
+  else if(!S.hyp && S.attempts===0) msg='还差一步：先在推演台验证过一次假设，才能结案。';
+  else if(!S.hyp) msg='参数改过了：先在推演台重新验证当前假设，才能结案。';
+  else if(S.fieldPick===null) msg='还差一步：回答上面的因果判断题。';
+  else msg='可以结案了。指认对象：'+(S.c._base.events.find(e=>e.id===S.picked)||{}).label+' +'+S.hyp.d+'ms';
+  $('#submit-hint').textContent=msg;
+}
+
+function runHyp(){
+  if(!S.picked){ toast('先在现场时间线上点一个环节'); return; }
+  const d=Math.max(0, Number($('#delta').value)||0);
+  const c=S.c;
+  S.attempts++;
+  const ov={}; ov[S.picked]=d;
+  const cand=simulate({id:c.id+'#cand',events:c.events,sink:c.sink}, ov);
+  S.hyp={ event:S.picked, d:d, cand:cand };
+  S.res=residual(c._obs, cand);
+  paintRunResult();
+  renderRows();
+  updateGate();
+  saveProgress();
+}
+
+/* 按当前 S.hyp / S.res 重画推演结果框（推演与刷新恢复共用） */
+function paintRunResult(){
+  const c=S.c, box=$('#run-result');
+  if(!S.hyp){ box.className='runres'; box.innerHTML=''; return; }
+  if(S.res.length===0){
+    box.className='runres hit';
+    box.innerHTML='<b>完全吻合。</b>引擎用这一个假设，复现了现场的每一个事件、每一个毫秒。<br>指纹也一致：'+S.hyp.cand.fingerprint+'<div class="kv">第 '+S.attempts+' 次推演 · 残差 0 个</div>';
+  }else{
+    box.className='runres miss';
+    const top=S.res.slice(0,7).map(function(m){ return m.label+' '+(m.d>0?'+':'')+m.d+'ms'; }).join('、');
+    box.innerHTML='<b>对不上。</b>还有 '+S.res.length+' 个事件的时刻无法解释：<div class="kv">'+top+(S.res.length>7?' 等':'')+'</div>'+
+      '<div style="margin-top:6px">残差的意思是：这个假设要么<b>指错了环节</b>，要么<b>加的量不对</b>。注意负残差——它说明你假设的位置比真正的肇事点更靠下游。</div>'+
+      '<div class="kv">第 '+S.attempts+' 次推演</div>';
+  }
+}
+
+/* ==================================================================
+ * 结案
+ * ================================================================== */
+function submitCase(){
+  const c=S.c, inc=c.incident, truthEv=c._base.events.find(e=>e.id===inc.event);
+  const d = S.hyp ? S.hyp.d : Number($('#delta').value);
+  const pickedEv = c._base.events.find(e=>e.id===S.picked);
+  const culpritOk = S.picked===inc.event;
+  const deltaOk = Math.abs(d-inc.extraMs) <= Math.max(15, inc.extraMs*0.08);
+  const fieldOk = S.fieldPick===c.field.answer;
+  const clueCount = Object.keys(S.clues).length;
+  const rawScore = (culpritOk?55:0)+(deltaOk?25:0)+(fieldOk?20:0);
+  const penalty = Math.max(0,S.attempts-1)*5 + clueCount*4;
+  const score = Math.max(0, Math.min(100, rawScore - penalty));
+  const grade = score>=90?'S':score>=75?'A':score>=60?'B':'C';
+
+  S.verdict = { culpritOk:culpritOk, deltaOk:deltaOk, fieldOk:fieldOk, score:score, grade:grade,
+                picked:pickedEv?pickedEv.label:'—', pickedD:d, attempts:S.attempts, clues:clueCount,
+                reason:$('#reason').value.trim() };
+
+  const best=bestMap(); const prev=best[c.id];
+  if(!prev || score>prev.score){ best[c.id]={score:score,grade:grade,ts:Date.now()}; lsSet(K_BEST,best); }
+
+  // 可选：站点由后端托管时，顺手把这次结案交给服务端复算存档。
+  // 先 HEAD 自己的页面看有没有后端响应头：静态托管/离线时不会发出任何无效请求，也不影响玩法。
+  if(location.protocol==='http:' || location.protocol==='https:'){
+    try{
+      // 前后端分离时接口在另一个源（site/config.js 的 apiBase）；同源部署时直接探测当前页面
+      var apiBase=String((window.WW_CONFIG&&window.WW_CONFIG.apiBase)||'').replace(/\/+$/,'');
+      var probeUrl=apiBase ? (apiBase+'/api/health') : location.pathname;
+      fetch(probeUrl, { method:'HEAD', cache:'no-store' }).then(function(r){
+        if(r.headers.get('x-ww-backend') !== 'whatifwire-server') return null;
+        return fetch((apiBase||'')+'/api/v1/cases/'+encodeURIComponent(c.id)+'/attempts', {
+          method:'POST', credentials:'include', headers:{'content-type':'application/json'},
+          body: JSON.stringify({ picked:S.picked, delta:d, fieldPick:S.fieldPick, attempts:S.attempts, clues:clueCount, reason:S.verdict.reason })
+        });
+      }).catch(function(){});
+    }catch(e){}
+  }
+
+  saveProgress();
+  renderReport();
+  show('report');
+  renderReportTimeline();
+  if(location.hash!==('#/report/'+c.id)){ try{ history.replaceState(null,'','#/report/'+c.id); }catch(e){} }
+}
+
+function renderReport(){
+  const c=S.c, v=S.verdict, inc=c.incident;
+  const truthEv=c._base.events.find(e=>e.id===inc.event);
+  const sinkEv=c._base.events.find(e=>e.id===c.sink);
+  const ok = v.culpritOk && v.deltaOk && v.fieldOk;
+  const chain = c._obs.events.map(function(e){
+    const b=endOf(c._base,e.id), d=e.end-b;
+    if(!d) return null;
+    return '<span class="st">'+e.label+'<span class="d">+' + d + '</span></span>';
+  }).filter(Boolean);
+
+  const host=$('#v-report');
+  host.innerHTML =
+  '<div class="report-head">'+
+    '<div class="stamp'+(ok?'':' bad')+'" style="'+(ok?'':'--seal:#8b8f9a')+'">'+(ok?'结 案':(v.culpritOk?'部 分 结 案':'未 结 案'))+'</div>'+
+    '<div class="grade" style="margin-top:22px">'+
+      '<div class="gradebox"><div class="k">侦查分</div><div class="v" style="color:'+(v.score>=90?'var(--green)':v.score>=75?'var(--amber)':'#ff9c92')+'">'+v.score+'</div></div>'+
+      '<div class="gradebox"><div class="k">评级</div><div class="v">'+v.grade+'</div></div>'+
+      '<div class="gradebox"><div class="k">推演次数</div><div class="v">'+v.attempts+'</div></div>'+
+      '<div class="gradebox"><div class="k">翻开的线索</div><div class="v">'+v.clues+'</div></div>'+
+    '</div>'+
+    '<p class="hint" style="margin-top:14px">'+c.no+' · '+c.title+'　基准 '+c._base.totalMs+'ms → 现场 '+c._obs.totalMs+'ms</p>'+
+  '</div>'+
+
+  '<div class="panel">'+
+    '<h2><span class="tag">核对</span> 你的三项结论</h2>'+
+    '<div class="checks">'+
+      checkRow(v.culpritOk, '肇事环节', v.picked, truthEv.label, inc.extraMs) +
+      checkRow(v.deltaOk, '加时的毫秒数', '+'+(S.hyp?S.hyp.d:'—')+'ms', '+'+inc.extraMs+'ms（±'+Math.max(15,Math.round(inc.extraMs*0.08))+'ms 内算对）') +
+      checkRow(v.fieldOk, '因果判断', c.field.options[S.fieldPick], c.field.options[c.field.answer]) +
+    '</div>'+
+    '<p class="hint" style="margin-top:10px">计分：环节 +55 / 毫秒数 +25 / 因果 +20，每次超额推演 −5，每条线索 −4。</p>'+
+  '</div>'+
+
+  '<div class="panel">'+
+    '<h2><span class="tag t">真相</span> 到底发生了什么</h2>'+
+    '<p class="truth">'+c.truth.why.replace(/\n/g,'<br>')+'</p>'+
+    '<div class="chain">'+
+      '<span class="st" style="background:#1b2a22;color:#8ff0c9">基准 '+c._base.totalMs+'ms</span><span class="ar">→</span>'+
+      (chain.length? chain.join('<span class="ar">→</span>') : '<span class="st">没有任何事件偏移</span>')+
+      '<span class="ar">→</span><span class="st" style="background:#2a1719;color:#ff9c92">现场 '+c._obs.totalMs+'ms</span>'+
+    '</div>'+
+    '<p class="hint" style="margin-top:10px">关键路径（基准）：'+c._base.criticalPath.map(function(id){ return c._base.events.find(e=>e.id===id).label; }).join(' → ')+'</p>'+
+    (v.reason?'<p class="hint" style="margin-top:6px">你的结案陈述：「'+v.reason.replace(/</g,'&lt;')+'」</p>':'')+
+    '<details style="margin-top:12px"><summary>看引擎证据（第 3 层 AI 教练的入口）</summary><pre>'+JSON.stringify(evidence(),null,2)+'</pre></details>'+
+  '</div>'+
+
+  '<div class="panel">'+
+    '<h2><span class="tag t">对照</span> 双时间轴：延迟传到了哪一站</h2>'+
+    '<p class="hint" style="margin-top:2px">'+spreadText()+'</p>'+
+    '<div id="rep-tl-host" class="rep-tl"></div>'+
+    '<div class="tlegend">'+
+      '<span>每行：<b style="color:#a9b7cd;font-weight:600">上＝基准　下＝现场</b></span>'+
+      '<span><i class="crit"></i>基准里的关键路径</span>'+
+      '<span><i class="sh"></i>现场被传导的事件（+毫秒）</span>'+
+      '<span><i class="idle"></i>现场没动的事件</span>'+
+    '</div>'+
+  '</div>'+
+
+  '<div class="panel">'+
+    '<h2><span class="tag">复盘</span> 教练只说因果，不说"你错了"</h2>'+
+    '<div class="coach"><div class="who">◆ 教练 · 规则引擎</div><div class="msg">'+coachText()+'</div>'+
+      '<div class="aiout" id="coach-ai-out" hidden></div>'+
+      '<div style="margin-top:10px"><button id="coach-ai-btn" style="width:auto">让 AI 教练结合证据再讲两句（需设置 Key）</button></div>'+
+    '</div>'+
+    '<p class="hint" style="margin-top:10px">'+c.debrief.replace(/\n/g,'<br>')+'</p>'+
+  '</div>'+
+
+  '<div class="panel quiz" id="quiz-box">'+
+    '<h2><span class="tag">巩固</span> 一道题，答错不扣分</h2>'+
+    '<div class="q">'+c.quiz.q+'</div>'+
+    '<div class="opts" id="quiz-opts">'+
+      c.quiz.options.map(function(o,i){ return '<button class="opt" type="button" data-i="'+i+'"><span class="k">'+String.fromCharCode(65+i)+'</span><span>'+o+'</span></button>'; }).join('')+
+    '</div>'+
+    '<div id="quiz-fb"></div>'+
+  '</div>'+
+
+  '<div class="btnrow">'+
+    '<button id="rep-again">重玩这一案</button>'+
+    '<button id="rep-hub" class="ghost">回案件簿</button>'+
+    '<button id="rep-next" class="primary" style="width:auto">下一卷宗 →</button>'+
+  '</div>'+
+  '<p class="foot">同一份输入永远得到同一个指纹：'+c._obs.fingerprint+' · 换个假设再试，指纹会告诉你差在哪</p>';
+
+  $('#rep-again').addEventListener('click', ()=>openCase(c.id, {fresh:true}));
+  $('#rep-hub').addEventListener('click', ()=>{ history.replaceState(null,'','#/'); show('hub'); renderHub(); });
+  $('#rep-next').addEventListener('click', function(){
+    const list=allCases().filter(x=>{ try{ normalizeCase(x); return true; }catch(e){ return false; } });
+    const i=list.findIndex(x=>String(x.id)===String(c.id));
+    const nxt=list[(i+1)%list.length];
+    openCase(nxt.id);
+  });
+  $$('#quiz-opts .opt').forEach(function(b){
+    b.addEventListener('click', function(){
+      if(S.quizDone) return;
+      S.quizDone=true;
+      const i=Number(b.dataset.i), right=(i===c.quiz.answer);
+      $$('#quiz-opts .opt').forEach(function(x){ x.classList.toggle('on', Number(x.dataset.i)===c.quiz.answer); });
+      b.style.borderColor = right?'var(--green)':'var(--red)';
+      $('#quiz-fb').innerHTML='<div class="'+(right?'ok':'no')+'">'+(right?'✓ 正确。':'✗ 正确答案是 '+String.fromCharCode(65+c.quiz.answer)+'。')+'</div><p class="hint" style="margin:8px 0 0">'+c.quiz.explain+'</p>';
+      saveProgress();
+    });
+  });
+  $('#coach-ai-btn').addEventListener('click', askAI);
+}
+
+/* ---------- 复盘：双时间轴（每个事件一行：上基准、下现场） ---------- */
+function renderReportTimeline(){
+  const host=$('#rep-tl-host');
+  if(!host || !S.c) return;
+  const c=S.c, maxMs=S.maxMs||1;
+  const escA=function(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+  const baseById={}; c._base.events.forEach(function(e){ baseById[e.id]=e; });
+  const crit={}; c._base.criticalPath.forEach(function(id){ crit[id]=true; });
+  const shift={}; c._shifted.forEach(function(s){ shift[s.id]=s.d||0; });
+  const pct=function(v){ return Math.max(0, Math.min(100, (v/maxMs)*100)).toFixed(2); };
+  let ticks='';
+  for(let i=0;i<=4;i++){ ticks += '<span>'+Math.round(maxMs*i/4)+'</span>'; }
+  const rows=c._obs.events.slice().sort(function(a,b){ return a.end-b.end; }).map(function(e){
+    const b=baseById[e.id]||e;
+    const d=shift[e.id]||0;
+    const isCulprit=(e.id===c.incident.event);
+    const nameCls='cmp-name'+(crit[e.id]?' crit':'')+(isCulprit?' culprit':'');
+    return '<div class="cmp-row" data-ev="'+escA(e.id)+'">'+
+      '<span class="'+nameCls+'" title="'+escA(e.detail||e.label)+'">'+(isCulprit?'<b class="star">★</b>':'')+escA(e.label)+'</span>'+
+      '<div class="cmp-track">'+
+        '<div class="bar base'+(crit[e.id]?' crit':'')+'" style="left:'+pct(b.start)+'%;width:'+pct(b.end-b.start)+'%" title="基准 '+b.start+' → '+b.end+'ms（耗时 '+(b.end-b.start)+'ms）"></div>'+
+        '<div class="bar obs'+(d?' sh':' idle')+'" style="left:'+pct(e.start)+'%;width:'+pct(e.end-e.start)+'%" title="现场 '+e.start+' → '+e.end+'ms（耗时 '+(e.end-e.start)+'ms'+(d?'，比基准多 '+d+'ms':'')+'）"></div>'+
+        (d?'<span class="cmp-d'+(Number(pct(e.end))>86?' at-end':'')+'" style="left:'+pct(e.end)+'%">+'+d+'</span>':'')+
+      '</div>'+
+    '</div>';
+  }).join('');
+  host.innerHTML='<div class="cmp-scale">'+ticks+'</div>'+rows;
+}
+
+function spreadText(){
+  const c=S.c, inc=c.incident;
+  const ev=c._base.events.find(function(e){ return e.id===inc.event; });
+  const sinkEv=c._base.events.find(function(e){ return e.id===c.sink; });
+  const onCrit=c._base.criticalPath.indexOf(inc.event)>=0;
+  const n=c._shifted.length;
+  if(onCrit){
+    return '<b>'+ev.label+' +'+inc.extraMs+'ms</b> 在关键路径上：'+n+' 个事件的时刻跟着后移，终点「'+sinkEv.label+'」从 '+c._base.totalMs+'ms 变成 '+c._obs.totalMs+'ms —— 全额传导。';
+  }
+  return '<b>'+ev.label+' +'+inc.extraMs+'ms</b> 不在关键路径上：只有 '+n+' 个事件动了，终点「'+sinkEv.label+'」仍是 '+c._obs.totalMs+'ms —— 延迟被旁路吸收，没有传到首屏。';
+}
+
+/* 刷新/直达 #/report/<id> 时，用保存的结案数据把复盘页恢复出来 */
+function restoreReport(id, p){
+  const raw = allCases().find(function(x){ return x.id===id; });
+  if(!raw){ show('hub'); renderHub(); return; }
+  let c;
+  try{ c=normalizeCase(raw); }catch(e){ show('hub'); renderHub(); return; }
+  S.c = c;
+  hydrateState(c, p);
+  S.maxMs = Math.max.apply(null, c._base.events.map(function(e){ return e.end; }).concat(c._obs.events.map(function(e){ return e.end; }))) * 1.1;
+  show('report');
+  renderReport();
+  renderReportTimeline();
+  if(location.hash !== '#/report/'+id){ try{ history.replaceState(null,'','#/report/'+id); }catch(e){} }
+}
+
+function checkRow(ok, label, mine, truth, extra){
+  return '<div class="chk '+(ok?'yes':'no')+'"><span class="ic">'+(ok?'✓':'✗')+'</span><div>'+
+    '<b>'+label+'</b>　你：'+mine+'　｜　真相：'+truth+
+    (extra&&ok?'':'')+
+    '<div class="sub">'+(ok?'判断成立。':'这里差了一点，看下面的传导链。')+'</div></div></div>';
+}
+
+function coachText(){
+  const c=S.c, v=S.verdict, inc=c.incident;
+  const truthEv=c._base.events.find(e=>e.id===inc.event);
+  const sinkEv=c._base.events.find(e=>e.id===c.sink);
+  const onCrit=c._base.criticalPath.indexOf(inc.event)>=0;
+  const out=[];
+  out.push(v.culpritOk ? '你指认的「'+truthEv.label+'」是对的。' : '真相是「'+truthEv.label+'」，而不是你指的「'+v.picked+'」。');
+  if(onCrit){
+    out.push('它站在关键路径上：下游的 start 全都等于上游的 end，所以它多花 '+inc.extraMs+'ms，整条链就整体后移 '+inc.extraMs+'ms——不是"大家都慢了"，是"大家一起晚出发"。');
+  }else{
+    out.push('它不在关键路径上：'+sinkEv.label+' 的依赖里根本没有它，所以那 '+inc.extraMs+'ms 一步也没传导过去，首屏仍是 '+c._obs.totalMs+'ms。');
+  }
+  if(v.picked && !v.culpritOk){
+    out.push('你指的是下游事件。下游的晚是<b>结果</b>：它的开始时间是被上游推后的，所以它晚多少毫秒，完全由上游决定。这也是残差会给出负数的原因——你的假设位置比真凶更靠下游。');
+  }
+  if(v.deltaOk===false && v.culpritOk){
+    out.push('环节指对了，但量不对。引擎是精确的：'+inc.extraMs+'ms 才算"完全吻合"，差一点点都会在残差里显示出来——这正是确定性引擎的用处。');
+  }
+  if(!v.fieldOk){
+    out.push('因果判断那题错在"传导"两个字：延迟会不会到达用户，只取决于它在不在关键路径上，与它自己有多严重无关。');
+  }
+  out.push('你花了 '+v.attempts+' 次推演、翻了 '+v.clues+' 条线索——线索是买信息，推演是买验证，两者的成本都该算进来。');
+  return out.join('\n');
+}
+
+function evidence(){
+  const c=S.c, v=S.verdict;
+  return {
+    task:'explain_counterfactual_case',
+    rules:['只解释因果链','不得复述学生的选项','≤120 字','引用事件名'],
+    case:{ id:c.id, title:c.title, sink:c.sink, baseline_ms:c._base.totalMs, scene_ms:c._obs.totalMs },
+    truth:{ culprit:c.incident.event, extra_ms:c.incident.extraMs, on_critical_path:c._base.criticalPath.indexOf(c.incident.event)>=0 },
+    student:{ accused:S.picked, extra_ms:v.pickedD, attempts:v.attempts, clues:v.clues, verdict:{culprit:v.culpritOk, amount:v.deltaOk, causation:v.fieldOk} },
+    residual: (S.res||[]).map(function(m){ return { event:m.id, delta_ms:m.d }; }),
+    critical_path: c._base.criticalPath,
+    shifted_events: c._shifted.map(function(s){ return { event:s.id, delta_ms:s.d }; }),
+    baseline_fingerprint:c._base.fingerprint, scene_fingerprint:c._obs.fingerprint
+  };
+}
+
+/* ---------- 可选：真实 LLM ---------- */
+function askAI(){
+  const cfg=lsGet(K_AI,{});
+  if(!cfg.key){ toast('先在右上角「AI 教练设置」里填 API Key'); openAI(); return; }
+  const out=$('#coach-ai-out'); out.hidden=false; out.textContent='教练正在看你的卷宗…';
+  const url=(cfg.base||'https://api.openai.com/v1').replace(/\/+$/,'')+'/chat/completions';
+  fetch(url,{ method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.key},
+    body:JSON.stringify({model:cfg.model||'gpt-4o-mini',temperature:0.4,messages:[
+      {role:'system',content:'你是计算机网络教学的侦探教练。基于给定证据，用不超过120字中文解释这次延迟的因果链，指出学生推理中最可能的误区。不要复述学生的选项，不要说"你错了"，只讲机制。'},
+      {role:'user',content:JSON.stringify(evidence())}
+    ]})})
+  .then(function(r){ return r.json(); })
+  .then(function(j){
+    const t = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+    out.textContent = t || ('接口返回异常：'+JSON.stringify(j).slice(0,180));
+  })
+  .catch(function(e){ out.textContent='请求失败：'+e.message+'（可检查 Base URL 或网络）'; });
+}
+function openAI(){
+  const cfg=lsGet(K_AI,{});
+  $('#ai-base').value=cfg.base||''; $('#ai-key').value=cfg.key||''; $('#ai-model').value=cfg.model||'';
+  $('#ai-modal').hidden=false;
+}
+
+/* ==================================================================
+ * 剧本工坊
+ * ================================================================== */
+const TEMPLATE = {
+  id:'my-case-01', no:'WW-0901', title:'我的第一桩案子', difficulty:3,
+  symptom:'用户反馈：登录接口慢了三倍，但只有部分用户遇到。',
+  brief:'下午 15:00，一批用户登录变慢。现场时间线已抓到，基准来自昨天同一时段。',
+  sink:'done',
+  events:[
+    {id:'tap',label:'点击登录',duration:0,deps:[],layer:'user',detail:'用户点下登录按钮。'},
+    {id:'dns',label:'DNS 解析',duration:18,deps:['tap'],layer:'dns',detail:'解析认证域名。'},
+    {id:'syn',label:'TCP 握手',duration:44,deps:['dns'],layer:'tcp',detail:'三次握手合计一个 RTT。'},
+    {id:'tls',label:'TLS 握手',duration:62,deps:['syn'],layer:'tls',detail:'TLS 1.3 握手。'},
+    {id:'auth',label:'认证请求',duration:12,deps:['tls'],layer:'http',detail:'提交凭证。'},
+    {id:'verify',label:'密码校验',duration:38,deps:['auth'],layer:'http',detail:'服务端 bcrypt 校验。'},
+    {id:'token',label:'签发 Token',duration:22,deps:['verify'],layer:'http',detail:'生成会话令牌。'},
+    {id:'done',label:'进入首页',duration:60,deps:['token'],layer:'render',detail:'跳转并渲染首页。'},
+    {id:'avatar',label:'头像加载',duration:90,deps:['auth'],layer:'http',detail:'旁路：头像图片，不影响进入首页。'},
+    {id:'telemetry',label:'埋点上报',duration:70,deps:['auth'],layer:'http',detail:'旁路：异步埋点。'}
+  ],
+  incident:{ event:'verify', extraMs:120 },
+  clues:[
+    {kind:'抓包',name:'认证链路耗时',text:'密码校验 38ms → 158ms，其余环节与基准一致。'},
+    {kind:'日志',name:'服务端日志',text:'bcrypt cost 上周从 10 调到 12，单次校验耗时约 ×4。'},
+    {kind:'口供',name:'用户描述',text:'「只有第一次登录慢，后面就行。」'}
+  ],
+  field:{ q:'进入首页（done）被拖慢了多少？', options:['是，整段延迟全额传导','是，但只有一部分','否，完全不受影响'], answer:0 },
+  quiz:{ q:'把 bcrypt cost 从 12 降回 10，最可能的代价是？', options:['延迟归零且无任何副作用','校验变快但离线暴力破解成本下降','TLS 握手会失效','头像加载也会变快'], answer:1,
+    explain:'cost 每加 1，单次校验耗时约翻倍。降回 10 能省掉这 120ms，但攻击者离线撞库的成本也同步下降——安全与延迟要一起算。' },
+  truth:{ why:'密码校验 38→158ms：bcrypt cost 从 10 调到 12，单次成本约 ×4。它在关键路径上，120ms 全额传导到进入首页；旁路的头像与埋点也各晚 120ms，但它们在 done 的依赖之外。' },
+  tags:['认证','安全与延迟']
+};
+
+function edMsg(html){ $('#ed-msg').innerHTML = html; }
+
+function edCheck(){
+  let obj;
+  try{ obj=JSON.parse($('#ed-json').value); }
+  catch(e){ edMsg('<div class="e">✗ JSON 语法错误：'+e.message+'</div>'); return null; }
+  try{
+    const c=normalizeCase(obj);
+    const auto=[];
+    if(!obj.symptom) auto.push('案情症状'); if(!obj.clues) auto.push('线索板（3 条自动生成）');
+    if(!obj.field) auto.push('因果判断题'); if(!obj.quiz) auto.push('复盘测验');
+    if(!obj.truth) auto.push('真相叙述'); if(!obj.brief) auto.push('案情摘要');
+    edMsg('<div class="o">✓ 校验通过，可玩。</div>'+
+      '<div class="mini">基准 '+c._base.totalMs+'ms → 现场 '+c._obs.totalMs+'ms ｜ 关键路径 '+c._base.criticalPath.length+' 个事件 ｜ 偏移事件 '+c._shifted.length+' 个<br>'+
+      (auto.length?'自动补齐了：'+auto.join('、'):'所有字段均由你提供，无自动补齐')+'</div>');
+    return obj;
+  }catch(e){
+    edMsg('<div class="e">✗ 无法运行：'+e.message+'</div><div class="mini">常见原因：依赖写成了不存在的事件 / 依赖成环 / incident.event 不在 events 里 / sink 拼错。</div>');
+    return null;
+  }
+}
+function edSave(){
+  const obj=edCheck(); if(!obj) return;
+  const list=customCases().filter(x=>String(x.id)!==String(obj.id));
+  const c=normalizeCase(obj);
+  list.unshift(obj);
+  lsSet(K_CASE,list);
+  // 清掉 hub 上的归一化缓存
+  allCases().forEach(function(x){ delete x.__norm; });
+  toast('已保存，正在进入现场');
+  openCase(c.id);
+}
+function randomCase(){
+  const tpls = [
+    { name:'冷启动链', sink:'paint', ev:[
+      ['tap','用户点击',0,[],'user'],['rq','DNS 查询',12,['tap'],'dns'],['rs','DNS 响应',36,['rq'],'dns'],
+      ['syn','TCP SYN',3,['rs'],'tcp'],['sa','SYN-ACK',46,['syn'],'tcp'],['ack','ACK',3,['sa'],'tcp'],
+      ['ch','ClientHello',4,['ack'],'tls'],['sh','ServerHello',44,['ch'],'tls'],['fin','Finished',4,['sh'],'tls'],
+      ['get','HTTP GET',5,['fin'],'http'],['resp','HTTP 响应',150,['get'],'http'],['paint','首屏渲染',52,['resp'],'render'],
+      ['pre','DNS 预取',28,['ack'],'dns'],['fav','图标请求',36,['get'],'http'] ],
+      picks:['rq','rs','sa','ack','sh','fin','get','resp','paint','pre','fav'] },
+    { name:'TLS 1.2 链', sink:'paint', ev:[
+      ['tap','用户点击',0,[],'user'],['rq','DNS 查询',10,['tap'],'dns'],['rs','DNS 响应',26,['rq'],'dns'],
+      ['syn','SYN',3,['rs'],'tcp'],['sa','SYN-ACK',40,['syn'],'tcp'],['ack','ACK',3,['sa'],'tcp'],
+      ['ch','ClientHello',4,['ack'],'tls'],['sh','ServerHello',34,['ch'],'tls'],['cert','Certificate',30,['sh'],'tls'],
+      ['cke','ClientKeyExchange',5,['cert'],'tls'],['fin','Finished',4,['cke'],'tls'],
+      ['get','HTTP GET',5,['fin'],'http'],['resp','HTTP 响应',128,['get'],'http'],['paint','首屏渲染',42,['resp'],'render'],
+      ['stat','统计脚本',50,['get'],'http'] ],
+      picks:['rq','rs','sa','ack','sh','cert','cke','fin','get','resp','paint','stat'] },
+    { name:'图文并行', sink:'paint', ev:[
+      ['tap','用户点击',0,[],'user'],['rq','DNS 查询',8,['tap'],'dns'],['rs','DNS 响应',30,['rq'],'dns'],
+      ['syn','SYN',3,['rs'],'tcp'],['sa','SYN-ACK',36,['syn'],'tcp'],['ack','ACK',3,['sa'],'tcp'],
+      ['ch','ClientHello',4,['ack'],'tls'],['sh','ServerHello',38,['ch'],'tls'],['fin','Finished',4,['sh'],'tls'],
+      ['get','HTTP GET',5,['fin'],'http'],['resp','HTML 响应',104,['get'],'http'],['paint','首屏渲染',38,['resp'],'render'],
+      ['irq','图片请求',5,['fin'],'http'],['irp','图片响应',300,['irq'],'http'],['ipaint','图片绘制',54,['irp'],'render'],
+      ['pre','DNS 预取',22,['ack'],'dns'] ],
+      picks:['rq','rs','sa','sh','get','resp','paint','irq','irp','ipaint','pre'] }
+  ];
+  const t = tpls[Math.floor(Math.random()*tpls.length)];
+  const jit = function(d){ return d===0?0:Math.max(1,Math.round(d*(0.78+Math.random()*0.5))); };
+  const events = t.ev.map(function(x){ return { id:x[0], label:x[1], duration:jit(x[2]), deps:x[3], layer:x[4], detail:x[1]+'：剧本随机生成的事件。' }; });
+  const culprit = t.picks[Math.floor(Math.random()*t.picks.length)];
+  const deltas = [60,120,180,260,340,480,600];
+  const extra = deltas[Math.floor(Math.random()*deltas.length)];
+  const obj = {
+    id:'gen-'+Date.now().toString(36)+Math.floor(Math.random()*900+100),
+    no:'WW-'+String(Math.floor(Math.random()*9000+1000)),
+    title:'随机卷宗 · '+t.name, difficulty: 1+Math.floor(Math.random()*3),
+    events: events, sink: t.sink, incident:{ event:culprit, extraMs:extra },
+    tags:['随机生成']
+  };
+  $('#ed-json').value = JSON.stringify(obj, null, 2);
+  edCheck();
+  toast('生成了一案，格式已校验');
+}
+
+/* ==================================================================
+ * 圆桌会议：角色、发言序列、视角切换
+ * ================================================================== */
+/* ==================================================================
+ * 角色造型系统：程序化人物头像（纯 SVG，零依赖，可任意换装）
+ *   look = { hair, hairColor, skin, cloth, clothColor, glasses, headset, beard }
+ * ================================================================== */
+let _avSeq = 0;
+
+const AV_SKINS = ['#f7d7ba', '#efc39e', '#d9a274', '#b97c54'];
+const AV_HAIRS = ['#1e1a18', '#3a2a1e', '#6a4424', '#a07c4c', '#dcd9d0', '#5b50c8', '#b04a70'];
+const AV_CLOTHS = ['#2f8f83', '#3f72b8', '#c08a2e', '#6c5cc0', '#4f8b5f', '#b04a4a', '#5a667a', '#b45c86'];
+const AV_HAIR_NAMES = ['黑', '深棕', '栗', '亚麻', '银灰', '蓝紫', '莓红'];
+const AV_CLOTH_NAMES = ['松石', '钢蓝', '琥珀', '紫罗兰', '墨绿', '砖红', '岩灰', '梅粉'];
+const AV_HAIR_STYLES = [['short', '短发'], ['side', '侧分'], ['buzz', '寸头'], ['bob', '波波头'], ['long', '长直发'], ['bun', '丸子头'], ['pony', '马尾'], ['curly', '卷发'], ['beret', '贝雷帽']];
+const AV_CLOTH_STYLES = [['hoodie', '卫衣'], ['shirt', '衬衫'], ['suit', '西装'], ['vest', '马甲'], ['tee', 'T恤'], ['knit', '毛衫'], ['jacket', '工装夹克']];
+
+function avAdj(hex, k) {
+  const n = parseInt(hex.slice(1), 16);
+  let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  if (k < 0) { r *= (1 + k); g *= (1 + k); b *= (1 + k); }
+  else { r += (255 - r) * k; g += (255 - g) * k; b += (255 - b) * k; }
+  const h = v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0');
+  return '#' + h(r) + h(g) + h(b);
+}
+
+/* 各发型：back 在头之后画，front 在脸之后画 */
+function avHair(style, c) {
+  const d = avAdj(c, -0.28), l = avAdj(c, 0.28);
+  const hl = (x1, y1, x2, y2, w) =>
+    `<path d="M${x1} ${y1} Q${(x1 + x2) / 2} ${Math.min(y1, y2) - 3.5} ${x2} ${y2}" stroke="${l}" stroke-width="${w || 1.5}" fill="none" stroke-linecap="round" opacity=".5"/>`;
+  switch (style) {
+    case 'side':
+      return { back: '', front:
+        `<path d="M32.4 43 C30.6 23 44 17.6 54 21 C63.5 23.4 69 30.5 67.8 43 C62 35 54.5 31.4 47 30.6 C43.5 34 41.4 36.8 39.6 39.6 C39 36 40.4 32.6 43.2 29.8 C37.6 32.4 34.4 37 32.4 43 Z" fill="${c}"/>` + hl(40, 26, 62, 29) };
+    case 'buzz':
+      return { back: '', front:
+        `<path d="M33 41 C32.4 26 41 19.8 50 19.8 C59 19.8 67.6 26 67 41 C61 32.8 39 32.8 33 41 Z" fill="${c}" opacity=".9"/>` };
+    case 'bob':
+      return {
+        back: `<path d="M29.4 43 C27.4 22 38 14.6 50 14.6 C62 14.6 72.6 22 70.6 43 L71.6 58 C71.8 62.4 69 64.8 65.6 64.8 L61 64.8 C63.4 56 64 49 63.6 42 L36.4 42 C36 49 36.6 56 39 64.8 L34.4 64.8 C31 64.8 28.2 62.4 28.4 58 Z" fill="${c}"/>`,
+        front: `<path d="M32.8 42 C33 26 41.5 20.6 50 20.6 C58.5 20.6 67 26 67.2 42 C62.5 34 57 32 50 32 C43 32 37.5 34 32.8 42 Z" fill="${c}"/>` + hl(40, 25.6, 60, 26.2, 1.4) };
+    case 'long':
+      return {
+        back: `<path d="M28 42 C25.6 20.4 38 12.6 50 12.6 C62 12.6 74.4 20.4 72 42 L75 76 C70 80 63 80 59 77 L58.6 45 L41.4 45 L41 77 C37 80 30 80 25 76 Z" fill="${c}"/>`,
+        front: `<path d="M32.6 42 C32.8 26 41.5 20 50 20 C58.5 20 67.2 26 67.4 42 C62.6 34 57 31.8 50 31.8 C43 31.8 37.4 34 32.6 42 Z" fill="${c}"/>` + hl(40, 24.6, 60, 25.4, 1.4) };
+    case 'bun':
+      return {
+        back: `<circle cx="50" cy="13.6" r="8.4" fill="${c}"/><circle cx="50" cy="13.6" r="8.4" fill="none" stroke="${d}" stroke-width="1.4" opacity=".6"/>` +
+              hl(44.5, 11.5, 55, 11, 1.3),
+        front: `<path d="M32.6 42.5 C31.4 25.5 40 20.6 50 20.6 C60 20.6 68.6 25.5 67.4 42.5 C65.6 34.4 60.4 29.8 53 29.4 C45 29 36.4 33.6 32.6 42.5 Z" fill="${c}"/>` +
+               `<path d="M33 38 C31.8 42 31.8 45.5 32.6 48.4 C33.4 46 34 43 34.6 40 Z" fill="${c}"/><path d="M67 38 C68.2 42 68.2 45.5 67.4 48.4 C66.6 46 66 43 65.4 40 Z" fill="${c}"/>` };
+    case 'pony':
+      return {
+        back: `<path d="M62 28 C74 31 80 46 78 62 C77 72 71 78 65.6 75 C70 66 70.6 50 59 40 Z" fill="${c}"/>` +
+              `<path d="M66 34 C73 41 74.6 54 72 66" stroke="${l}" stroke-width="1.4" fill="none" opacity=".42" stroke-linecap="round"/>`,
+        front: `<path d="M32.8 42 C33 25.6 41.5 20.4 50 20.4 C58.5 20.4 67 25.6 67.2 42 C62.5 34 57 31.8 50 31.8 C43 31.8 37.5 34 32.8 42 Z" fill="${c}"/>` +
+               `<circle cx="66.2" cy="32" r="2.1" fill="${d}"/>` + hl(40, 24.6, 58, 26, 1.4) };
+    case 'curly':
+      return {
+        back: `<g fill="${c}"><circle cx="34" cy="38" r="10.5"/><circle cx="66" cy="38" r="10.5"/><circle cx="38.5" cy="26.5" r="10"/><circle cx="61.5" cy="26.5" r="10"/><circle cx="50" cy="21" r="10.6"/><circle cx="31.5" cy="46" r="6.4"/><circle cx="68.5" cy="46" r="6.4"/></g>` +
+              `<g fill="none" stroke="${l}" stroke-width="1.3" opacity=".4" stroke-linecap="round"><path d="M37 25 C40 21 44 20 47 20"/><path d="M57 21 C60 21.6 63 24 64 26"/></g>`,
+        front: `<g fill="${c}"><circle cx="39.6" cy="30.4" r="6.6"/><circle cx="50" cy="28.4" r="6.4"/><circle cx="60.4" cy="30.4" r="6.6"/><circle cx="34.8" cy="36.6" r="4.6"/><circle cx="65.2" cy="36.6" r="4.6"/></g>` };
+    case 'beret':
+      return {
+        back: `<path d="M32.6 45 C30.6 27 40 21 50 21 C60 21 69.4 27 67.4 45 C65 36 59 32 50 31.6 C41 32 35 36 32.6 45 Z" fill="${c}"/>`,
+        front: `<path d="M28.6 34.6 C28 21.6 40.6 14.6 53.6 15.4 C66.4 16.2 75.6 24.4 72 35.2 C68 39.4 58 38.6 50 37.6 C41 36.6 33.4 39.6 28.6 34.6 Z" fill="__CLOTH__" data-beret="1"/>` +
+               `<path d="M28.6 34.6 C33.4 39.6 41 36.6 50 37.6 C58 38.6 68 39.4 72 35.2 C71 39 66 41.6 55 41 C44 40.4 34 43 28.6 34.6 Z" fill="#000" opacity=".28"/>` +
+               `<circle cx="52" cy="14.4" r="2.1" fill="__CLOTH__" data-beret="1"/>` +
+               `<path d="M36 24 C42 18.6 52 17.4 60 19.8" stroke="#fff" stroke-width="1.4" fill="none" opacity=".26" stroke-linecap="round"/>` };
+    case 'short':
+    default:
+      return {
+        back: '',
+        front: `<path d="M32.7 42.5 C31.2 25.5 40.5 21 50 21 C59.5 21 68.8 25.5 67.3 42.5 C65.8 34.2 60.5 29.8 53 29.4 C45 29 36.2 33.5 32.7 42.5 Z" fill="${c}"/>` +
+               `<path d="M33 40 L32.5 46.6 C33.4 47.4 34.4 46.2 34.8 43.6 Z" fill="${c}"/><path d="M67 40 L67.5 46.6 C66.6 47.4 65.6 46.2 65.2 43.6 Z" fill="${c}"/>` +
+               hl(38, 27.5, 59, 28) };
+  }
+}
+
+/* 上衣：返回从肩线 (y≈73) 往下的画法 */
+function avCloth(style, c, skin) {
+  const d = avAdj(c, -0.3), l = avAdj(c, 0.26);
+  const body = `<path d="M1 106 C3 85 21 73 50 73 C79 73 97 85 99 106 Z" fill="${c}"/>`;
+  const shoulderShade = `<path d="M1 106 C3 88 12 80 25 76 C18 86 15 95 14 106 Z" fill="${d}" opacity=".4"/><path d="M99 106 C97 88 88 80 75 76 C82 86 85 95 86 106 Z" fill="${d}" opacity=".4"/>`;
+  const white = '#eef1f6', whiteShade = '#cdd5e0';
+  let det = '';
+  switch (style) {
+    case 'shirt':
+      det = `<path d="M34.5 73 L50 84 L65.5 73 L61 68.5 L50 79 L39 68.5 Z" fill="${white}"/>` +
+            `<path d="M34.5 73 L50 84 L42 90 L31 76 Z" fill="${whiteShade}"/><path d="M65.5 73 L50 84 L58 90 L69 76 Z" fill="${whiteShade}"/>` +
+            `<path d="M50 84 V106" stroke="${d}" stroke-width="1.1" opacity=".6"/>` +
+            `<g fill="${d}" opacity=".7"><circle cx="52.6" cy="89" r="1"/><circle cx="52.6" cy="95" r="1"/><circle cx="52.6" cy="101" r="1"/></g>`;
+      break;
+    case 'suit':
+      det = `<path d="M38 73 L50 88 L62 73 L58 71 L50 83 L42 71 Z" fill="${white}"/>` +
+            `<path d="M38 73 L30 76 L40 106 L50 92 Z" fill="${d}"/><path d="M62 73 L70 76 L60 106 L50 92 Z" fill="${d}"/>` +
+            `<path d="M46.6 82 L53.4 82 L52.2 86 L50 84.4 L47.8 86 Z" fill="#d7dee9"/>` +
+            `<path d="M48.2 86 L51.8 86 L53.6 104 L50 100 L46.4 104 Z" fill="#c24a58"/>`;
+      break;
+    case 'vest':
+      det = `<path d="M38 73 L50 86 L62 73 L58 70 L50 81 L42 70 Z" fill="${white}"/>` +
+            `<path d="M25 88 L50 84 L50 106 L17 106 Z" fill="${c}"/><path d="M75 88 L50 84 L50 106 L83 106 Z" fill="${c}"/>` +
+            `<path d="M25 88 L50 84 L50 106 L17 106 Z" fill="none" stroke="${d}" stroke-width="1"/>` +
+            `<path d="M50 86 V106" stroke="${d}" stroke-width="1.4"/>` +
+            `<g fill="${l}"><circle cx="52.6" cy="90" r="1.1"/><circle cx="52.6" cy="95.4" r="1.1"/><circle cx="52.6" cy="100.8" r="1.1"/></g>`;
+      break;
+    case 'tee':
+      det = `<path d="M38.6 73.6 Q50 85 61.4 73.6 Q50 79.6 38.6 73.6 Z" fill="${avAdj(skin, -0.12)}"/>` +
+            `<path d="M38.6 73.6 Q50 85 61.4 73.6" stroke="${l}" stroke-width="2" fill="none" opacity=".55"/>`;
+      break;
+    case 'knit':
+      det = `<path d="M38 74 Q50 86 62 74" stroke="${d}" stroke-width="3.4" fill="none" stroke-linecap="round"/>` +
+            `<g stroke="${l}" stroke-width="1.1" opacity=".38"><path d="M14 92 L30 92 M14 98 L26 98 M70 92 L86 92 M74 98 L86 98 M42 96 L58 96 M44 102 L56 102"/></g>`;
+      break;
+    case 'jacket':
+      det = `<path d="M34 73 L50 80 L66 73 L64 67 L50 74 L36 67 Z" fill="${d}"/>` +
+            `<path d="M50 80 L50 106" stroke="${d}" stroke-width="1.8"/><path d="M50 82 L50 106" stroke="${l}" stroke-width=".8" opacity=".5"/>` +
+            `<path d="M24 88 L40 85 M76 88 L60 85" stroke="${d}" stroke-width="1.1" opacity=".6"/>`;
+      break;
+    case 'hoodie':
+    default:
+      det = `<path d="M31.6 75 C33 86 42 90.6 50 90.6 C58 90.6 67 86 68.4 75 C64.6 72.4 60.6 73.2 58.6 77 C54.6 81.4 45.4 81.4 41.4 77 C39.4 73.2 35.4 72.4 31.6 75 Z" fill="${d}"/>` +
+            `<path d="M44 86 L43 99 M56 86 L57 99" stroke="#fff" stroke-width="1.3" opacity=".55" stroke-linecap="round"/>` +
+            `<circle cx="43" cy="99.6" r="1.2" fill="#fff" opacity=".55"/><circle cx="57" cy="99.6" r="1.2" fill="#fff" opacity=".55"/>` +
+            `<path d="M28 84 C34 88 38 92 39 98" stroke="${l}" stroke-width="1.2" fill="none" opacity=".35"/>`;
+  }
+  return body + shoulderShade + det;
+}
+
+/* 生成头像内部 markup（100×100，不含外层 <svg>；带唯一裁剪 id） */
+function avatarMarkup(look, opt) {
+  opt = opt || {};
+  const uid = 'av' + (++_avSeq);
+  const skin = AV_SKINS[look.skin % AV_SKINS.length];
+  const skinD = avAdj(skin, -0.16);
+  const hair = AV_HAIRS[look.hairColor % AV_HAIRS.length];
+  const cloth = AV_CLOTHS[look.clothColor % AV_CLOTHS.length];
+  const h = avHair(look.hair, hair);
+  const front = String(h.front).replace(/__CLOTH__/g, avAdj(cloth, -0.12));
+  const brow = avAdj(hair, -0.2);
+  const speaking = !!opt.speaking;
+  const bg1 = avAdj(opt.bg || '#24324a', 0.16), bg2 = avAdj(opt.bg || '#24324a', -0.35);
+  const eyeY = 44.6, eyeL = 43.4, eyeR = 56.6;
+  const mouth = speaking
+    ? `<ellipse cx="50" cy="54.8" rx="3.3" ry="2.7" fill="#5d2b2e"/><ellipse cx="50" cy="56.2" rx="1.9" ry="1.1" fill="#c9666b" opacity=".8"/>`
+    : `<path d="M45.8 53.8 Q50 56.6 54.2 53.8" stroke="#8a4a3c" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+  const brows = speaking
+    ? `<path d="M38.6 38.6 Q42.6 36.2 46.6 38.2 M53.4 38.2 Q57.4 36.2 61.4 38.6" stroke="${brow}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`
+    : `<path d="M38.6 39.6 Q42.6 37.6 46.6 39.4 M53.4 39.4 Q57.4 37.6 61.4 39.6" stroke="${brow}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+  const glasses = look.glasses
+    ? `<g fill="none" stroke="#dfe6f0" stroke-width="1.25" opacity=".92"><rect x="37.4" y="40.4" width="11" height="8.6" rx="2.6" fill="rgba(255,255,255,.06)"/><rect x="51.6" y="40.4" width="11" height="8.6" rx="2.6" fill="rgba(255,255,255,.06)"/><path d="M48.4 44 H51.6"/><path d="M37.4 44 L33.6 45"/><path d="M62.6 44 L66.4 45"/></g>`
+    : '';
+  const beard = look.beard
+    ? `<path d="M35 46.6 C35.6 58 41.6 66.4 50 66.4 C58.4 66.4 64.4 58 65 46.6 C61 54.6 55.6 56.2 50 56.2 C44.4 56.2 39 54.6 35 46.6 Z" fill="${hair}" opacity=".92"/>`
+    : '';
+  const headset = look.headset
+    ? `<path d="M30.4 42 A19.6 19.6 0 0 1 69.6 42" fill="none" stroke="#202836" stroke-width="3.2" stroke-linecap="round"/><path d="M30.4 42 A19.6 19.6 0 0 1 69.6 42" fill="none" stroke="#3c4a63" stroke-width="1.1" stroke-linecap="round" opacity=".8"/>` +
+      `<rect x="27.2" y="39.4" width="6.4" height="12.4" rx="3.2" fill="#28303f" stroke="#4a5870" stroke-width=".7"/><rect x="66.4" y="39.4" width="6.4" height="12.4" rx="3.2" fill="#28303f" stroke="#4a5870" stroke-width=".7"/>` +
+      `<path d="M68 50 C67 57 62.4 59.4 56.6 59" fill="none" stroke="#3c4a63" stroke-width="2" stroke-linecap="round"/><circle cx="55.4" cy="58.9" r="1.8" fill="#56657f"/>`
+    : '';
+
+  return `<defs>
+    <radialGradient id="${uid}b" cx="50%" cy="30%" r="80%"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></radialGradient>
+    <radialGradient id="${uid}s" cx="38%" cy="28%" r="85%"><stop offset="0%" stop-color="${avAdj(skin, 0.06)}"/><stop offset="100%" stop-color="${avAdj(skin, -0.12)}"/></radialGradient>
+    <clipPath id="${uid}c"><circle cx="50" cy="50" r="50"/></clipPath>
+  </defs>
+  <g clip-path="url(#${uid}c)">
+    <rect x="0" y="0" width="100" height="100" fill="url(#${uid}b)"/>
+    <circle cx="50" cy="46" r="42" fill="#fff" opacity=".045"/>
+    ${h.back}
+    ${avCloth(look.cloth, cloth, skin)}
+    <path d="M42 56 L42 76 Q50 82 58 76 L58 56 Z" fill="${skinD}"/>
+    <ellipse cx="50" cy="43" rx="16.8" ry="19.4" fill="url(#${uid}s)"/>
+    <circle cx="33.8" cy="45.4" r="3.1" fill="${skin}"/><circle cx="66.2" cy="45.4" r="3.1" fill="${skin}"/>
+    ${front}
+    <ellipse cx="38.2" cy="50.4" rx="3.6" ry="2" fill="#e2706e" opacity=".22"/><ellipse cx="61.8" cy="50.4" rx="3.6" ry="2" fill="#e2706e" opacity=".22"/>
+    ${brows}
+    <ellipse cx="${eyeL}" cy="${eyeY}" rx="1.9" ry="2.35" fill="#2b221e"/><circle cx="${eyeL + 0.6}" cy="${eyeY - 0.9}" r=".62" fill="#fff" opacity=".85"/>
+    <ellipse cx="${eyeR}" cy="${eyeY}" rx="1.9" ry="2.35" fill="#2b221e"/><circle cx="${eyeR + 0.6}" cy="${eyeY - 0.9}" r=".62" fill="#fff" opacity=".85"/>
+    ${glasses}
+    ${beard}
+    <path d="M50 47.4 C48.4 49.6 48.6 51.4 50 51.8 C51.4 51.4 51.6 49.6 50 47.4 Z" fill="${avAdj(skin, -0.22)}" opacity=".55"/>
+    ${mouth}
+    ${headset}
+    <rect x="0" y="88" width="100" height="14" fill="#000" opacity=".12"/>
+  </g>`;
+}
+
+/* 独立头像 SVG（用于手牌 / 弹窗预览） */
+function avatarSvg(look, opt) {
+  opt = opt || {};
+  const size = opt.size || 28;
+  return `<svg class="avsvg" width="${size}" height="${size}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${avatarMarkup(look, opt)}</svg>`;
+}
+
+/* 默认造型库：真实同事 & 自动角色都覆盖 */
+const AV_LOOKS = {
+  fe:        { hair: 'short',  hairColor: 0, skin: 0, cloth: 'hoodie', clothColor: 0, glasses: true,  headset: false, beard: false },
+  gw:        { hair: 'pony',   hairColor: 2, skin: 1, cloth: 'shirt',  clothColor: 1, glasses: false, headset: true,  beard: false },
+  dns:       { hair: 'side',   hairColor: 4, skin: 1, cloth: 'vest',   clothColor: 4, glasses: true,  headset: false, beard: true  },
+  sec:       { hair: 'bob',    hairColor: 0, skin: 0, cloth: 'suit',   clothColor: 3, glasses: true,  headset: false, beard: false },
+  be:        { hair: 'buzz',   hairColor: 0, skin: 2, cloth: 'jacket', clothColor: 5, glasses: false, headset: false, beard: true  },
+  ops:       { hair: 'bun',    hairColor: 0, skin: 1, cloth: 'knit',   clothColor: 2, glasses: false, headset: true,  beard: false },
+  img:       { hair: 'curly',  hairColor: 3, skin: 2, cloth: 'hoodie', clothColor: 7, glasses: false, headset: false, beard: false },
+  cs:        { hair: 'beret',  hairColor: 1, skin: 0, cloth: 'tee',    clothColor: 7, glasses: true,  headset: true,  beard: false },
+  /* 剧本工坊自动生成的角色（按层映射） */
+  'auto-dns':    { hair: 'side', hairColor: 4, skin: 1, cloth: 'vest', clothColor: 1, glasses: true, headset: false, beard: true },
+  'auto-tcp':    { hair: 'buzz', hairColor: 1, skin: 2, cloth: 'jacket', clothColor: 6, glasses: false, headset: true, beard: false },
+  'auto-tls':    { hair: 'bob', hairColor: 2, skin: 0, cloth: 'suit', clothColor: 3, glasses: true, headset: false, beard: false },
+  'auto-http':   { hair: 'short', hairColor: 0, skin: 1, cloth: 'shirt', clothColor: 1, glasses: false, headset: false, beard: false },
+  'auto-render': { hair: 'long', hairColor: 0, skin: 0, cloth: 'hoodie', clothColor: 0, glasses: true, headset: false, beard: false },
+  'auto-ops':    { hair: 'bun', hairColor: 0, skin: 1, cloth: 'knit', clothColor: 2, glasses: false, headset: true, beard: false },
+  'auto-cs1':    { hair: 'beret', hairColor: 1, skin: 0, cloth: 'tee', clothColor: 7, glasses: true, headset: true, beard: false },
+};
+const AV_DEFAULT_LOOK = { hair: 'short', hairColor: 0, skin: 1, cloth: 'hoodie', clothColor: 1, glasses: false, headset: false, beard: false };
+
+/* 运行时造型表（可被用户改）：key 为角色 id，未覆盖的用默认 */
+const AV_STORE_KEY = 'whatifwire.looks.v1';
+let AV_CUSTOM = {};
+try { AV_CUSTOM = JSON.parse(localStorage.getItem(AV_STORE_KEY) || '{}') || {}; } catch (e) { AV_CUSTOM = {}; }
+function avLookOf(r) {
+  const id = (r && r.id) || '';
+  const base = Object.assign({}, AV_DEFAULT_LOOK, AV_LOOKS[id] || {});
+  return Object.assign(base, AV_CUSTOM[id] || {});
+}
+function avSaveLook(id, look) {
+  AV_CUSTOM[id] = look;
+  try { localStorage.setItem(AV_STORE_KEY, JSON.stringify(AV_CUSTOM)); } catch (e) {}
+}
+function avResetLook(id) {
+  delete AV_CUSTOM[id];
+  try { localStorage.setItem(AV_STORE_KEY, JSON.stringify(AV_CUSTOM)); } catch (e) {}
+}
+function avRandomLook() {
+  const p = a => a[Math.floor(Math.random() * a.length)];
+  return {
+    hair: p(AV_HAIR_STYLES)[0], hairColor: Math.floor(Math.random() * AV_HAIRS.length),
+    skin: Math.floor(Math.random() * AV_SKINS.length),
+    cloth: p(AV_CLOTH_STYLES)[0], clothColor: Math.floor(Math.random() * AV_CLOTHS.length),
+    glasses: Math.random() < 0.4, headset: Math.random() < 0.28, beard: Math.random() < 0.2,
+  };
+}
+
+const ROLE_PRESETS = {
+  'cold-start':[
+    {id:'fe', name:'小林', title:'前端工程师', emoji:'🧑‍💻', layer:'render', stance:'resp',
+     hand:'渲染日志：paint 56ms，与昨日持平。我连点三次，首屏都是 1002ms。',
+     line:'我这段渲染只花 56ms，跟昨天一模一样。首屏 1002ms 的锅，别往我这儿放。'},
+    {id:'gw', name:'阿May', title:'网关运维', emoji:'🧑‍🔧', layer:'http', stance:'resp',
+     hand:'网关日志：GET / 处理 180ms，连接复用 98%，无 5xx。',
+     line:'网关一条 5xx 都没有，处理时间 180ms 纹丝不动。'},
+    {id:'dns', name:'老周', title:'DNS 值班', emoji:'🧙', layer:'dns', stance:'dns_r',
+     hand:'解析器监控：09:10 起排队，dns_r 636ms；同时段其他域名也慢。',
+     line:'……解析器是排了队。可全公司都慢，凭什么只查我一个？'},
+    {id:'sec', name:'小陈', title:'安全 · 证书', emoji:'🧑‍💼', layer:'tls', stance:'sh',
+     hand:'TLS 1.3 握手合计 105ms，与基准一致；证书链 2 张，未过期。',
+     line:'TLS 握手 105ms，证书没过期。我这边干净得像新擦的玻璃。'},
+    {id:'be', name:'老K', title:'服务端', emoji:'🧑‍🔬', layer:'http', stance:'resp',
+     hand:'服务端：HTML 生成 180ms，CPU 12%，慢查询 0。',
+     line:'服务端 180ms，CPU 才 12%。我甚至还有空。'},
+    {id:'ops', name:'小何', title:'监控值班', emoji:'🧑‍🚀', layer:'other', stance:'dns_r',
+     hand:'SLO：09:12 起端到端违约 3 次；各组件自身指标全部绿色。',
+     line:'怪就怪在这：每个组件自己都绿，只有端到端红了。'}
+  ],
+  'extra-rtt':[
+    {id:'fe', name:'小林', title:'前端工程师', emoji:'🧑‍💻', layer:'render', stance:'cert',
+     hand:'首屏 482ms，渲染 44ms 未变；FP 与 LCP 同比 +140ms。',
+     line:'我这边渲染 44ms，没动。客户端的秒表是准的，多的 140ms 发生在更前面。'},
+    {id:'gw', name:'阿May', title:'网关运维', emoji:'🧑‍🔧', layer:'tls', stance:'cert',
+     hand:'TLS 终止层日志：证书校验 p95 由 28ms 涨到 168ms；OCSP 对方抖动。',
+     line:'我日志里只有一行不干净：证书校验，168ms。'},
+    {id:'dns', name:'老周', title:'DNS 值班', emoji:'🧙', layer:'dns', stance:'sh',
+     hand:'DNS 26ms，无排队、无重传。',
+     line:'DNS 26ms，这次连队都没排。别习惯性怪我。'},
+    {id:'sec', name:'小陈', title:'安全 · 证书', emoji:'🧑‍💼', layer:'tls', stance:'cert',
+     hand:'TLS 1.2 握手：ServerHello→Finished 出现 140ms 空档，落在证书段；链 3 张 3.2KB，未开 OCSP stapling。',
+     line:'先别急着骂 DNS。空档在证书段——而且我们没开 stapling，这是 1.2 的老毛病。'},
+    {id:'be', name:'老K', title:'服务端', emoji:'🧑‍🔬', layer:'http', stance:'sh',
+     hand:'GET /api/feed 132ms 稳定，与昨日一致。',
+     line:'接口 132ms，一行改动都没有。'},
+    {id:'ops', name:'小何', title:'监控值班', emoji:'🧑‍🚀', layer:'other', stance:'sh',
+     hand:'SLO：每波请求固定多 0.14s；HTTP 接口正常，仅 HTTPS 慢。',
+     line:'只有 HTTPS 慢，而且固定 0.14 秒——像是协议里多了一次往返。'}
+  ],
+  'silent-victim':[
+    {id:'fe', name:'小林', title:'前端工程师', emoji:'🧑‍💻', layer:'render', stance:'img_resp',
+     hand:'FP 402ms→402ms 未变；LCP 320→921ms。',
+     line:'文字首屏根本没动，动的是最大内容绘制——也就是图。'},
+    {id:'gw', name:'阿May', title:'网关运维', emoji:'🧑‍🔧', layer:'http', stance:'img_resp',
+     hand:'HTML 响应 246ms 稳定；图片服务 14:05 改过并发限流。',
+     line:'HTML 网关稳如老狗。图片服务 14:05 动过限流——不过那算我的锅吗？'},
+    {id:'dns', name:'老周', title:'DNS 值班', emoji:'🧙', layer:'dns', stance:'dns_r',
+     hand:'DNS 30ms，预取 25ms，全部正常。',
+     line:'DNS 30ms。这次真不是我，别条件反射。'},
+    {id:'img', name:'小蔡', title:'图片服务', emoji:'🧑‍🎨', layer:'http', stance:'img_resp',
+     hand:'14:05 并发限流 200→40，排队 380ms；图片响应 320→700ms。',
+     line:'图片是慢了。可首屏没慢啊——凭什么算我的案子？'},
+    {id:'cs', name:'小满', title:'客服', emoji:'🧑‍💻', layer:'other', stance:'img_resp',
+     hand:'用户原话：「文字秒开，配图一直转圈，所以我以为整页都慢。」',
+     line:'用户说文字很快，是配图在转圈——他截图里也只有图片在转。'},
+    {id:'ops', name:'小何', title:'监控值班', emoji:'🧑‍🚀', layer:'other', stance:'img_resp',
+     hand:'LCP 320→921ms；FP 未变；端到端首屏 SLO 未违约。',
+     line:'SLO 根本没违约，首屏一直是 286ms。真正变的是 LCP。'}
+  ]
+};
+
+function autoRoles(c){
+  const defs=[['dns','🧙','老周','DNS 值班'],['tcp','🧑‍🔧','阿May','传输层'],['tls','🧑‍💼','小陈','安全 · 证书'],
+              ['http','🧑‍🔬','老K','服务端'],['render','🧑‍💻','小林','前端工程师']];
+  const shifted=c._shifted, roles=[];
+  defs.forEach(function(d){
+    const mine=c._obs.events.filter(e=>e.layer===d[0]);
+    if(!mine.length) return;
+    const hand='我这层的数据：'+mine.map(function(e){ const b=endOf(c._base,e.id); return e.label+' '+e.end+'ms（基准 '+b+'ms）'; }).join('；')+'。';
+    const myShift=shifted.filter(function(s){ const e=c._base.events.find(x=>x.id===s.id); return e && e.layer===d[0]; });
+    roles.push({ id:'auto-'+d[0], name:d[2], title:d[3], emoji:d[1], layer:d[0],
+      hand:hand,
+      line: myShift.length ? '我这段确实偏了 '+Math.abs(myShift[0].d)+'ms，但下游也跟着一起晚了——不一定是我。'
+                           : '我这层的数据和基准一模一样，问题不在这段。',
+      stance: myShift.length ? myShift.slice().sort(function(a,b){ return a.base-b.base; })[0].id
+                             : (shifted[0]||{id:c.incident.event}).id });
+  });
+  roles.push({ id:'auto-ops', name:'小何', title:'监控值班', emoji:'🧑‍🚀', layer:'other',
+    hand:'各组件自身指标全绿；端到端 '+c._base.totalMs+'ms → '+c._obs.totalMs+'ms。',
+    line:'每个组件自己都绿，只有端到端变了——说明延迟是在链路上被传过去的，不是谁坏了。',
+    stance:(shifted[0]||{id:c.incident.event}).id });
+  while(roles.length<4){
+    roles.push({ id:'auto-cs'+roles.length, name:'小满', title:'客服', emoji:'🧑‍💼', layer:'other',
+      hand:'用户口供：'+String(c.symptom).split('\n')[0].slice(0,44),
+      line:'用户只说慢了，没说慢在哪一步。', stance:c.incident.event });
+  }
+  return roles.slice(0,7);
+}
+
+const T={ c:null, roles:[], seq:[], i:-1, log:[], auto:false, timer:null, persp:'god', vote:null, speaking:null, votes:null };
+const AV={'小林':'林','阿May':'M','老周':'周','小陈':'陈','老K':'K','小何':'何','小蔡':'蔡','小满':'满'};
+const avOf = function(r){ return AV[r.name] || String(r.name||'?').slice(0,1); };
+const role = function(id){ return T.roles.find(function(r){ return r.id===id; }) || {id:id,name:'?',title:'',av:'?',layer:'other'}; };
+
+function buildSeq(c, roles){
+  const seq=[];
+  seq.push({ k:'narrate', phase:'卷宗', text:'现在开庭。'+c.no+'「'+c.title+'」——基准 '+c._base.totalMs+'ms，现场 '+c._obs.totalMs+'ms。各位只讲自己手上的数据，不许编。' });
+  seq.push({ k:'deal', phase:'搜证', text:'发牌：'+roles.length+' 名当事人，每人一份私密手牌，只有本人能看。可以切视角看别人的牌。' });
+  roles.forEach(function(r){ seq.push({ k:'speak', phase:'发言', roleId:r.id, text:r.line }); });
+  seq.push({ k:'vote', phase:'投票', text:'投票指认：谁被多加了时间？' });
+  seq.push({ k:'reveal', phase:'揭晓', text:'' });
+  return seq;
+}
+
+function fillTableCaseSel(activeId){
+  const sel=$('#rt-case'); sel.innerHTML='';
+  allCases().forEach(function(raw){
+    let ok=true; try{ normalizeCase(raw); }catch(e){ ok=false; }
+    if(!ok) return;
+    const o=document.createElement('option'); o.value=raw.id; o.textContent=(raw.no?raw.no+' · ':'')+(raw.title||raw.id);
+    if(String(raw.id)===String(activeId)) o.selected=true;
+    sel.appendChild(o);
+  });
+}
+function fillPerspSel(){
+  const sel=$('#rt-persp'); const cur=T.persp; sel.innerHTML='';
+  const o0=document.createElement('option'); o0.value='god'; o0.textContent='◎ 上帝视角（全场明牌）'; sel.appendChild(o0);
+  T.roles.forEach(function(r){
+    const o=document.createElement('option'); o.value=r.id; o.textContent=avOf(r)+' '+r.name+' · '+r.title;
+    sel.appendChild(o);
+  });
+  sel.value=cur;
+}
+
+function startTable(caseId){
+  const raw=allCases().find(function(x){ return String(x.id)===String(caseId); });
+  if(!raw){ toast('找不到这卷宗'); return; }
+  let c; try{ c=normalizeCase(raw); }catch(e){ toast('卷宗有问题：'+e.message); return; }
+  T.c=c;
+  T.roles=(ROLE_PRESETS[c.id]?ROLE_PRESETS[c.id]:autoRoles(c)).map(function(r,i){ return Object.assign({layer:'other'},r,{seat:i}); });
+  T.seq=buildSeq(c,T.roles);
+  T.i=-1; T.log=[]; T.persp='god'; T.vote=null; T.speaking=null; T.votes=null; stopAuto();
+  if(location.hash!=='#/table/'+c.id){ try{ history.replaceState(null,'','#/table/'+c.id); }catch(e){} }
+  show('table');
+  $('#rt-title').textContent=c.title;
+  fillTableCaseSel(c.id);
+  fillPerspSel();
+  $('#rt-steps').innerHTML=['卷宗','搜证','发言','投票','揭晓'].map(function(p,i){
+    return '<div class="s" data-p="'+p+'"><b>第 '+(i+1)+' 幕</b>'+p+'</div>';
+  }).join('');
+  $('#rt-log').innerHTML='<div class="li sys"><b>法官</b>　书记员就位，圆桌会议等待开庭。</div>';
+  $('#rt-bubble').innerHTML='按「下一步」开庭。也可以直接开「自动播放」，让它自己开完。';
+  $('#rt-vote').hidden=true;
+  $('#rt-stepinfo').textContent='0 / '+T.seq.length;
+  $('#rt-next').disabled=false;
+  renderTableViews();
+}
+
+function renderTableViews(){
+  $('#rt-svg').innerHTML=seatsSvg();
+  $('#rt-hands').innerHTML=handsHtml();
+  $('#rt-handwho').textContent = T.persp==='god' ? '· 上帝视角' : ('· 你正以「'+role(T.persp).name+' '+role(T.persp).title+'」的身份');
+  $$('#rt-steps .s').forEach(function(el){
+    const cur=T.i<0?null:T.seq[T.i].phase, idx=['卷宗','搜证','发言','投票','揭晓'].indexOf(el.dataset.p);
+    const curIdx=cur?['卷宗','搜证','发言','投票','揭晓'].indexOf(cur):-1;
+    el.classList.toggle('on', el.dataset.p===cur);
+    el.classList.toggle('done', curIdx>idx);
+  });
+  $('#rt-speaker').textContent = T.speaking ? (role(T.speaking).name+' · '+role(T.speaking).title) : '法官';
+}
+
+/* —— 圆桌场景：会议室 + 桌上物件 + 人物头像 —— */
+const LAYER_BG = { dns:'#41301a', tcp:'#1a3654', tls:'#2e254c', http:'#402c17', render:'#1c3d37', other:'#26314a' };
+
+function deskItem(ix, iy, r, speaking){
+  let out='<g transform="translate('+ix.toFixed(1)+','+iy.toFixed(1)+')">';
+  out+='<ellipse cx="0" cy="7" rx="21" ry="8.4" fill="#000" opacity=".3"/>';
+  const kind = (r.layer==='dns'||r.layer==='tls') ? 'files' : (r.layer==='tcp'||r.layer==='other') ? 'tablet' : 'laptop';
+  if(kind==='laptop'){
+    out+='<rect x="-13" y="-7" width="26" height="12" rx="2" fill="#c4cedd"/>';
+    out+='<rect x="-13" y="-7" width="26" height="3" rx="1.5" fill="#e9eff8"/>';
+    out+='<rect x="-10.5" y="-17" width="21" height="11" rx="1.6" fill="'+(speaking?'#f2b53c':'#2d4568')+'" stroke="#93a9c8" stroke-width=".7"/>';
+    out+='<rect x="-10.5" y="-17" width="21" height="11" rx="1.6" fill="#fff" opacity="'+(speaking?'.28':'.06')+'"/>';
+  } else if(kind==='files'){
+    out+='<g transform="rotate(-10)"><rect x="-11" y="-7" width="21" height="14" rx="1.5" fill="#cfc8b6"/><rect x="-8" y="-4" width="14" height="1.2" fill="#8d8672"/><rect x="-8" y="-1" width="10" height="1.2" fill="#8d8672"/></g>';
+    out+='<g transform="rotate(9)"><rect x="-7" y="-8" width="19" height="13" rx="1.5" fill="#e8e2d2"/><rect x="-4" y="-5" width="12" height="1.2" fill="#a39b86"/><rect x="-4" y="-2" width="8" height="1.2" fill="#a39b86"/></g>';
+  } else {
+    out+='<rect x="-11" y="-8" width="22" height="15" rx="2.4" fill="#162234" stroke="#8fa6c4" stroke-width=".8"/>';
+    out+='<rect x="-8.4" y="-5.4" width="16.8" height="10" rx="1.2" fill="'+(speaking?'rgba(242,181,60,.65)':'rgba(91,140,255,.3)')+'"/>';
+  }
+  out+='<g transform="translate(17,-6)"><circle r="4.4" fill="#b9c2d0"/><circle r="3" fill="#54341f"/><rect x="-4.4" y="-2.4" width="8.8" height="4.8" rx="2.4" fill="#eef2f8" opacity=".22"/></g>';
+  if(speaking){
+    out+='<g><rect x="11" y="-25" width="4.8" height="10" rx="2.4" fill="#f2b53c"/><rect x="12.4" y="-17" width="2" height="4" fill="#f2b53c" opacity=".75"/><circle cx="13.4" cy="-27" r="1.9" fill="#ffd98a"/></g>';
+  }
+  out+='</g>';
+  return out;
+}
+
+function seatsSvg(){
+  const n=T.roles.length, cx=280, cy=292, rx=196, ry=168;
+  const cur=T.i>=0?T.seq[T.i]:null;
+  const phase=cur?cur.phase:'圆桌';
+  const sub=T.speaking?('第 '+(T.i+1)+' / '+T.seq.length+' 位 · '+role(T.speaking).name):(T.i<0?'等待开庭':'会议进行中');
+  let s='<svg class="rtsvg room" viewBox="0 0 560 580" xmlns="http://www.w3.org/2000/svg">';
+  s+='<defs>'+
+    '<linearGradient id="rmWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2439"/><stop offset=".5" stop-color="#111827"/><stop offset="1" stop-color="#0a0e16"/></linearGradient>'+
+    '<linearGradient id="rmDesk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#374764"/><stop offset=".5" stop-color="#242f46"/><stop offset="1" stop-color="#161f30"/></linearGradient>'+
+    '<radialGradient id="rmGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd489" stop-opacity=".5"/><stop offset="1" stop-color="#ffd489" stop-opacity="0"/></radialGradient>'+
+    '<radialGradient id="rmCool" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#5aa7ff" stop-opacity=".32"/><stop offset="1" stop-color="#5aa7ff" stop-opacity="0"/></radialGradient>'+
+    '<linearGradient id="rmCone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe2ab" stop-opacity=".17"/><stop offset="1" stop-color="#ffe2ab" stop-opacity="0"/></linearGradient>'+
+    '<radialGradient id="rmVig" cx="50%" cy="42%" r="72%"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient>'+
+    '</defs>';
+  /* 墙面 */
+  s+='<rect width="560" height="580" fill="url(#rmWall)"/>';
+  s+='<g stroke="#22304a" stroke-width=".7" opacity=".5">';
+  for(let x=40;x<560;x+=40) s+='<line x1="'+x+'" y1="16" x2="'+x+'" y2="500"/>';
+  s+='</g>';
+  s+='<rect width="560" height="16" fill="#0a0f18"/><line x1="0" y1="16.5" x2="560" y2="16.5" stroke="#28374f" stroke-width="1"/>';
+  /* 左窗 */
+  s+='<g><rect x="10" y="100" width="56" height="152" rx="5" fill="#091120" stroke="#2b3b55" stroke-width="1.4"/>'+
+     '<rect x="14" y="104" width="48" height="144" rx="3" fill="#11233e"/>'+
+     '<circle cx="46" cy="128" r="9" fill="#dfe9ff" opacity=".5"/><circle cx="41" cy="124" r="8.6" fill="#11233e"/>'+
+     '<g stroke="#091120" stroke-width="2"><line x1="38" y1="104" x2="38" y2="248"/><line x1="14" y1="148" x2="62" y2="148"/><line x1="14" y1="196" x2="62" y2="196"/></g>'+
+     '<g fill="#22344f"><rect x="10" y="100" width="56" height="7" rx="2"/><rect x="13" y="111" width="50" height="3.4" rx="1.6"/></g>'+
+     '<rect x="5" y="251" width="66" height="4.6" rx="2.3" fill="#2d3d58"/></g>';
+  /* 右白板 */
+  s+='<g><rect x="492" y="102" width="60" height="134" rx="5" fill="#e8edf5" opacity=".1" stroke="#3c4f6d" stroke-width="1.3"/>'+
+     '<g stroke="#9fb6d8" stroke-width="1" opacity=".7" fill="none"><circle cx="510" cy="128" r="4"/><circle cx="534" cy="128" r="4"/><circle cx="522" cy="154" r="4"/><path d="M514 128 H530 M512 132 L519 150 M532 132 L525 150"/></g>'+
+     '<rect x="501" y="170" width="17" height="14" fill="#f2b53c" opacity=".8"/><rect x="524" y="174" width="17" height="13" fill="#2dd4bf" opacity=".55" transform="rotate(7 532 180)"/>'+
+     '<g stroke="#93a7c6" opacity=".45" stroke-width="1.2"><line x1="500" y1="200" x2="544" y2="200"/><line x1="500" y1="208" x2="534" y2="208"/></g>'+
+     '<rect x="488" y="250" width="68" height="4.6" rx="2.3" fill="#2d3d58"/></g>';
+  /* 顶部门牌 */
+  s+='<g><rect x="226" y="30" width="108" height="28" rx="7" fill="#0d1524" stroke="#2f3f5b"/>'+
+     '<circle cx="241" cy="44" r="3" fill="#34d399"/><circle cx="241" cy="44" r="5.4" fill="#34d399" opacity=".2"/>'+
+     '<text x="292" y="48" text-anchor="middle" fill="#9db2d0" font-size="10" letter-spacing="1.2">NOC-404 · 会议室</text></g>';
+  /* 吊灯 + 光锥 */
+  [110, 440].forEach(function(lx){
+    s+='<line x1="'+lx+'" y1="16" x2="'+lx+'" y2="52" stroke="#2a364c" stroke-width="2"/>';
+    s+='<path d="M'+(lx-16)+' 52 H'+(lx+16)+' L'+(lx+24)+' 70 H'+(lx-24)+' Z" fill="#1b2639" stroke="#39506f" stroke-width="1.1"/>';
+    s+='<ellipse cx="'+lx+'" cy="70" rx="24" ry="3.6" fill="#ffd58a" opacity=".65"/>';
+    s+='<ellipse cx="'+lx+'" cy="78" rx="56" ry="18" fill="url(#rmGlow)" opacity=".5"/>';
+    s+='<path d="M'+(lx-23)+' 70 L'+(lx+23)+' 70 L'+(lx+94)+' 372 L'+(lx-94)+' 372 Z" fill="url(#rmCone)"/>';
+  });
+  /* 地板 + 地毯 */
+  s+='<rect y="486" width="560" height="94" fill="#080b12"/>';
+  s+='<ellipse cx="280" cy="494" rx="272" ry="82" fill="#0f1725"/>';
+  s+='<ellipse cx="280" cy="494" rx="254" ry="72" fill="#131c2d" stroke="#22314c" stroke-width="1"/>';
+  s+='<ellipse cx="280" cy="494" rx="212" ry="56" fill="none" stroke="#1c2a42" stroke-width="1" stroke-dasharray="4 7"/>';
+  /* 椅子（每个座位背后） */
+  T.roles.forEach(function(r,i){
+    const aDeg=-90+i*360/n, a=aDeg*Math.PI/180;
+    const x=cx+rx*Math.cos(a), y=cy+ry*Math.sin(a);
+    s+='<g transform="translate('+x.toFixed(1)+','+y.toFixed(1)+') rotate('+(aDeg+90).toFixed(1)+')">'+
+       '<rect x="-31" y="-57" width="62" height="46" rx="17" fill="#162133" stroke="#2b3b56" stroke-width="1.2"/>'+
+       '<path d="M-20 -49 Q0 -55 20 -49" stroke="#3d5274" stroke-width="1.2" fill="none" opacity=".6" stroke-linecap="round"/>'+
+       '</g>';
+  });
+  /* 桌子：投影、厚度、桌面 */
+  s+='<ellipse cx="280" cy="306" rx="186" ry="144" fill="#000" opacity=".5"/>';
+  s+='<ellipse cx="280" cy="292" rx="180" ry="139" fill="#0a0f19"/>';
+  s+='<ellipse cx="280" cy="285" rx="180" ry="139" fill="#1b2539"/>';
+  s+='<ellipse cx="280" cy="282" rx="178" ry="138" fill="url(#rmDesk)" stroke="#465a7d" stroke-width="1.5"/>';
+  s+='<path d="M118 246 A176 136 0 0 1 280 144" fill="none" stroke="#93aed6" stroke-width="2" opacity=".38" stroke-linecap="round"/>';
+  s+='<ellipse cx="280" cy="270" rx="156" ry="112" fill="url(#rmCool)" opacity=".55"/>';
+  /* 桌心全息盘 */
+  s+='<ellipse cx="280" cy="286" rx="102" ry="70" fill="#0a1220" opacity=".66" stroke="#3c4f6d" stroke-width="1.2"/>';
+  s+='<ellipse cx="280" cy="286" rx="89" ry="59" fill="none" stroke="#5e76a0" stroke-width=".8" stroke-dasharray="2 6" opacity=".7"/>';
+  s+='<ellipse cx="280" cy="286" rx="74" ry="48" fill="url(#rmGlow)" opacity=".24"/>';
+  s+='<text x="280" y="264" text-anchor="middle" fill="#8496b1" font-size="10" letter-spacing="2.6">'+T.c.no+'</text>';
+  s+='<text x="280" y="293" text-anchor="middle" fill="#f2b53c" font-size="21" font-weight="700" letter-spacing="2">'+phase+'</text>';
+  s+='<text x="280" y="315" text-anchor="middle" fill="#9aa9bf" font-size="11">'+sub+'</text>';
+  /* 桌上物件 */
+  T.roles.forEach(function(r,i){
+    const a=(-90+i*360/n)*Math.PI/180;
+    const x=cx+rx*Math.cos(a), y=cy+ry*Math.sin(a);
+    const k=(y<180||y>430)?0.5:0.62;
+    let ix=cx+(x-cx)*k;
+    if(y<180) ix+=40;                 // 顶部座位：桌上物件挪到右前方，避开姓名与头衔
+    s+=deskItem(ix, cy+(y-cy)*k, r, T.speaking===r.id);
+  });
+  /* 座位与人物 */
+  T.roles.forEach(function(r,i){
+    const aDeg=-90+i*360/n, a=aDeg*Math.PI/180;
+    const x=cx+rx*Math.cos(a), y=cy+ry*Math.sin(a);
+    const cls='seat L-'+r.layer+(T.speaking===r.id?' sp':'')+(T.persp===r.id?' me':'');
+    s+='<g class="'+cls+'" data-rid="'+r.id+'" transform="translate('+x.toFixed(1)+','+y.toFixed(1)+')">';
+    s+='<title>点一下，给 '+r.name+' 换造型</title>';
+    s+='<circle class="ripple" r="42"/><circle class="ripple" r="42"/><circle class="ripple" r="42"/>';
+    s+='<g transform="translate(-36,-36) scale(.72)">'+avatarMarkup(avLookOf(r), {speaking:T.speaking===r.id, bg:LAYER_BG[r.layer]||LAYER_BG.other})+'</g>';
+    s+='<circle class="ring" r="36" fill="none"/>';
+    if(T.persp===r.id){
+      s+='<g class="youbadge"><rect x="-15" y="-56" width="30" height="15" rx="7.5"/><text y="-45" text-anchor="middle">你</text></g>';
+    }
+    s+='<text class="nm" y="54" text-anchor="middle">'+r.name+'</text>';
+    s+='<text class="ti" y="67" text-anchor="middle">'+r.title+'</text>';
+    s+='</g>';
+  });
+  s+='<rect width="560" height="580" fill="url(#rmVig)" pointer-events="none"/>';
+  s+='</svg>';
+  return s;
+}
+
+function handsHtml(){
+  const god = T.persp==='god';
+  return T.roles.map(function(r){
+    const mine = god || r.id===T.persp;
+    const av = avatarSvg(avLookOf(r), {size:26, bg:LAYER_BG[r.layer]||LAYER_BG.other});
+    if(!mine){
+      return '<div class="hcard back"><div class="hd">'+av+r.name+' · '+r.title+'<span class="em" style="margin-left:auto">封</span></div><div class="bd">私有手牌 · 请切换视角查看</div></div>';
+    }
+    return '<div class="hcard seen"><div class="hd">'+av+r.name+' · '+r.title+(r.id===T.persp?'<span class="me">你</span>':'')+'</div><div class="bd">'+r.hand+'</div></div>';
+  }).join('');
+}
+
+/* —— 角色造型弹窗 —— */
+let LK={rid:null, look:null};
+function openLookModal(rid){
+  const r=T.roles.find(function(x){return x.id===rid;})||role(rid);
+  if(!r) return;
+  LK.rid=r.id; LK.look=Object.assign({}, avLookOf(r));
+  $('#look-modal').hidden=false;
+  $('#lk-name').textContent=r.name+' · '+r.title;
+  renderLookModal();
+}
+function closeLookModal(){ $('#look-modal').hidden=true; LK.rid=null; }
+function lkCommit(){
+  if(!LK.rid) return;
+  avSaveLook(LK.rid, LK.look);
+  renderTableViews();
+  renderLookModal();
+}
+function renderLookModal(){
+  if(!LK.rid) return;
+  const lk=LK.look;
+  $('#lk-prev').innerHTML=avatarSvg(lk,{size:150, speaking:T.speaking===LK.rid});
+  function chips(host, list, key){
+    const h=$(host); h.innerHTML='';
+    list.forEach(function(it){
+      const b=document.createElement('button'); b.type='button';
+      b.className='lkchip'+(String(lk[key])===String(it[0])?' on':'');
+      b.textContent=it[1];
+      b.addEventListener('click', function(){ lk[key]=it[0]; lkCommit(); });
+      h.appendChild(b);
+    });
+  }
+  function sw(host, colors, key){
+    const h=$(host); h.innerHTML='';
+    colors.forEach(function(c,i){
+      const b=document.createElement('button'); b.type='button'; b.style.background=c; b.title=c;
+      b.className=(lk[key]===i?'on':'');
+      b.addEventListener('click', function(){ lk[key]=i; lkCommit(); });
+      h.appendChild(b);
+    });
+  }
+  chips('#lk-hair', AV_HAIR_STYLES, 'hair');
+  chips('#lk-cloth', AV_CLOTH_STYLES, 'cloth');
+  sw('#lk-hairColor', AV_HAIRS, 'hairColor');
+  sw('#lk-skin', AV_SKINS, 'skin');
+  sw('#lk-clothColor', AV_CLOTHS, 'clothColor');
+  const acc=$('#lk-acc'); acc.innerHTML='';
+  [['glasses','眼镜'],['headset','耳机'],['beard','胡子']].forEach(function(d){
+    const b=document.createElement('button'); b.type='button';
+    b.className='lkchip'+(lk[d[0]]?' on':''); b.textContent=d[1];
+    b.addEventListener('click', function(){ lk[d[0]]=!lk[d[0]]; lkCommit(); });
+    acc.appendChild(b);
+  });
+}
+
+function pushLog(who, text, sys){
+  T.log.push({who:who, text:text, sys:!!sys});
+  const el=$('#rt-log');
+  const d=document.createElement('div'); d.className='li'+(sys?' sys':'');
+  d.innerHTML='<b>'+who+'</b>　'+text;
+  el.appendChild(d); el.scrollTop=el.scrollHeight;
+}
+
+function bubble(who, text){
+  const b=$('#rt-bubble');
+  b.innerHTML='<span class="who">'+who+'</span>'+text;
+  b.classList.remove('anim'); void b.offsetWidth; b.classList.add('anim');
+}
+
+function enterStep(i){
+  if(i<0||i>=T.seq.length) return;
+  const prev=T.seq[T.i];
+  T.i=i;
+  const st=T.seq[i];
+  T.speaking = st.k==='speak' ? st.roleId : null;
+  if(st.k==='narrate'||st.k==='deal'){ pushLog('法官', st.text, true); bubble('法官', st.text); }
+  if(st.k==='speak'){ const r=role(st.roleId); pushLog(r.name+'（'+r.title+'）', st.text, false); bubble(avOf(r)+' '+r.name+' · '+r.title, st.text); }
+  if(st.k==='vote'){ pushLog('法官', '投票开始。', true); bubble('法官', '投票：'+st.text); }
+  if(st.k==='reveal'){
+    T.votes=finalVotes();
+    pushLog('法官', '揭晓。', true);
+    bubble('法官', '揭晓。');
+  }
+  $('#rt-stepinfo').textContent=(i+1)+' / '+T.seq.length;
+  renderTableViews();
+  renderVote();
+  $('#rt-next').disabled = (st.k==='vote' && T.persp!=='god' && !T.vote);
+  if(st.k==='reveal') stopAuto();
+}
+
+function nextStep(){
+  if(T.i>=T.seq.length-1) return;
+  const cur=T.seq[T.i];
+  if(cur && cur.k==='vote' && T.persp!=='god' && !T.vote){ toast('先以当前角色投出一票'); return; }
+  enterStep(T.i+1);
+}
+
+function finalVotes(){
+  return T.roles.map(function(r){
+    let pick=r.stance;
+    if(r.id===T.persp && T.vote) pick=T.vote;
+    return { r:r, pick:pick, ok:pick===T.c.incident.event };
+  });
+}
+
+function renderVote(){
+  const box=$('#rt-vote'), st=T.i>=0?T.seq[T.i]:null;
+  if(!st || (st.k!=='vote' && st.k!=='reveal')){ box.hidden=true; box.innerHTML=''; return; }
+  box.hidden=false;
+  if(st.k==='vote'){
+    if(T.persp==='god'){
+      box.innerHTML='<p class="hint" style="margin:10px 0 0">当前是上帝视角，不能投票。点「下一步」直接揭晓；想投票就在右上角切到某个角色。</p>';
+      return;
+    }
+    const cands=[]; T.roles.forEach(function(r){ if(cands.indexOf(r.stance)<0) cands.push(r.stance); });
+    if(cands.length<2) cands.push(T.c.incident.event);
+    const me=role(T.persp);
+    box.innerHTML='<div class="fieldq" style="margin-top:12px">你正以「'+me.name+' · '+me.title+'」的身份投票：指认哪个环节被加了时间？</div><div class="opts" id="rt-opts">'+
+      cands.map(function(id){
+        const e=T.c._base.events.find(function(x){ return x.id===id; })||{label:id};
+        return '<button type="button" class="opt'+(T.vote===id?' on':'')+'" data-e="'+id+'"><span class="k">?</span><span>'+e.label+'</span></button>';
+      }).join('')+'</div>'+
+      (T.vote?'<p class="hint" style="margin:9px 0 0">已投：'+(T.c._base.events.find(function(x){ return x.id===T.vote; })||{}).label+'。按「下一步」揭晓。</p>'
+             :'<p class="hint" style="margin:9px 0 0">投完票才能揭晓。你的这一票，会替换该角色原本会投的人。</p>');
+    $$('#rt-opts .opt').forEach(function(b){
+      b.addEventListener('click', function(){ T.vote=b.dataset.e; $('#rt-next').disabled=false; renderVote(); });
+    });
+    return;
+  }
+  // reveal
+  const c=T.c, inc=c.incident;
+  const truthEv=c._base.events.find(function(e){ return e.id===inc.event; })||{label:inc.event};
+  const vs=T.votes||finalVotes();
+  const right=vs.filter(function(v){ return v.ok; }).length;
+  const my=vs.find(function(v){ return v.r.id===T.persp; });
+  let mineTxt='';
+  if(my) mineTxt='你（'+my.r.name+'）的票：'+(c._base.events.find(function(x){ return x.id===my.pick; })||{label:my.pick}).label+' —— '+(my.ok?'<span style="color:#8ff0c9">指认正确</span>':'<span style="color:#ffab9f">指认错误</span>')+'。';
+  else if(T.persp==='god') mineTxt='';
+  box.innerHTML='<div class="rt-truth">'+
+    '<div class="tk">真 相</div>'+
+    '<div class="tv">'+truthEv.label+' <span>+'+inc.extraMs+'ms</span></div>'+
+    '<p>'+c.truth.why+'</p>'+
+    '<div class="vrow">'+vs.map(function(v){
+        return '<span class="vt '+(v.ok?'ok':'no')+'">'+avOf(v.r)+' '+v.r.name+' → '+(c._base.events.find(function(x){ return x.id===v.pick; })||{label:v.pick}).label+'</span>';
+      }).join('')+'</div>'+
+    '<p class="hint" style="margin:0">'+right+' / '+vs.length+' 人指对。'+(mineTxt?'<br>'+mineTxt:'')+'</p>'+
+  '</div>';
+  $('#rt-next').disabled=true;
+}
+
+function resetTable(){ if(T.c) startTable(T.c.id); }
+
+function stopAuto(){ T.auto=false; if(T.timer){ clearInterval(T.timer); T.timer=null; } const b=$('#rt-auto'); if(b) b.textContent='自动播放'; }
+function startAuto(){
+  T.auto=true; $('#rt-auto').textContent='❚❚ 暂停';
+  T.timer=setInterval(function(){
+    if(T.i>=T.seq.length-1){ stopAuto(); return; }
+    const cur=T.seq[T.i];
+    if(cur && cur.k==='vote' && T.persp!=='god' && !T.vote){ stopAuto(); toast('轮到你投票了，暂停自动播放'); return; }
+    nextStep();
+  }, 1700);
+}
+
+/* ==================================================================
+ * 初始化 / 路由
+ * ================================================================== */
+function route(){
+  const h=location.hash||'';
+  if(h.indexOf('#/table/')===0){ startTable(decodeURIComponent(h.slice(8))); return; }
+  if(h.indexOf('#/case/')===0){ openCase(decodeURIComponent(h.slice(7))); return; }
+  if(h.indexOf('#/editor')===0){ show('editor'); return; }
+  if(h.indexOf('#/report/')===0){
+    const id=decodeURIComponent(h.slice(9));
+    if(S.c && S.verdict && String(S.c.id)===id){ show('report'); renderReportTimeline(); return; }
+    const p=progOf(id);
+    if(p && p.verdict){ restoreReport(id, p); return; }
+  }
+  show('hub'); renderHub();
+}
+
+function init(){
+  // 顶部导航
+  $$('nav button[data-nav]').forEach(function(b){
+    b.addEventListener('click', function(){
+      const v=b.dataset.nav;
+      if(v==='hub'){ stopAuto(); history.replaceState(null,'','#/'); renderHub(); show('hub'); }
+      else if(v==='table'){
+        stopAuto();
+        const id=(S.c && S.c.id) ? S.c.id : BUILTIN[0].id;
+        startTable(id);
+      }
+      else { stopAuto(); history.replaceState(null,'','#/editor'); show('editor'); }
+    });
+  });
+  $('#back-hub').addEventListener('click', function(){ history.replaceState(null,'','#/'); renderHub(); show('hub'); });
+  $('#show-base').addEventListener('change', function(e){ S.showBase=e.target.checked; renderRows(); saveProgress(); });
+  $('#delta').addEventListener('input', function(){
+    S.delta = Number($('#delta').value)||0;
+    if(S.hyp){ S.hyp=null; S.res=null; $('#run-result').innerHTML=''; $('#run-result').className='runres'; renderRows(); updateGate(); }
+    saveProgress();
+  });
+  $('#reason').addEventListener('input', function(){ S.reason = $('#reason').value; saveProgress(); });
+  $$('.presets button').forEach(function(b){ b.addEventListener('click', function(){ $('#delta').value=b.dataset.d; $('#delta').dispatchEvent(new Event('input')); }); });
+  $('#run-btn').addEventListener('click', runHyp);
+  $('#submit-btn').addEventListener('click', submitCase);
+
+  // 圆桌会议
+  $('#rt-next').addEventListener('click', nextStep);
+  $('#rt-auto').addEventListener('click', function(){ if(T.auto) stopAuto(); else startAuto(); });
+  $('#rt-reset').addEventListener('click', resetTable);
+  $('#rt-svg').addEventListener('click', function(e){
+    const g=e.target.closest ? e.target.closest('.seat') : null;
+    if(g && g.dataset.rid) openLookModal(g.dataset.rid);
+  });
+  $('#rt-shuffle').addEventListener('click', function(){
+    if(!T.roles.length) return;
+    T.roles.forEach(function(r){ avSaveLook(r.id, avRandomLook()); });
+    renderTableViews(); toast('全员换装了——点任意座位可单独再调');
+  });
+  $('#lk-close').addEventListener('click', closeLookModal);
+  $('#look-modal').addEventListener('click', function(e){ if(e.target===$('#look-modal')) closeLookModal(); });
+  $('#lk-rand').addEventListener('click', function(){ if(!LK.rid) return; LK.look=avRandomLook(); lkCommit(); });
+  $('#lk-reset').addEventListener('click', function(){
+    if(!LK.rid) return;
+    const r=T.roles.find(function(x){return x.id===LK.rid;});
+    avResetLook(LK.rid);
+    LK.look=Object.assign({}, avLookOf(r||{id:LK.rid}));
+    renderTableViews(); renderLookModal();
+  });
+  $('#rt-case').addEventListener('change', function(e){ stopAuto(); startTable(e.target.value); });
+  $('#rt-persp').addEventListener('change', function(e){
+    T.persp=e.target.value; T.vote=null;
+    renderTableViews(); renderVote();
+    const st=T.i>=0?T.seq[T.i]:null;
+    $('#rt-next').disabled = !!(st && st.k==='vote' && T.persp!=='god' && !T.vote) || T.i>=T.seq.length-1;
+    if(T.persp!=='god') toast('视角已切到「'+role(T.persp).name+'」——手牌随之变化');
+  });
+
+  // 工坊
+  $('#ed-check').addEventListener('click', edCheck);
+  $('#ed-save').addEventListener('click', edSave);
+  $('#ed-template').addEventListener('click', function(){ $('#ed-json').value=JSON.stringify(TEMPLATE,null,2); edCheck(); });
+  $('#ed-random').addEventListener('click', randomCase);
+  $('#ed-export').addEventListener('click', function(){
+    const txt=JSON.stringify(customCases(),null,2);
+    if(navigator.clipboard){ navigator.clipboard.writeText(txt).then(function(){ toast('已复制 '+customCases().length+' 份自制剧本到剪贴板'); }, function(){ toast('复制失败，请手动选中'); }); }
+    else toast('浏览器不支持剪贴板');
+  });
+  $('#ed-clear').addEventListener('click', function(){
+    if(!customCases().length){ toast('没有自制剧本'); return; }
+    if(!confirm('清空全部自制剧本？此操作不可撤销（内置 3 案不受影响）。')) return;
+    lsSet(K_CASE,[]); allCases().forEach(function(x){ delete x.__norm; }); renderHub(); toast('已清空自制剧本');
+  });
+
+  // AI 设置
+  $('#ai-btn').addEventListener('click', openAI);
+  $('#ai-cancel').addEventListener('click', function(){ $('#ai-modal').hidden=true; });
+  $('#ai-save').addEventListener('click', function(){
+    lsSet(K_AI,{ base:$('#ai-base').value.trim(), key:$('#ai-key').value.trim(), model:$('#ai-model').value.trim() });
+    $('#ai-modal').hidden=true; toast('已保存到本机');
+  });
+  $('#ai-modal').addEventListener('click', function(e){ if(e.target===$('#ai-modal')) $('#ai-modal').hidden=true; });
+
+  // resize 重画时间线
+  let rt=null;
+  window.addEventListener('resize', function(){
+    clearTimeout(rt);
+    rt=setTimeout(function(){
+      if(S.view==='case' && S.c) renderRows();
+      else if(S.view==='report' && S.c) renderReportTimeline();
+    }, 160);
+  });
+  window.addEventListener('hashchange', route);
+
+  // 互跳：把分享链接里的 sharecode 带给学习地图
+  const _sc=(function(){ try{ return new URLSearchParams(location.search).get('sharecode')||''; }catch(e){ return ''; } })();
+  if(_sc){ const _gl=$('#go-learn'); if(_gl) _gl.href='../learning/index.html?sharecode='+encodeURIComponent(_sc)+'#path'; }
+
+  $('#ed-json').value = JSON.stringify(TEMPLATE,null,2);
+  route();
+}
+
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+})();
+</script>
+</body>
+</html>

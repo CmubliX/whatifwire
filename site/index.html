@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WhatIfWire · 网络实验站</title>
+<style>
+  :root{
+    --bg:#080b12; --panel:#0f1520; --panel2:#131a27; --line:rgba(140,170,210,.16);
+    --txt:#dbe6f7; --muted:#8fa0b8; --dim:#63728a;
+    --amber:#f2b53c; --teal:#2dd4bf; --blue:#60a5fa; --violet:#a78bfa;
+    --mono: ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:radial-gradient(1100px 560px at 18% -12%, #141c2e 0%, #080b12 62%);
+    color:var(--txt); min-height:100vh; padding:34px 20px 48px;
+    font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1000px;margin:0 auto}
+
+  /* ---------- 头部 ---------- */
+  .kicker{font:10.5px/1 var(--mono);letter-spacing:2.2px;color:var(--amber);margin-bottom:12px}
+  h1{margin:0 0 8px;font-size:clamp(25px,4.2vw,34px);letter-spacing:.5px;font-weight:800;line-height:1.25}
+  h1 span{color:var(--amber)}
+  .lead{margin:0;color:var(--muted);font-size:13.5px;max-width:660px}
+  .strip{display:flex;align-items:stretch;gap:10px;margin:20px 0 0;flex-wrap:wrap}
+  .step{display:flex;align-items:baseline;gap:8px;border:1px solid var(--line);border-radius:11px;
+        padding:9px 13px;background:rgba(15,21,32,.62);font-size:12.5px;flex-wrap:wrap}
+  .step b{font:700 11.5px/1 var(--mono);color:var(--dim)}
+  .step span{font-weight:700}
+  .step em{font-style:normal;color:var(--muted);font-size:11.8px}
+  .arrow{align-self:center;color:var(--dim);font-size:13px;padding:0 1px}
+
+  /* ---------- 两张入口卡 ---------- */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:16px;margin-top:22px}
+  .card{
+    position:relative;display:flex;flex-direction:column;gap:11px;padding:22px 22px 20px;
+    border:1px solid var(--line);border-radius:16px;
+    background:linear-gradient(180deg,var(--panel2) 0%,var(--panel) 100%);
+    text-decoration:none;color:inherit;overflow:hidden;
+    transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+  }
+  .card::before{content:'';position:absolute;left:0;right:0;top:0;height:2px;background:var(--accent);opacity:.75}
+  .card.study{--accent:var(--teal)}
+  .card.case{--accent:var(--amber)}
+  .card:hover{transform:translateY(-3px)}
+  .card.study:hover{border-color:rgba(45,212,191,.5);box-shadow:0 16px 36px rgba(0,0,0,.42),0 0 28px rgba(45,212,191,.09)}
+  .card.case:hover{border-color:rgba(242,181,60,.5);box-shadow:0 16px 36px rgba(0,0,0,.42),0 0 28px rgba(242,181,60,.09)}
+  .card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+  .ctop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .chip{font:10.5px/1 var(--mono);letter-spacing:1.5px;border-radius:999px;padding:6px 10px;border:1px solid}
+  .study .chip{color:var(--teal);border-color:rgba(45,212,191,.38);background:rgba(45,212,191,.08)}
+  .case .chip{color:var(--amber);border-color:rgba(242,181,60,.38);background:rgba(242,181,60,.08)}
+  .hint{font:10.5px/1 var(--mono);color:var(--dim);letter-spacing:.6px}
+
+  h2{margin:2px 0 0;font-size:22px;letter-spacing:.4px;font-weight:800}
+  .desc{margin:0;color:var(--muted);font-size:13px;line-height:1.65}
+
+  .feats{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:7px;flex:1}
+  .feats li{position:relative;padding-left:14px;font-size:12.4px;color:var(--muted);line-height:1.55}
+  .feats li::before{content:'';position:absolute;left:1px;top:8px;width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:.85}
+  .feats b{color:var(--txt);font-weight:650;margin-right:6px}
+
+  .art{display:block;width:100%;height:auto;margin:2px 0 2px}
+
+  .cta{
+    display:inline-flex;align-items:center;gap:8px;align-self:flex-start;
+    padding:9px 16px;border-radius:10px;font-size:13px;font-weight:700;
+    color:#08110f;background:var(--accent);transition:.18s ease;
+  }
+  .cta i{font-style:normal;display:inline-block;transition:transform .18s ease}
+  .card:hover .cta{filter:brightness(1.08)}
+  .card:hover .cta i{transform:translateX(3px)}
+
+  /* ---------- 联机圆桌入口 ---------- */
+  .netbar{display:flex;align-items:center;gap:12px;margin-top:16px;border:1px solid var(--line);border-radius:14px;
+          padding:13px 18px;background:rgba(15,21,32,.62);text-decoration:none;color:inherit;transition:.18s}
+  .netbar:hover{border-color:rgba(96,165,250,.55);box-shadow:0 12px 28px rgba(0,0,0,.32)}
+  .nb-chip{font:700 10.5px/1 var(--mono);letter-spacing:1px;color:#07121f;background:var(--blue);border-radius:999px;padding:5px 9px;white-space:nowrap}
+  .nb-txt{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:12.5px;color:var(--muted);line-height:1.55}
+  .nb-txt b{color:var(--txt);font-size:13.5px}
+  .nb-txt em{font-style:normal;font-size:11.5px;color:var(--dim)}
+  .nb-go{margin-left:auto;color:var(--muted);font-weight:700}
+  .netbar:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+
+  /* ---------- 页脚 ---------- */
+  .foot{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:26px;
+        padding-top:16px;border-top:1px dashed var(--line);color:var(--dim);font-size:11.8px}
+  .foot span{display:inline-flex;align-items:center;gap:6px}
+  .foot i{width:5px;height:5px;border-radius:50%;background:var(--dim);font-style:normal;opacity:.7}
+
+  @media (max-width:560px){
+    body{padding:24px 14px 40px}
+    .arrow{display:none}
+    .step{flex:1 1 100%}
+    .card{padding:19px 17px 17px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important;animation:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="kicker">WHATIFWIRE · 网络实验站</div>
+    <h1>学一次请求，<span>破一桩延迟案</span></h1>
+    <p class="lead">同一个项目的两半：先把「一次网页访问」拆成看得见的流程，再把它变成能推演、能投票、能结案的侦探现场。两条线共用同一套事件和数字。</p>
+    <div class="strip">
+      <div class="step"><b>01</b><span>学原理</span><em>设备各管什么 · 包裹怎么走 · 五层怎么封</em></div>
+      <div class="arrow">→</div>
+      <div class="step"><b>02</b><span>验因果</span><em>慢在哪一环 · 会不会传导到首屏</em></div>
+    </div>
+  </header>
+
+  <main class="cards">
+
+    <a class="card study" href="learning/index.html" data-sub="learning/index.html">
+      <div class="ctop"><span class="chip">学习线 · STUDY</span><span class="hint">零基础可入</span></div>
+      <h2>计网学习地图</h2>
+      <p class="desc">点一台设备，就讲清它只管哪一件事；跟着一个包裹走完 7 步，再按六周路线练 19 个任务。</p>
+      <ul class="feats">
+        <li><b>交互讲解</b>5 台设备 · 7 步包裹导览 · 五层记忆条</li>
+        <li><b>六周路线</b>19 个任务，每条都有参考答案与评分要点</li>
+        <li><b>拍照批改</b>上传手写作答，按要点打分并给改法</li>
+        <li><b>五层解剖 / 封装流水线</b>逐层加头、逐层拆头</li>
+      </ul>
+      <svg class="art" viewBox="0 0 400 74" role="img" aria-label="五个设备连成一条线：电脑、DNS、交换机、路由器、服务器">
+        <line x1="38" y1="26" x2="362" y2="26" stroke="#2dd4bf" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="3 5"/>
+        <g>
+          <circle cx="38" cy="26" r="9" fill="#0f1520" stroke="#2dd4bf" stroke-opacity=".75" stroke-width="1.4"/>
+          <circle cx="119" cy="26" r="9" fill="#0f1520" stroke="#2dd4bf" stroke-opacity=".75" stroke-width="1.4"/>
+          <circle cx="200" cy="26" r="9" fill="#0f1520" stroke="#2dd4bf" stroke-opacity=".75" stroke-width="1.4"/>
+          <circle cx="281" cy="26" r="9" fill="#0f1520" stroke="#2dd4bf" stroke-opacity=".75" stroke-width="1.4"/>
+          <circle cx="362" cy="26" r="9" fill="#0f1520" stroke="#2dd4bf" stroke-opacity=".75" stroke-width="1.4"/>
+          <circle cx="38" cy="26" r="3" fill="#2dd4bf"/>
+          <circle cx="119" cy="26" r="3" fill="#2dd4bf"/>
+          <circle cx="200" cy="26" r="3" fill="#2dd4bf"/>
+          <circle cx="281" cy="26" r="3" fill="#2dd4bf"/>
+          <circle cx="362" cy="26" r="3" fill="#2dd4bf"/>
+          <text x="38" y="52" text-anchor="middle" font-size="10" fill="#8fa0b8">电脑</text>
+          <text x="119" y="52" text-anchor="middle" font-size="10" fill="#8fa0b8">DNS 查号台</text>
+          <text x="200" y="52" text-anchor="middle" font-size="10" fill="#8fa0b8">交换机</text>
+          <text x="281" y="52" text-anchor="middle" font-size="10" fill="#8fa0b8">路由器</text>
+          <text x="362" y="52" text-anchor="middle" font-size="10" fill="#8fa0b8">服务器</text>
+          <text x="38" y="66" text-anchor="middle" font-size="8.5" fill="#63728a">发请求</text>
+          <text x="119" y="66" text-anchor="middle" font-size="8.5" fill="#63728a">查 IP</text>
+          <text x="200" y="66" text-anchor="middle" font-size="8.5" fill="#63728a">认 MAC</text>
+          <text x="281" y="66" text-anchor="middle" font-size="8.5" fill="#63728a">认 IP</text>
+          <text x="362" y="66" text-anchor="middle" font-size="8.5" fill="#63728a">给内容</text>
+        </g>
+        <circle r="3.6" fill="#f2b53c">
+          <animateMotion path="M38 26 H362" dur="3.6s" repeatCount="indefinite" rotate="auto"/>
+        </circle>
+      </svg>
+      <span class="cta">进入学习地图 <i>→</i></span>
+    </a>
+
+    <a class="card case" href="detective/index.html" data-sub="detective/index.html">
+      <div class="ctop"><span class="chip">探案线 · INVESTIGATE</span><span class="hint">建议先学后玩</span></div>
+      <h2>断线侦探社</h2>
+      <p class="desc">首屏慢了 600 毫秒，是谁的锅？在时序图上做假设，让确定性引擎重演一遍来验证。</p>
+      <ul class="feats">
+        <li><b>3 个内置卷宗</b>关键路径 · TLS 证书 · 旁路图片</li>
+        <li><b>五幕闭环</b>卷宗 → 搜证 → 推演 → 结案 → 复盘</li>
+        <li><b>圆桌会议</b>6 座发言投票、切视角、可换装</li>
+        <li><b>剧本工坊</b>最小 5 个字段就能造新案</li>
+      </ul>
+      <svg class="art" viewBox="0 0 400 96" role="img" aria-label="六座圆桌会议示意：六人围桌，流程为卷宗、发言、投票、揭晓">
+        <ellipse cx="200" cy="50" rx="118" ry="30" fill="#131a27" stroke="#f2b53c" stroke-opacity=".42" stroke-width="1.4"/>
+        <ellipse cx="200" cy="50" rx="104" ry="24" fill="none" stroke="#f2b53c" stroke-opacity=".16" stroke-width="1" stroke-dasharray="2 4"/>
+        <text x="200" y="47" text-anchor="middle" font-size="10" fill="#93a1b8">6 座圆桌 · 10 步流程</text>
+        <text x="200" y="60" text-anchor="middle" font-size="8.5" fill="#5c6a80">卷宗 → 发言 → 投票 → 揭晓</text>
+        <g fill="#0f1520" stroke="#f2b53c" stroke-opacity=".7" stroke-width="1.3">
+          <circle cx="200" cy="14" r="6.5"/>
+          <circle cx="312.6" cy="32" r="6.5"/>
+          <circle cx="312.6" cy="68" r="6.5"/>
+          <circle cx="200" cy="86" r="6.5"/>
+          <circle cx="87.4" cy="68" r="6.5"/>
+          <circle cx="87.4" cy="32" r="6.5"/>
+        </g>
+        <g fill="#f2b53c">
+          <circle cx="200" cy="14" r="2.2"/>
+          <circle cx="312.6" cy="32" r="2.2"/>
+          <circle cx="312.6" cy="68" r="2.2"/>
+          <circle cx="200" cy="86" r="2.2"/>
+          <circle cx="87.4" cy="68" r="2.2"/>
+          <circle cx="87.4" cy="32" r="2.2"/>
+        </g>
+      </svg>
+      <span class="cta">进入断线侦探社 <i>→</i></span>
+    </a>
+
+  </main>
+
+  <a class="netbar" href="online/" data-sub="online/">
+    <span class="nb-chip" style="background:var(--teal)">联机 · 已上线</span>
+    <span class="nb-txt"><b>联机圆桌</b>6 人各持一张私密手牌，服务端主持发牌、发言、投票与揭晓<em>电脑版 / 手机版分开入口 · 同一房间可跨版本同桌 · 邀请链接点开直接入座</em></span>
+    <span class="nb-go">→</span>
+  </a>
+
+  <footer class="foot">
+    <span><i></i>单机功能纯前端离线可用</span>
+    <span><i></i>联机房间由服务端主持，进度仍在本机浏览器里</span>
+    <span><i></i>AI 批改与 AI 助手为可选功能，需自备接口 Key</span>
+  </footer>
+
+</div>
+<script>
+(function(){
+  // 分享链接靠 URL 里的 sharecode 鉴权：把当前页面的 sharecode 带到两个子页面上
+  var sc = new URLSearchParams(location.search).get('sharecode');
+  if (!sc) return;
+  var links = document.querySelectorAll('a[data-sub]');
+  for (var i = 0; i < links.length; i++){
+    links[i].href = links[i].getAttribute('data-sub') + '?sharecode=' + encodeURIComponent(sc);
+  }
+})();
+</script>
+</body>
+</html>

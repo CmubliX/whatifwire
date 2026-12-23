@@ -1,0 +1,24 @@
+# Render Blueprint：一键把 WhatIfWire 完整站点（入口页 + 学习地图 + 断线侦探社 + 联机后端）托管到 Render 免费实例
+# 用法：
+#   1) 把整个仓库推到 GitHub（私有仓库也可以）
+#   2) Render 控制台 → New → Blueprint → 选仓库；根目录的本文件会被自动识别
+#   3) 创建后访问 Render 给的 https://<服务名>.onrender.com 即可；联机入口是 /online/
+# 说明：
+#   - 同一个服务同时托管页面、/api/* 与 WebSocket，同源部署，不需要额外填前端地址
+#   - 免费实例 15 分钟无访问会休眠，首次打开约 1 分钟唤醒；页面会自动重试，不用手动刷新
+#   - 免费实例没有持久磁盘，重启后房间快照与战绩会清空（内置卷宗不受影响）
+#   - 如果改成「前端静态托管 + 这里只当后端」的前后端分离：再加 WW_PUBLIC_ORIGIN=https://你的前端域名
+#     与 WW_COOKIE_SAMESITE=None 两个环境变量
+services:
+  - type: web
+    name: whatifwire
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: WW_COOKIE_SECURE
+        value: "1"
+      # 可选：启用服务端 AI 代理
+      - key: WW_AI_KEY
+        sync: false

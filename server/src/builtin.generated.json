@@ -1,0 +1,840 @@
+{
+  "generatedFrom": "detective/index.html",
+  "generatedAt": "2026-12-22T07:38:44.487Z",
+  "cases": [
+    {
+      "id": "cold-start",
+      "no": "WW-0417",
+      "title": "首屏的第六百毫秒",
+      "difficulty": 1,
+      "tags": [
+        "DNS",
+        "关键路径"
+      ],
+      "symptom": "同一台手机、同一个 Wi-Fi。昨天首页 0.4 秒就出来了，今天要 1 秒。\n市场部同事在电梯里骂了一路，运维说监控全绿——CPU 12%，错误率 0。",
+      "brief": "案发 09:12。无人发布、无人改配置。\n现场抓到了完整的一次冷启动时间线（DNS → TCP → TLS → HTTP → 首屏），另外还有两个后台任务在同时跑。基准时间线也在卷宗里：那是昨天同样条件下跑出来的 402ms。\n\n你的任务：找出哪个环节被多加了时间，加了多少。",
+      "sink": "paint",
+      "events": [
+        {
+          "id": "click",
+          "label": "用户点击",
+          "duration": 0,
+          "deps": [],
+          "layer": "user",
+          "detail": "t=0，用户按下回车。"
+        },
+        {
+          "id": "dns_q",
+          "label": "DNS 查询",
+          "duration": 12,
+          "deps": [
+            "click"
+          ],
+          "layer": "dns",
+          "detail": "本机向递归解析器发起查询。"
+        },
+        {
+          "id": "dns_r",
+          "label": "DNS 响应",
+          "duration": 36,
+          "deps": [
+            "dns_q"
+          ],
+          "layer": "dns",
+          "detail": "拿到 IP。最经典的可分叉点。"
+        },
+        {
+          "id": "syn",
+          "label": "TCP SYN",
+          "duration": 3,
+          "deps": [
+            "dns_r"
+          ],
+          "layer": "tcp",
+          "detail": "三次握手第一个包。"
+        },
+        {
+          "id": "synack",
+          "label": "SYN-ACK",
+          "duration": 47,
+          "deps": [
+            "syn"
+          ],
+          "layer": "tcp",
+          "detail": "服务端回应，一个 RTT。"
+        },
+        {
+          "id": "ack",
+          "label": "TCP ACK",
+          "duration": 3,
+          "deps": [
+            "synack"
+          ],
+          "layer": "tcp",
+          "detail": "连接建立。"
+        },
+        {
+          "id": "ch",
+          "label": "ClientHello",
+          "duration": 4,
+          "deps": [
+            "ack"
+          ],
+          "layer": "tls",
+          "detail": "TLS 1.3 客户端问候。"
+        },
+        {
+          "id": "sh",
+          "label": "ServerHello",
+          "duration": 52,
+          "deps": [
+            "ch"
+          ],
+          "layer": "tls",
+          "detail": "证书 + 密钥共享，又一个 RTT。"
+        },
+        {
+          "id": "fin",
+          "label": "Finished",
+          "duration": 4,
+          "deps": [
+            "sh"
+          ],
+          "layer": "tls",
+          "detail": "握手完成。"
+        },
+        {
+          "id": "get",
+          "label": "HTTP GET",
+          "duration": 5,
+          "deps": [
+            "fin"
+          ],
+          "layer": "http",
+          "detail": "发出 GET /。"
+        },
+        {
+          "id": "prefetch",
+          "label": "DNS 预取",
+          "duration": 30,
+          "deps": [
+            "ack"
+          ],
+          "layer": "dns",
+          "detail": "旁路：提前解析下一个域名，不影响首屏。"
+        },
+        {
+          "id": "favicon",
+          "label": "图标请求",
+          "duration": 40,
+          "deps": [
+            "get"
+          ],
+          "layer": "http",
+          "detail": "旁路：并行取 favicon.ico，不影响首屏。"
+        },
+        {
+          "id": "resp",
+          "label": "HTTP 响应",
+          "duration": 180,
+          "deps": [
+            "get"
+          ],
+          "layer": "http",
+          "detail": "服务端生成并回传 HTML。"
+        },
+        {
+          "id": "paint",
+          "label": "首屏渲染",
+          "duration": 56,
+          "deps": [
+            "resp"
+          ],
+          "layer": "render",
+          "detail": "布局 + 绘制，用户看到页面。"
+        }
+      ],
+      "incident": {
+        "event": "dns_r",
+        "extraMs": 600
+      },
+      "clues": [
+        {
+          "kind": "抓包",
+          "name": "DNS 事务耗时",
+          "text": "dns_q 12ms 正常；dns_r 636ms（基准 36ms）。响应包 TTL 正常，无重传、无 TCP 重传。"
+        },
+        {
+          "kind": "日志",
+          "name": "服务端访问日志",
+          "text": "GET / 的服务端处理时间 180ms，与昨日持平；浏览器渲染 56ms 稳定。"
+        },
+        {
+          "kind": "口供",
+          "name": "用户口供",
+          "text": "「我换 4G 热点也一样慢。旁边同事刷同一地址，挺快的。」"
+        },
+        {
+          "kind": "旁路",
+          "name": "预取任务日志",
+          "text": "后台预取的域名解析也慢了约 600ms，任务超时告警两条。"
+        }
+      ],
+      "field": {
+        "q": "用户感知的首屏，被这一下拖慢了多少？",
+        "options": [
+          "是，整整 600ms 全额传导",
+          "是，但只有一部分传导过去",
+          "否，首屏完全没受影响"
+        ],
+        "answer": 0
+      },
+      "quiz": {
+        "q": "为什么下游 12 个事件会\"整体\"后移 600ms？",
+        "options": [
+          "因为它们各自都变慢了 600ms",
+          "因为它们都在关键路径上：开始时间 = 依赖的最晚结束时间",
+          "因为浏览器缓存失效",
+          "因为服务器负载翻倍"
+        ],
+        "answer": 1,
+        "explain": "关键路径上每个事件的 start 都等于上游的 end。DNS 响应多花 600ms，下游每个事件都被顺延 600ms，端到端就是 600ms，不多不少。"
+      },
+      "truth": {
+        "why": "DNS 响应 36→636ms：递归解析器排队吸走了 600ms。它站在关键路径的最上游，所以下游 12 个事件被整体推后 600ms，用户感知到的就是整整 0.6 秒——一分不差。这也是\"监控全绿\"的原因：每个环节自身都没变慢，只是全体晚出发。"
+      }
+    },
+    {
+      "id": "extra-rtt",
+      "no": "WW-0503",
+      "title": "多出来的 140 毫秒",
+      "difficulty": 2,
+      "tags": [
+        "TLS 1.2",
+        "证书校验"
+      ],
+      "symptom": "只有 HTTPS 接口变慢，同一台机器的 HTTP 接口一切正常。\n时间点很整齐：每一波请求都稳定多出 0.14 秒，不多不少。",
+      "brief": "这台网关上周刚把 TLS 从 1.3 降回 1.2（某个老旧客户端不兼容），今天早上开始出现规律性的 0.14 秒。\n\n现场抓包给出 16 个事件的完整握手与首屏流程，其中包含两条旁路（统计脚本、favicon）。基准 342ms 来自降级前的录屏。\n\n注意：TLS 1.2 的握手比 1.3 多一个往返，但\"多一个往返\"是基线已经包含的。现场多出来的那部分，另有原因。",
+      "sink": "paint",
+      "events": [
+        {
+          "id": "click",
+          "label": "用户点击",
+          "duration": 0,
+          "deps": [],
+          "layer": "user",
+          "detail": "t=0。"
+        },
+        {
+          "id": "dns_q",
+          "label": "DNS 查询",
+          "duration": 10,
+          "deps": [
+            "click"
+          ],
+          "layer": "dns",
+          "detail": "命中本地缓存前的一次递归。"
+        },
+        {
+          "id": "dns_r",
+          "label": "DNS 响应",
+          "duration": 26,
+          "deps": [
+            "dns_q"
+          ],
+          "layer": "dns",
+          "detail": "返回 IP。"
+        },
+        {
+          "id": "syn",
+          "label": "TCP SYN",
+          "duration": 3,
+          "deps": [
+            "dns_r"
+          ],
+          "layer": "tcp",
+          "detail": "握手开始。"
+        },
+        {
+          "id": "synack",
+          "label": "SYN-ACK",
+          "duration": 42,
+          "deps": [
+            "syn"
+          ],
+          "layer": "tcp",
+          "detail": "一个 RTT。"
+        },
+        {
+          "id": "ack",
+          "label": "TCP ACK",
+          "duration": 3,
+          "deps": [
+            "synack"
+          ],
+          "layer": "tcp",
+          "detail": "连接建立。"
+        },
+        {
+          "id": "ch",
+          "label": "ClientHello",
+          "duration": 4,
+          "deps": [
+            "ack"
+          ],
+          "layer": "tls",
+          "detail": "TLS 1.2 客户端问候，带上支持的密码套件。"
+        },
+        {
+          "id": "sh",
+          "label": "ServerHello",
+          "duration": 36,
+          "deps": [
+            "ch"
+          ],
+          "layer": "tls",
+          "detail": "服务端选定套件，一个 RTT。"
+        },
+        {
+          "id": "cert",
+          "label": "Certificate",
+          "duration": 28,
+          "deps": [
+            "sh"
+          ],
+          "layer": "tls",
+          "detail": "证书链下发并校验（含 OCSP 查询）。"
+        },
+        {
+          "id": "cke",
+          "label": "ClientKeyExchange",
+          "duration": 5,
+          "deps": [
+            "cert"
+          ],
+          "layer": "tls",
+          "detail": "客户端密钥交换。"
+        },
+        {
+          "id": "fin",
+          "label": "ChangeCipherSpec",
+          "duration": 4,
+          "deps": [
+            "cke"
+          ],
+          "layer": "tls",
+          "detail": "握手完成，切换加密。"
+        },
+        {
+          "id": "get",
+          "label": "HTTP GET",
+          "duration": 5,
+          "deps": [
+            "fin"
+          ],
+          "layer": "http",
+          "detail": "发出 GET /api/feed。"
+        },
+        {
+          "id": "resp",
+          "label": "HTTP 响应",
+          "duration": 132,
+          "deps": [
+            "get"
+          ],
+          "layer": "http",
+          "detail": "服务端处理并回传 JSON。"
+        },
+        {
+          "id": "paint",
+          "label": "首屏渲染",
+          "duration": 44,
+          "deps": [
+            "resp"
+          ],
+          "layer": "render",
+          "detail": "渲染完成。"
+        },
+        {
+          "id": "analytics",
+          "label": "统计脚本",
+          "duration": 55,
+          "deps": [
+            "get"
+          ],
+          "layer": "http",
+          "detail": "旁路：埋点上报，不影响首屏。"
+        },
+        {
+          "id": "favicon",
+          "label": "图标请求",
+          "duration": 38,
+          "deps": [
+            "get"
+          ],
+          "layer": "http",
+          "detail": "旁路：取 favicon。"
+        }
+      ],
+      "incident": {
+        "event": "cert",
+        "extraMs": 140
+      },
+      "clues": [
+        {
+          "kind": "抓包",
+          "name": "握手时序",
+          "text": "ClientHello→ServerHello 36ms（正常一往返）。ServerHello→Finished 之间出现 140ms 空档，紧跟在 Certificate 之后、且落在 Certificate→ClientKeyExchange 段内。"
+        },
+        {
+          "kind": "抓包",
+          "name": "证书链详情",
+          "text": "证书链 3 张，合计 3.2KB，未启用 OCSP stapling。客户端需要自己去签发者查吊销状态。"
+        },
+        {
+          "kind": "日志",
+          "name": "TLS 终止层日志",
+          "text": "证书校验 p95 从 28ms 涨到 168ms；同时段签发者 OCSP 服务响应 p99 为 1.4s。"
+        },
+        {
+          "kind": "旁路",
+          "name": "埋点上报记录",
+          "text": "统计脚本 analytics 也晚了 140ms，但它本来就不在首屏路径上。"
+        }
+      ],
+      "field": {
+        "q": "首屏被拖慢了多少？",
+        "options": [
+          "是，整整 140ms 全额传导",
+          "是，但只有一部分传导过去",
+          "否，首屏完全没受影响"
+        ],
+        "answer": 0
+      },
+      "quiz": {
+        "q": "要根治这 140ms，最对症的一刀是？",
+        "options": [
+          "把 DNS 换成 8.8.8.8",
+          "启用 OCSP stapling（或换短链）省掉客户端自查吊销的往返",
+          "把 favicon 换成 base64 内联",
+          "升级到 HTTP/2"
+        ],
+        "answer": 1,
+        "explain": "空档出在证书校验段：客户端要自己去找签发者验证吊销状态。OCSP stapling 由服务端把响应\"钉\"在握手包上，这个往返就省了。DNS 与 favicon 都是旁路，改它们对首屏无效。"
+      },
+      "truth": {
+        "why": "Certificate 段 28→168ms：降级到 TLS 1.2 后未启用 OCSP stapling，客户端必须同步去签发者查吊销状态，恰好撞上对方 OCSP 服务抖动。它在关键路径上，140ms 全额传导到首屏；旁路的 analytics 也跟着晚了 140ms，但那是结果不是原因。"
+      }
+    },
+    {
+      "id": "silent-victim",
+      "no": "WW-0611",
+      "title": "迟到的图片，没迟到的首屏",
+      "difficulty": 3,
+      "tags": [
+        "旁路",
+        "反直觉"
+      ],
+      "symptom": "客服收到投诉：「你们页面变慢了！」\n可技术同事打开一看，文字秒开。用户坚持说\"要转半天\"，还截了图——图里确实有个转圈的占位。",
+      "brief": "案发 14:20。有人把图片服务的容量策略改了，但没有人动过 HTML 网关。\n\n现场时间线里有 16 个事件：一条通往首屏的链路，和一条并行加载头图的链路。首屏与头图互不依赖——这是一个必须自己判断的结构问题。\n\n基准 286ms。你能复现现场吗？",
+      "sink": "paint",
+      "events": [
+        {
+          "id": "click",
+          "label": "用户点击",
+          "duration": 0,
+          "deps": [],
+          "layer": "user",
+          "detail": "t=0。"
+        },
+        {
+          "id": "dns_q",
+          "label": "DNS 查询",
+          "duration": 9,
+          "deps": [
+            "click"
+          ],
+          "layer": "dns",
+          "detail": "解析站点域名。"
+        },
+        {
+          "id": "dns_r",
+          "label": "DNS 响应",
+          "duration": 30,
+          "deps": [
+            "dns_q"
+          ],
+          "layer": "dns",
+          "detail": "返回 IP。"
+        },
+        {
+          "id": "syn",
+          "label": "TCP SYN",
+          "duration": 3,
+          "deps": [
+            "dns_r"
+          ],
+          "layer": "tcp",
+          "detail": "握手开始。"
+        },
+        {
+          "id": "synack",
+          "label": "SYN-ACK",
+          "duration": 38,
+          "deps": [
+            "syn"
+          ],
+          "layer": "tcp",
+          "detail": "一个 RTT。"
+        },
+        {
+          "id": "ack",
+          "label": "TCP ACK",
+          "duration": 3,
+          "deps": [
+            "synack"
+          ],
+          "layer": "tcp",
+          "detail": "连接建立。"
+        },
+        {
+          "id": "ch",
+          "label": "ClientHello",
+          "duration": 4,
+          "deps": [
+            "ack"
+          ],
+          "layer": "tls",
+          "detail": "TLS 1.3 问候。"
+        },
+        {
+          "id": "sh",
+          "label": "ServerHello",
+          "duration": 40,
+          "deps": [
+            "ch"
+          ],
+          "layer": "tls",
+          "detail": "一个 RTT。"
+        },
+        {
+          "id": "fin",
+          "label": "Finished",
+          "duration": 4,
+          "deps": [
+            "sh"
+          ],
+          "layer": "tls",
+          "detail": "握手完成。"
+        },
+        {
+          "id": "get",
+          "label": "HTTP GET",
+          "duration": 5,
+          "deps": [
+            "fin"
+          ],
+          "layer": "http",
+          "detail": "请求 HTML。"
+        },
+        {
+          "id": "prefetch",
+          "label": "DNS 预取",
+          "duration": 25,
+          "deps": [
+            "ack"
+          ],
+          "layer": "dns",
+          "detail": "旁路：预解析图片域名。"
+        },
+        {
+          "id": "resp",
+          "label": "HTML 响应",
+          "duration": 110,
+          "deps": [
+            "get"
+          ],
+          "layer": "http",
+          "detail": "网关返回 HTML 骨架。"
+        },
+        {
+          "id": "paint",
+          "label": "首屏渲染",
+          "duration": 40,
+          "deps": [
+            "resp"
+          ],
+          "layer": "render",
+          "detail": "文字首屏上屏（不含图片）。"
+        },
+        {
+          "id": "img_req",
+          "label": "图片请求",
+          "duration": 5,
+          "deps": [
+            "fin"
+          ],
+          "layer": "http",
+          "detail": "复用同一连接，请求头图。"
+        },
+        {
+          "id": "img_resp",
+          "label": "图片响应",
+          "duration": 320,
+          "deps": [
+            "img_req"
+          ],
+          "layer": "http",
+          "detail": "图片服务返回 240KB JPEG。"
+        },
+        {
+          "id": "img_paint",
+          "label": "图片绘制",
+          "duration": 60,
+          "deps": [
+            "img_resp"
+          ],
+          "layer": "render",
+          "detail": "头图解码并绘制。"
+        }
+      ],
+      "incident": {
+        "event": "img_resp",
+        "extraMs": 380
+      },
+      "clues": [
+        {
+          "kind": "抓包",
+          "name": "两个连接的时间线",
+          "text": "HTML 响应结束于 246ms，首屏 286ms 完成；图片响应结束于 841ms，图片绘制结束于 901ms。"
+        },
+        {
+          "kind": "日志",
+          "name": "图片服务变更记录",
+          "text": "14:05 图片服务把并发限流从 200 调到 40，排队告警 3 条。"
+        },
+        {
+          "kind": "口供",
+          "name": "客服记录",
+          "text": "「用户说文字是马上出来的，但配图一直转圈，所以他觉得整页都慢。」"
+        },
+        {
+          "kind": "日志",
+          "name": "前端性能埋点",
+          "text": "LCP（最大内容绘制）从 320ms 涨到 921ms；FP（首次绘制）402ms→402ms，未变。"
+        }
+      ],
+      "field": {
+        "q": "文字首屏（sink = paint）被拖慢了多少？",
+        "options": [
+          "是，整整 380ms 全额传导",
+          "是，但只有一部分传导过去",
+          "否，首屏一分没动（仍在 286ms）"
+        ],
+        "answer": 2
+      },
+      "quiz": {
+        "q": "为什么图片慢了 380ms，首屏却一分没动？",
+        "options": [
+          "因为图片走了 CDN",
+          "因为图片链路不在首屏的关键路径上，两条分支并行、汇合点在渲染之后",
+          "因为浏览器缓存了图片",
+          "因为 DNS 预取抵消了延迟"
+        ],
+        "answer": 1,
+        "explain": "DAG 里首屏只依赖 HTML：start = 依赖的最晚 end。图片分支的 end 再大，也不在 paint 的依赖集合里，因此不会进入它的排程——这就是旁路。反过来说：拿\"图片慢\"去解释\"整页慢\"，是把并行当串行。"
+      },
+      "truth": {
+        "why": "图片响应 320→700ms：图片服务限流导致排队，380ms 落在 img_resp。它的下游只有 img_paint，与 paint 无依赖关系——首屏仍是 286ms，一分未动。但 LCP（最大内容绘制）从 320 涨到 921ms，所以用户\"体感整页慢\"是真实的，只是慢的不是首屏文字。这案子的教训是双向的：别把并行路径的延迟算进首屏预算，也别用\"首屏没变\"去否认用户的体感。"
+      }
+    }
+  ],
+  "rolePresets": {
+    "cold-start": [
+      {
+        "id": "fe",
+        "name": "小林",
+        "title": "前端工程师",
+        "emoji": "🧑‍💻",
+        "layer": "render",
+        "stance": "resp",
+        "hand": "渲染日志：paint 56ms，与昨日持平。我连点三次，首屏都是 1002ms。",
+        "line": "我这段渲染只花 56ms，跟昨天一模一样。首屏 1002ms 的锅，别往我这儿放。"
+      },
+      {
+        "id": "gw",
+        "name": "阿May",
+        "title": "网关运维",
+        "emoji": "🧑‍🔧",
+        "layer": "http",
+        "stance": "resp",
+        "hand": "网关日志：GET / 处理 180ms，连接复用 98%，无 5xx。",
+        "line": "网关一条 5xx 都没有，处理时间 180ms 纹丝不动。"
+      },
+      {
+        "id": "dns",
+        "name": "老周",
+        "title": "DNS 值班",
+        "emoji": "🧙",
+        "layer": "dns",
+        "stance": "dns_r",
+        "hand": "解析器监控：09:10 起排队，dns_r 636ms；同时段其他域名也慢。",
+        "line": "……解析器是排了队。可全公司都慢，凭什么只查我一个？"
+      },
+      {
+        "id": "sec",
+        "name": "小陈",
+        "title": "安全 · 证书",
+        "emoji": "🧑‍💼",
+        "layer": "tls",
+        "stance": "sh",
+        "hand": "TLS 1.3 握手合计 105ms，与基准一致；证书链 2 张，未过期。",
+        "line": "TLS 握手 105ms，证书没过期。我这边干净得像新擦的玻璃。"
+      },
+      {
+        "id": "be",
+        "name": "老K",
+        "title": "服务端",
+        "emoji": "🧑‍🔬",
+        "layer": "http",
+        "stance": "resp",
+        "hand": "服务端：HTML 生成 180ms，CPU 12%，慢查询 0。",
+        "line": "服务端 180ms，CPU 才 12%。我甚至还有空。"
+      },
+      {
+        "id": "ops",
+        "name": "小何",
+        "title": "监控值班",
+        "emoji": "🧑‍🚀",
+        "layer": "other",
+        "stance": "dns_r",
+        "hand": "SLO：09:12 起端到端违约 3 次；各组件自身指标全部绿色。",
+        "line": "怪就怪在这：每个组件自己都绿，只有端到端红了。"
+      }
+    ],
+    "extra-rtt": [
+      {
+        "id": "fe",
+        "name": "小林",
+        "title": "前端工程师",
+        "emoji": "🧑‍💻",
+        "layer": "render",
+        "stance": "cert",
+        "hand": "首屏 482ms，渲染 44ms 未变；FP 与 LCP 同比 +140ms。",
+        "line": "我这边渲染 44ms，没动。客户端的秒表是准的，多的 140ms 发生在更前面。"
+      },
+      {
+        "id": "gw",
+        "name": "阿May",
+        "title": "网关运维",
+        "emoji": "🧑‍🔧",
+        "layer": "tls",
+        "stance": "cert",
+        "hand": "TLS 终止层日志：证书校验 p95 由 28ms 涨到 168ms；OCSP 对方抖动。",
+        "line": "我日志里只有一行不干净：证书校验，168ms。"
+      },
+      {
+        "id": "dns",
+        "name": "老周",
+        "title": "DNS 值班",
+        "emoji": "🧙",
+        "layer": "dns",
+        "stance": "sh",
+        "hand": "DNS 26ms，无排队、无重传。",
+        "line": "DNS 26ms，这次连队都没排。别习惯性怪我。"
+      },
+      {
+        "id": "sec",
+        "name": "小陈",
+        "title": "安全 · 证书",
+        "emoji": "🧑‍💼",
+        "layer": "tls",
+        "stance": "cert",
+        "hand": "TLS 1.2 握手：ServerHello→Finished 出现 140ms 空档，落在证书段；链 3 张 3.2KB，未开 OCSP stapling。",
+        "line": "先别急着骂 DNS。空档在证书段——而且我们没开 stapling，这是 1.2 的老毛病。"
+      },
+      {
+        "id": "be",
+        "name": "老K",
+        "title": "服务端",
+        "emoji": "🧑‍🔬",
+        "layer": "http",
+        "stance": "sh",
+        "hand": "GET /api/feed 132ms 稳定，与昨日一致。",
+        "line": "接口 132ms，一行改动都没有。"
+      },
+      {
+        "id": "ops",
+        "name": "小何",
+        "title": "监控值班",
+        "emoji": "🧑‍🚀",
+        "layer": "other",
+        "stance": "sh",
+        "hand": "SLO：每波请求固定多 0.14s；HTTP 接口正常，仅 HTTPS 慢。",
+        "line": "只有 HTTPS 慢，而且固定 0.14 秒——像是协议里多了一次往返。"
+      }
+    ],
+    "silent-victim": [
+      {
+        "id": "fe",
+        "name": "小林",
+        "title": "前端工程师",
+        "emoji": "🧑‍💻",
+        "layer": "render",
+        "stance": "img_resp",
+        "hand": "FP 402ms→402ms 未变；LCP 320→921ms。",
+        "line": "文字首屏根本没动，动的是最大内容绘制——也就是图。"
+      },
+      {
+        "id": "gw",
+        "name": "阿May",
+        "title": "网关运维",
+        "emoji": "🧑‍🔧",
+        "layer": "http",
+        "stance": "img_resp",
+        "hand": "HTML 响应 246ms 稳定；图片服务 14:05 改过并发限流。",
+        "line": "HTML 网关稳如老狗。图片服务 14:05 动过限流——不过那算我的锅吗？"
+      },
+      {
+        "id": "dns",
+        "name": "老周",
+        "title": "DNS 值班",
+        "emoji": "🧙",
+        "layer": "dns",
+        "stance": "dns_r",
+        "hand": "DNS 30ms，预取 25ms，全部正常。",
+        "line": "DNS 30ms。这次真不是我，别条件反射。"
+      },
+      {
+        "id": "img",
+        "name": "小蔡",
+        "title": "图片服务",
+        "emoji": "🧑‍🎨",
+        "layer": "http",
+        "stance": "img_resp",
+        "hand": "14:05 并发限流 200→40，排队 380ms；图片响应 320→700ms。",
+        "line": "图片是慢了。可首屏没慢啊——凭什么算我的案子？"
+      },
+      {
+        "id": "cs",
+        "name": "小满",
+        "title": "客服",
+        "emoji": "🧑‍💻",
+        "layer": "other",
+        "stance": "img_resp",
+        "hand": "用户原话：「文字秒开，配图一直转圈，所以我以为整页都慢。」",
+        "line": "用户说文字很快，是配图在转圈——他截图里也只有图片在转。"
+      },
+      {
+        "id": "ops",
+        "name": "小何",
+        "title": "监控值班",
+        "emoji": "🧑‍🚀",
+        "layer": "other",
+        "stance": "img_resp",
+        "hand": "LCP 320→921ms；FP 未变；端到端首屏 SLO 未违约。",
+        "line": "SLO 根本没违约，首屏一直是 286ms。真正变的是 LCP。"
+      }
+    ]
+  }
+}
