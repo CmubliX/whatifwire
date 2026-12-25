@@ -3,6 +3,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 
 export function parseCookies(header) {
   const out = {};
@@ -73,6 +74,9 @@ const MIME = {
   '.mp4': 'video/mp4',
 };
 
+const COMPRESSIBLE = new Set(['.html', '.htm', '.css', '.js', '.mjs', '.json', '.svg', '.txt', '.md']);
+const gzCache = new Map();
+
 export function createStatic(dir) {
   const root = path.resolve(dir);
   const handler = async (req, res, pathname) => {
@@ -104,16 +108,53 @@ export function createStatic(dir) {
     }
     const finalPath = filePath;
     const ext = path.extname(finalPath).toLowerCase();
-    const headers = {
-      'Content-Type': MIME[ext] || 'application/octet-stream',
-      'Content-Length': st.size,
-      'Cache-Control': (ext === '.html' || path.basename(finalPath) === 'config.js') ? 'no-cache' : 'public, max-age=300',
+    const compressible = COMPRESSIBLE.has(ext) || MIME[ext]?.startsWith('text/') || MIME[ext] === 'image/svg+xml';
+    const isAsset = rel.startsWith('/assets/') || ext === '.webp' || ext === '.png' || ext === '.jpg' || ext === '.ico' || ext === '.woff2';
+    // 头像等带指纹风险的资源长缓存；入口 HTML 与 config.js 走协商缓存（ETag → 304），其余短缓存
+    const cacheControl = isAsset ? 'public, max-age=2592000'
+      : (ext === '.html' || path.basename(finalPath) === 'config.js') ? 'no-cache'
+      : 'public, max-age=300';
+    const etag = 'W/"' + st.size.toString(16) + '-' + Math.floor(st.mtimeMs).toString(16) + '"';
+    const baseHeaders = {
+      'Cache-Control': cacheControl,
+      'ETag': etag,
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'same-origin',
       'X-Frame-Options': 'SAMEORIGIN',
       // 让页面能识别「自己正由后端托管」：有它才把结案成绩提交给服务端复算
       'X-WW-Backend': 'whatifwire-server',
     };
+    if (compressible) baseHeaders['Vary'] = 'Accept-Encoding';
+    if (req.headers['if-none-match'] === etag) {
+      res.writeHead(304, baseHeaders);
+      return res.end();
+    }
+    const headers = {
+      ...baseHeaders,
+      'Content-Type': MIME[ext] || 'application/octet-stream',
+    };
+    const acceptsGzip = /\bgzip\b/i.test(String(req.headers['accept-encoding'] || '')) && !/\bno-gzip\b/i.test(String(req.headers['accept-encoding'] || ''));
+    if (compressible && acceptsGzip && st.size >= 512 && st.size <= 8 * 1024 * 1024) {
+      let gz = gzCache.get(finalPath);
+      if (!gz || gz.mtimeMs !== st.mtimeMs || gz.size !== st.size) {
+        try {
+          const raw = await fs.promises.readFile(finalPath);
+          gz = { mtimeMs: st.mtimeMs, size: st.size, buf: zlib.gzipSync(raw, { level: 6 }) };
+        } catch { gz = null; }
+        if (gz) {
+          if (gzCache.size > 200) gzCache.clear();
+          gzCache.set(finalPath, gz);
+        }
+      }
+      if (gz) {
+        headers['Content-Encoding'] = 'gzip';
+        headers['Content-Length'] = gz.buf.length;
+        res.writeHead(200, headers);
+        if (req.method === 'HEAD') return res.end();
+        return res.end(gz.buf);
+      }
+    }
+    headers['Content-Length'] = st.size;
     res.writeHead(200, headers);
     if (req.method === 'HEAD') return res.end();
     fs.createReadStream(finalPath).pipe(res);

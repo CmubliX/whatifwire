@@ -1240,6 +1240,7 @@ var AV_TALK = {
         clearFx(); cancelSpeech();
       }
       renderAll();
+      if(m.seats) prefetchTalk(m.case && m.case.id, m.seats);
       if(m.phase === 'narrate' && m.step === 0){
         var ok = m.code + ':' + m.step;
         if(S.openKey !== ok){
@@ -1436,14 +1437,17 @@ var AV_TALK = {
     var h = size / 2;
     return '<image href="' + avImgUrl(key, speaking) + '" x="' + (-h) + '" y="' + (-h) + '" width="' + size + '" height="' + size + '" preserveAspectRatio="xMidYMid slice"/>';
   }
-  /* 空闲时预取说话帧，首次切图不闪 */
-  (function(){
-    var go = function(){
-      if(typeof AV_TALK === 'undefined') return;
-      Object.keys(AV_TALK).forEach(function(k){ var im = new Image(); im.src = AV_BASE + AV_TALK[k]; });
-    };
-    if(typeof requestIdleCallback === 'function') requestIdleCallback(go, {timeout: 4000}); else setTimeout(go, 1500);
-  })();
+  /* 只预取当前这桌需要的说话帧：进房后按座位逐个拉，避免一打开页面就拉 26 张图占满窄带宽 */
+  var TALK_PREF = {};
+  function prefetchTalk(caseId, seats){
+    if(typeof AV_TALK === 'undefined' || !seats) return;
+    for(var i = 0; i < seats.length; i++){
+      var k = avArtKey(caseId, seats[i] && seats[i].roleId);
+      if(!k || !AV_TALK[k] || TALK_PREF[k]) continue;
+      TALK_PREF[k] = 1;
+      var im = new Image(); im.src = avImgUrl(k, true);
+    }
+  }
   function seatPos(i){
     var a = (-90 + i * 60) * Math.PI / 180;
     return { x: 320 + 236 * Math.cos(a), y: 200 + 120 * Math.sin(a) };
