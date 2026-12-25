@@ -12,7 +12,7 @@ import { RoomManager, normalizeRoomCode, sanitizeName } from './rooms.js';
 import { createStatic, createLimiter, parseCookies, readJson, sendJson, sendError, parseOrigins, originAllowed, normalizeSameSite, sameHost } from './http.js';
 import { attachWs } from './ws.js';
 import { caseById, listCaseMeta, verifyHypothesis, scoreAttempt } from './core.js';
-import { readAiConfig, aiStatus, explain, grade } from './ai.js';
+import { readAiConfig, aiStatus, explain, grade, transcribe } from './ai.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SID_RE = /^[a-f0-9]{32}$/;
@@ -50,7 +50,11 @@ export function createApp(options = {}) {
   if (config.dbPath !== ':memory:') fs.mkdirSync(path.dirname(config.dbPath), { recursive: true });
 
   const db = openDb(config.dbPath);
-  const rooms = new RoomManager(db);
+  const botVoteDelay = [
+    Math.max(0, Number(env.WW_BOT_VOTE_MIN_MS) || 2000),
+    Math.max(0, Number(env.WW_BOT_VOTE_MAX_MS) || 4000),
+  ];
+  const rooms = new RoomManager(db, { ai: config.ai, botVoteDelay: [botVoteDelay[0], Math.max(botVoteDelay[0], botVoteDelay[1])] });
   const serveStatic = createStatic(config.siteDir);
   const limiter = createLimiter();
 
@@ -159,11 +163,17 @@ export function createApp(options = {}) {
       if (m[2] === 'attempts' && method === 'POST') {
         const body = await readJson(req);
         const picked = typeof body.picked === 'string' ? body.picked.slice(0, 80) : '';
-        if (!c._base.events.some((e) => e.id === picked)) return sendError(res, 400, 'BAD_PICKED', 'picked 必须是本案的一个事件 id');
+        const horrorCase = c.kind === 'horror';
+        if (horrorCase) {
+          const hi = /^h(\d+)$/.test(picked) ? Number(picked.slice(1)) : -1;
+          if (hi < 0 || c.question.options[hi] == null) return sendError(res, 400, 'BAD_PICKED', 'picked 必须是本案的一个选项 id（h0 / h1 / …）');
+        } else if (!c._base.events.some((e) => e.id === picked)) {
+          return sendError(res, 400, 'BAD_PICKED', 'picked 必须是本案的一个事件 id');
+        }
         const delta = Number(body.delta);
-        if (!Number.isFinite(delta) || delta < 0 || delta > 1e5) return sendError(res, 400, 'BAD_DELTA', 'delta 必须在 0 ~ 100000 之间');
-        const fieldPick = Number(body.fieldPick);
-        if (![0, 1, 2].includes(fieldPick)) return sendError(res, 400, 'BAD_FIELD', 'fieldPick 必须是 0 / 1 / 2');
+        if (!horrorCase && (!Number.isFinite(delta) || delta < 0 || delta > 1e5)) return sendError(res, 400, 'BAD_DELTA', 'delta 必须在 0 ~ 100000 之间');
+        const fieldPick = horrorCase ? c.question.answer : Number(body.fieldPick);
+        if (!horrorCase && ![0, 1, 2].includes(fieldPick)) return sendError(res, 400, 'BAD_FIELD', 'fieldPick 必须是 0 / 1 / 2');
         const cur = db.getCaseSession(sid, c.id);
         const serverAttempts = cur && cur.attempts > 0 ? cur.attempts : Math.max(1, Math.floor(Number(body.attempts) || 1));
         const verdict = scoreAttempt(c, { picked, delta, fieldPick, clues: body.clues, reason: body.reason }, serverAttempts);
@@ -228,6 +238,12 @@ export function createApp(options = {}) {
       if (!limiter.allow('ai:' + sid, 30, 60 * 1000)) return sendError(res, 429, 'RATE_LIMITED', '提问太快，请稍等片刻');
       const body = await readJson(req, 512 * 1024);
       const r = await explain({ ai: config.ai, db, sid, body });
+      return respond(res, r);
+    }
+    if (method === 'POST' && pathname === '/api/v1/ai/transcribe') {
+      if (!limiter.allow('asr:' + sid, 40, 60 * 1000)) return sendError(res, 429, 'RATE_LIMITED', '语音发送太快，请稍等片刻');
+      const body = await readJson(req, 3 * 1024 * 1024);
+      const r = await transcribe({ ai: config.ai, db, sid, body });
       return respond(res, r);
     }
     if (method === 'POST' && pathname === '/api/v1/ai/grade') {

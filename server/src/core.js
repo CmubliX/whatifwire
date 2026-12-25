@@ -22,8 +22,21 @@ export function normalizeCase(raw) {
   const c = JSON.parse(JSON.stringify(raw));
   c.id = String(c.id || 'case-unknown');
   if (!c.title) c.title = '未命名卷宗';
+  if (!c.genre) c.genre = '';
   if (!c.no) c.no = 'WW-' + c.id.replace(/[^a-z0-9]/gi, '').slice(-4).toUpperCase().padStart(4, '0');
   if (!c.difficulty) c.difficulty = 2;
+  if (c.kind === 'horror') {
+    if (typeof c.story !== 'string' || !c.story) throw new Error('恐怖推理缺少 story（故事正文）');
+    if (!c.question || !Array.isArray(c.question.options) || c.question.options.length < 2) throw new Error('恐怖推理缺少 question.options');
+    if (typeof c.question.answer !== 'number' || !c.question.options[c.question.answer]) throw new Error('question.answer 越界');
+    if (!c.truth || !c.truth.why) throw new Error('恐怖推理缺少 truth.why');
+    if (!Array.isArray(c.clues)) c.clues = [];
+    if (!c.symptom) c.symptom = String(c.story).split('\n')[0];
+    if (!c.truth.twist) c.truth.twist = '';
+    if (!c.question.explain) c.question.explain = '';
+    if (!c.tags) c.tags = [];
+    return c;
+  }
   if (!Array.isArray(c.events) || !c.events.length) throw new Error('缺少 events 数组');
   if (c.events.length > 80) throw new Error('事件数超过上限（80）');
   const seen = new Set();
@@ -90,6 +103,14 @@ const caseCache = new Map();
 export function allCaseDefs() {
   return BUILTIN;
 }
+/** 每位玩家的发言限时：按剧本难度 1/2/3 → 60/75/90 秒 */
+export function speakMsFor(c) {
+  const d = Number(c && c.difficulty) || 1;
+  if (d <= 1) return 60000;
+  if (d === 2) return 75000;
+  return 90000;
+}
+
 export function caseById(id) {
   const def = BUILTIN.find((c) => c.id === id);
   if (!def) return null;
@@ -102,13 +123,33 @@ export function listCaseMeta() {
     no: c.no,
     title: c.title,
     difficulty: c.difficulty,
+    genre: c.genre || '',
     tags: c.tags || [],
     symptom: c.symptom,
-    eventCount: c.events.length,
+    kind: c.kind === 'horror' ? 'horror' : 'timeline',
+    eventCount: c.kind === 'horror' ? (c.clues || []).length : c.events.length,
   }));
 }
 
+/** 恐怖推理类的兜底角色：把案件里的细节平分给 6 位当事人，各持一个选项作为立场 */
+function autoHorrorRoles(c) {
+  const opts = c.question.options;
+  const names = [['老周', '记录者', '🧙'], ['阿May', '目击者', '🧑‍🔧'], ['小陈', '邻里', '🧑‍💼'], ['老K', '值夜人', '🧑‍🔬'], ['小林', '当事人', '🧑‍💻'], ['小满', '旁观者', '🧑‍🎓']];
+  const clues = c.clues || [];
+  return names.map((d, i) => {
+    const cl = clues[i % Math.max(1, clues.length)] || { name: '细节', text: '我知道的就这么多。' };
+    return {
+      id: 'auto-h' + i, name: d[0], title: d[1],
+      layer: 'other',
+      hand: cl.name + '：' + cl.text,
+      line: '我手上的那一段是——' + cl.text,
+      stance: 'h' + (i % opts.length),
+    };
+  });
+}
+
 function autoRoles(c) {
+  if (c.kind === 'horror') return autoHorrorRoles(c);
   const defs = [
     ['dns', '老周', 'DNS 值班'],
     ['tcp', '阿May', '传输层'],
@@ -171,23 +212,51 @@ export function rolesFor(c) {
 
 /** 推首屏耗时之外的公开案件信息（不含手牌、台词、incident 细节） */
 export function publicCase(c, roles) {
+  if (c.kind === 'horror') {
+    return {
+      id: c.id,
+      no: c.no,
+      title: c.title,
+      difficulty: c.difficulty,
+      genre: c.genre || '',
+      tags: c.tags || [],
+      symptom: c.symptom,
+      story: c.story,
+      kind: 'horror',
+      speakSeconds: Math.round(speakMsFor(c) / 1000),
+      question: { q: c.question.q, options: c.question.options.slice() },
+      brief: '读完故事，听每位当事人手上的那一段，再选出真相。',
+      seatCount: roles.length,
+      seats: roles.map((r) => ({ seat: r.seat, roleId: r.id, roleName: r.name, roleTitle: r.title, layer: r.layer || 'other' })),
+    };
+  }
   return {
     id: c.id,
     no: c.no,
     title: c.title,
     difficulty: c.difficulty,
+    genre: c.genre || '',
     tags: c.tags || [],
     symptom: c.symptom,
     brief: c.brief,
+    speakSeconds: Math.round(speakMsFor(c) / 1000),
     baseMs: c._base.totalMs,
     obsMs: c._obs.totalMs,
     seatCount: roles.length,
-    seats: roles.map((r) => ({ seat: r.seat, roleName: r.name, roleTitle: r.title, layer: r.layer || 'other' })),
+    seats: roles.map((r) => ({ seat: r.seat, roleId: r.id, roleName: r.name, roleTitle: r.title, layer: r.layer || 'other' })),
   };
 }
 
 /* ---------- 服务端权威复算：假设校验 ---------- */
 export function verifyHypothesis(c, eventId, deltaRaw) {
+  if (c.kind === 'horror') {
+    const m = /^h(\d+)$/.exec(String(eventId || ''));
+    const idx = m ? Number(m[1]) : NaN;
+    if (!Number.isFinite(idx) || idx < 0 || idx >= c.question.options.length) {
+      return { error: 'HYPOTHESIS_UNKNOWN_EVENT', message: '选项「' + eventId + '」不在本案里' };
+    }
+    return { exact: idx === c.question.answer, residual: [], candidateTotalMs: 0, observedTotalMs: 0, fingerprint: '0x00000000' };
+  }
   const ev = c._base.events.find((e) => e.id === eventId);
   if (!ev) return { error: 'HYPOTHESIS_UNKNOWN_EVENT', message: '事件「' + eventId + '」不在本案时间线里' };
   const delta = Number(deltaRaw);
@@ -214,6 +283,19 @@ export function verifyHypothesis(c, eventId, deltaRaw) {
 
 /* ---------- 服务端权威复算：结案计分 ---------- */
 export function scoreAttempt(c, sub, serverAttempts) {
+  if (c.kind === 'horror') {
+    const pick = String(sub.picked == null ? '' : sub.picked);
+    const m = /^h(\d+)$/.exec(pick);
+    const idx = m ? Number(m[1]) : Number(pick);
+    const attempts = Math.max(1, Math.min(999, Math.floor(Number(serverAttempts || sub.attempts) || 1)));
+    const culpritOk = Number.isFinite(idx) && idx === c.question.answer;
+    const score = culpritOk ? 100 : 30;
+    return {
+      culpritOk, deltaOk: culpritOk, fieldOk: culpritOk,
+      score, grade: culpritOk ? 'S' : 'C', attempts, clues: 0,
+      truthLabel: c.truth && c.truth.twist ? c.truth.twist : c.question.options[c.question.answer],
+    };
+  }
   const inc = c.incident;
   const picked = typeof sub.picked === 'string' ? sub.picked : '';
   const delta = Number(sub.delta);
@@ -233,6 +315,18 @@ export function scoreAttempt(c, sub, serverAttempts) {
 
 /** 以「相对基准的残差」判断「有没有残差」——用于求「完全吻合」时的解释 */
 export function incidentSummary(c) {
+  if (c.kind === 'horror') {
+    return {
+      kind: 'horror',
+      culprit: 'h' + c.question.answer,
+      extraMs: 0,
+      label: c.question.options[c.question.answer],
+      baseMs: 0,
+      obsMs: 0,
+      shiftedCount: 0,
+      twist: c.truth.twist,
+    };
+  }
   return {
     culprit: c.incident.event,
     extraMs: c.incident.extraMs,

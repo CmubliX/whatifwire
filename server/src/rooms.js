@@ -7,11 +7,19 @@
  *   - 投票：未到投票环节、投不存在的事件、非房主越权推进，都会被拒绝
  *   - 重连：座位跟着匿名 sid 走，断线重连后回发快照与自己那 1 份手牌
  */
-import { caseById, rolesFor, publicCase } from './core.js';
+import { caseById, rolesFor, publicCase, speakMsFor } from './core.js';
+import { botLine } from './ai.js';
 
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const MAX_NAME = 16;
 const MAX_LOG = 120;
+
+const isHorror = (c) => !!c && c.kind === 'horror';
+const hCandidates = (c) => c.question.options.map((t, i) => ({ id: 'h' + i, label: t }));
+const hPickLabel = (c, id) => {
+  const i = Number(String(id == null ? '' : id).replace(/^h/, ''));
+  return c.question.options[i] != null ? c.question.options[i] : String(id);
+};
 
 export function sanitizeName(raw, fallback = '玩家') {
   const s = String(raw == null ? '' : raw)
@@ -27,9 +35,11 @@ export function normalizeRoomCode(raw) {
 }
 
 export class RoomManager {
-  constructor(db, { now = () => Date.now() } = {}) {
+  constructor(db, { now = () => Date.now(), ai = null, botVoteDelay = [2000, 4000] } = {}) {
     this.db = db;
     this.now = now;
+    this.ai = ai;
+    this.botVoteDelay = botVoteDelay;
     this.rooms = new Map();
     this._load();
   }
@@ -45,8 +55,12 @@ export class RoomManager {
       this.rooms.set(r.code, {
         code: r.code, caseId: r.caseId, c, roles, step: Math.min(r.step, roles.length + 3),
         hostSid: r.hostSid, seats, log: Array.isArray(r.log) ? r.log.slice(-MAX_LOG) : [],
+        bots: !!r.bots, botLines: {}, botCalls: {}, botVotes: {}, botPending: {}, botVoteRound: false, botTimers: [], says: {},
+        speakUntil: 0, speakMs: 0, speakTimer: null,
         conns: new Map(), createdAt: r.createdAt, updatedAt: r.updatedAt,
       });
+      const room = this.rooms.get(r.code);
+      if (this.phase(room) === 'speak') this._armSpeak(room, room.step, 0);
     }
   }
 
@@ -69,7 +83,9 @@ export class RoomManager {
     if (room.step === 0) {
       return {
         k: 'narrate',
-        text: '现在开庭。' + c.no + '「' + c.title + '」——基准 ' + c._base.totalMs + 'ms，现场 ' + c._obs.totalMs + 'ms。各位只讲自己手上的数据，不许编。',
+        text: isHorror(c)
+          ? '现在开庭。' + c.no + '「' + c.title + '」——先听故事，再听各位手上的那一段。每人只说自己看到、听到的，不许编。'
+          : '现在开庭。' + c.no + '「' + c.title + '」——基准 ' + c._base.totalMs + 'ms，现场 ' + c._obs.totalMs + 'ms。各位只讲自己手上的数据，不许编。',
       };
     }
     if (room.step === 1) {
@@ -78,14 +94,24 @@ export class RoomManager {
     if (room.step < 2 + n) {
       const seat = room.step - 2;
       const r = room.roles[seat];
-      return { k: 'speak', seat, roleId: r.id, text: r.line };
+      const bot = this._isBotSeat(room, seat);
+      const aiText = bot && room.botLines[seat] ? room.botLines[seat] : null;
+      const say = room.says && room.says[seat] ? room.says[seat].text : null;
+      return {
+        k: 'speak', seat, roleId: r.id,
+        text: aiText || say || r.line,
+        script: r.line,
+        said: !!say,
+        bot, ai: !!aiText, pending: !!(bot && room.botPending[seat]),
+      };
     }
-    if (room.step === 2 + n) return { k: 'vote', text: '投票指认：谁被多加了时间？' };
+    if (room.step === 2 + n) return { k: 'vote', text: isHorror(c) ? '投票：' + c.question.q : '投票指认：谁被多加了时间？' };
     return { k: 'reveal', text: '' };
   }
 
   voteCandidates(room) {
     const c = room.c;
+    if (isHorror(c)) return hCandidates(c);
     const ids = [];
     room.roles.forEach((r) => { if (ids.indexOf(r.stance) < 0) ids.push(r.stance); });
     if (ids.indexOf(c.incident.event) < 0) ids.push(c.incident.event);
@@ -97,13 +123,32 @@ export class RoomManager {
 
   revealData(room) {
     const c = room.c;
+    if (isHorror(c)) {
+      const rightId = 'h' + c.question.answer;
+      const votes = room.roles.map((r, i) => {
+        const s = room.seats.find((x) => x.seat === i);
+        const bot = !s && !!room.bots;
+        const pick = s && s.vote ? s.vote : (bot && room.botVotes[i]) ? room.botVotes[i] : r.stance;
+        return {
+          seat: i, name: s ? s.name : (bot ? this._botWho(r) : r.name), roleName: r.name, roleTitle: r.title,
+          pick, pickLabel: hPickLabel(c, pick), ok: pick === rightId, byPlayer: !!(s && s.vote), bot,
+        };
+      });
+      return {
+        kind: 'horror',
+        eventId: rightId, eventLabel: c.question.options[c.question.answer], extraMs: 0,
+        question: c.question.q, twist: c.truth.twist || '', why: c.truth.why, explain: c.question.explain || '',
+        votes, right: votes.filter((v) => v.ok).length, total: votes.length,
+      };
+    }
     const votes = room.roles.map((r, i) => {
       const s = room.seats.find((x) => x.seat === i);
-      const pick = s && s.vote ? s.vote : r.stance;
+      const bot = !s && !!room.bots;
+      const pick = s && s.vote ? s.vote : (bot && room.botVotes[i]) ? room.botVotes[i] : r.stance;
       const ev = c._base.events.find((e) => e.id === pick) || { label: pick };
       return {
-        seat: i, name: s ? s.name : r.name, roleName: r.name, roleTitle: r.title,
-        pick, pickLabel: ev.label, ok: pick === c.incident.event, byPlayer: !!(s && s.vote),
+        seat: i, name: s ? s.name : (bot ? this._botWho(r) : r.name), roleName: r.name, roleTitle: r.title,
+        pick, pickLabel: ev.label, ok: pick === c.incident.event, byPlayer: !!(s && s.vote), bot,
       };
     });
     const truthEv = c._base.events.find((e) => e.id === c.incident.event) || { label: c.incident.event };
@@ -113,30 +158,99 @@ export class RoomManager {
     };
   }
 
+  /* ---------- 机器人补位（空席由机器人填充；发言可由 AI 即兴，失败回退脚本） ---------- */
+  _botSeats(room) {
+    if (!room.bots) return [];
+    const out = [];
+    for (let i = 0; i < room.roles.length; i++) {
+      if (!room.seats.some((s) => s.seat === i)) out.push(i);
+    }
+    return out;
+  }
+
+  _isBotSeat(room, seat) {
+    return !!room.bots && !room.seats.some((s) => s.seat === seat);
+  }
+
+  _botWho(role) { return '机器人 · ' + role.name; }
+
+  _clearBotTimers(room) {
+    for (const t of room.botTimers || []) clearTimeout(t);
+    room.botTimers = [];
+  }
+
+  /* ---------- 发言计时：真人 60/75/90 秒（按难度），机器人只占一小段 ---------- */
+  _clearSpeakTimer(room) {
+    if (room.speakTimer) { clearTimeout(room.speakTimer); room.speakTimer = null; }
+  }
+
+  _armSpeak(room, step, leftMs) {
+    this._clearSpeakTimer(room);
+    const st = this.stepInfo(room);
+    const human = !!(st && st.k === 'speak' && !st.bot);
+    const full = human ? speakMsFor(room.c) : 9500;
+    const ms = (typeof leftMs === 'number' && leftMs > 0) ? leftMs : full;
+    room.speakMs = full;
+    room.speakUntil = this.now() + ms;
+    const code = room.code;
+    room.speakTimer = setTimeout(() => {
+      room.speakTimer = null;
+      if (this.rooms.get(code) !== room) return;
+      if (room.step !== step || this.phase(room) !== 'speak') return;
+      this._enterStep(room, room.step + 1);
+    }, ms + 120);
+    if (room.speakTimer && room.speakTimer.unref) room.speakTimer.unref();
+  }
+
+  _resetBotRound(room) {
+    this._clearBotTimers(room);
+    room.botLines = {};
+    room.botCalls = {};
+    room.botVotes = {};
+    room.botPending = {};
+    room.botVoteRound = false;
+    room.says = {};
+  }
+
+  _priorSpeakLines(room, seat) {
+    const out = [];
+    for (let i = 0; i < seat && i < room.roles.length; i++) {
+      const r = room.roles[i];
+      const said = room.says && room.says[i] ? room.says[i].text : null;
+      out.push({ name: r.name, title: r.title, text: room.botLines[i] || said || r.line });
+    }
+    return out;
+  }
+
   _isRevealed(room) {
     return room.step >= 0 && room.step >= this.totalSteps(room) - 1;
   }
 
   /* ---------- 状态快照 ---------- */
   publicState(room) {
-    const n = room.roles.length;
     const phase = this.phase(room);
+    const botSeats = this._botSeats(room);
     const seats = room.roles.map((r, i) => {
       const s = room.seats.find((x) => x.seat === i);
+      const bot = !s && !!room.bots;
       return {
-        seat: i, occupied: !!s, name: s ? s.name : null, connected: !!(s && s.connected),
-        isHost: !!(s && s.sid === room.hostSid), voted: !!(s && s.vote),
-        roleName: r.name, roleTitle: r.title,
+        seat: i, occupied: !!s, bot, name: s ? s.name : null, connected: !!(s && s.connected),
+        isHost: !!(s && s.sid === room.hostSid),
+        voted: s ? !!s.vote : !!(bot && room.botVotes[i]),
+        roleId: r.id, roleName: r.name, roleTitle: r.title,
       };
     });
+    const speakSt = this.stepInfo(room);
     const state = {
       t: 'state', code: room.code, step: room.step, totalSteps: this.totalSteps(room), phase,
       stepInfo: this.stepInfo(room), case: publicCase(room.c, room.roles),
       seats, log: room.log.slice(-MAX_LOG),
-      votesSubmitted: room.seats.filter((s) => s.vote).length,
-      votesNeeded: room.seats.filter((s) => s.connected).length,
+      bots: !!room.bots, botSeats: botSeats.length, botAI: !!(this.ai && this.ai.key),
+      votesSubmitted: room.seats.filter((s) => s.vote).length + botSeats.filter((i) => room.botVotes[i]).length,
+      votesNeeded: room.seats.filter((s) => s.connected).length + botSeats.length,
       serverTime: this.now(),
     };
+    if (phase === 'speak') state.speak = { ms: room.speakMs || speakMsFor(room.c), until: room.speakUntil || 0, bot: !!(speakSt && speakSt.bot) };
     if (phase === 'vote' || phase === 'reveal') state.candidates = this.voteCandidates(room);
     if (phase === 'reveal') state.reveal = this.revealData(room);
     return state;
@@ -155,6 +269,7 @@ export class RoomManager {
       code: room.code, caseId: room.caseId, phase: this.phase(room), step: room.step,
       totalSteps: this.totalSteps(room), seatCount: room.roles.length,
       occupied: room.seats.length, connected: room.seats.filter((s) => s.connected).length,
+      bots: !!room.bots,
       case: { no: room.c.no, title: room.c.title, difficulty: room.c.difficulty },
       players: room.seats.slice().sort((a, b) => a.seat - b.seat).map((s) => ({ seat: s.seat, name: s.name, connected: s.connected })),
       updatedAt: room.updatedAt,
@@ -199,7 +314,9 @@ export class RoomManager {
     const room = {
       code, caseId: c.id, c, roles, step: -1, hostSid: sid,
       seats: [{ seat: 0, sid, name: sanitizeName(name, '房主'), roleId: roles[0].id, vote: null, joinedAt: now, connected: true }],
-      log: [], conns: new Map(), createdAt: now, updatedAt: now,
+      log: [], bots: false, botLines: {}, botCalls: {}, botVotes: {}, botPending: {}, botVoteRound: false, botTimers: [], says: {},
+      speakUntil: 0, speakMs: 0, speakTimer: null,
+      conns: new Map(), createdAt: now, updatedAt: now,
     };
     this._addLog(room, '系统', room.seats[0].name + ' 创建了房间 ' + code + '，等待玩家加入。', true);
     this.rooms.set(code, room);
@@ -352,6 +469,11 @@ export class RoomManager {
       if (!r.ok) this._sendErr(conn, r.code, r.message);
       return;
     }
+    if (msg.t === 'say') {
+      const r = this._say(room, sid, msg.text);
+      if (!r.ok) this._sendErr(conn, r.code, r.message);
+      return;
+    }
     if (msg.t === 'vote') {
       const r = this._vote(room, sid, msg.target);
       if (!r.ok) this._sendErr(conn, r.code, r.message);
@@ -359,6 +481,11 @@ export class RoomManager {
     }
     if (msg.t === 'restart') {
       const r = this._restart(room, sid);
+      if (!r.ok) this._sendErr(conn, r.code, r.message);
+      return;
+    }
+    if (msg.t === 'bots') {
+      const r = this._setBots(room, sid, !!msg.on);
       if (!r.ok) this._sendErr(conn, r.code, r.message);
       return;
     }
@@ -374,8 +501,11 @@ export class RoomManager {
     if (sid !== room.hostSid) return this._err('NOT_HOST', '只有房主可以开庭');
     if (room.step >= 0) return this._err('ALREADY_STARTED', '会议已经开始了');
     const online = room.seats.filter((s) => s.connected).length;
-    if (online < 2) return this._err('NEED_MORE_PLAYERS', '至少 2 人在线才能开庭（再开一个标签页或换台设备加入这个房间）');
+    if (online < 2 && !(room.bots && online >= 1)) {
+      return this._err('NEED_MORE_PLAYERS', '至少 2 人在线才能开庭；也可以让房主先开启「机器人补位」，剩下的座位交给机器人');
+    }
     room.seats.forEach((s) => { s.vote = null; });
+    this._resetBotRound(room);
     this._enterStep(room, 0);
     return { ok: true };
   }
@@ -387,12 +517,35 @@ export class RoomManager {
     if (room.step >= last) return this._err('MEETING_ENDED', '会议已经结束');
     const st = this.stepInfo(room);
     if (st.k === 'vote') {
-      const pending = room.seats.filter((s) => s.connected && !s.vote).length;
-      if (pending > 0) return this._err('VOTE_PENDING', '还有 ' + pending + ' 位在线玩家未投票');
+      const pendingHumans = room.seats.filter((s) => s.connected && !s.vote).length;
+      const pendingBots = room.bots ? this._botSeats(room).filter((i) => !room.botVotes[i]).length : 0;
+      const pending = pendingHumans + pendingBots;
+      if (pending > 0) return this._err('VOTE_PENDING', '还有 ' + pending + ' 位玩家未投票' + (pendingBots ? '（含机器人正在按立场投票）' : ''));
       this._enterStep(room, room.step + 1);
       return { ok: true };
     }
     this._enterStep(room, room.step + 1);
+    return { ok: true };
+  }
+
+  /** 自由发言：轮到自己时把自己说的话发上来（前端语音转写或手动输入），公开给全场 */
+  _say(room, sid, text) {
+    const seat = room.seats.find((s) => s.sid === sid);
+    if (!seat) return this._err('NOT_SEATED', '你不在这个房间里');
+    const st = this.stepInfo(room);
+    if (!st || st.k !== 'speak') return this._err('NOT_SPEAK_PHASE', '现在不是发言环节');
+    if (st.seat !== seat.seat) return this._err('NOT_MY_TURN', '还没轮到你发言，先听听别人怎么说');
+    const t = String(text == null ? '' : text)
+      .replace(/[\u0000-\u001f\u007f-\u009f]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 200);
+    if (!t) return this._err('EMPTY_SAY', '没有听到内容，再说一次或直接输入文字');
+    room.says = room.says || {};
+    room.says[seat.seat] = { text: t, at: this.now() };
+    this._addLog(room, seat.name, t, false);
+    this._persist(room);
+    this._broadcast(room);
     return { ok: true };
   }
 
@@ -401,8 +554,13 @@ export class RoomManager {
     if (!seat) return this._err('NOT_SEATED', '你不在这个房间里');
     const st = this.stepInfo(room);
     if (!st || st.k !== 'vote') return this._err('NOT_VOTE_PHASE', '现在不是投票环节');
-    const ev = room.c._base.events.find((e) => e.id === target);
-    if (!ev) return this._err('BAD_TARGET', '没有这个环节，请从可选列表里选');
+    if (isHorror(room.c)) {
+      const okTarget = /^h\d+$/.test(String(target || '')) && room.c.question.options[Number(String(target).slice(1))] != null;
+      if (!okTarget) return this._err('BAD_TARGET', '没有这个选项，请从可选列表里选');
+    } else {
+      const ev = room.c._base.events.find((e) => e.id === target);
+      if (!ev) return this._err('BAD_TARGET', '没有这个环节，请从可选列表里选');
+    }
     if (seat.vote === target) return { ok: true };
     seat.vote = target;
     this._addLog(room, seat.name, '已投票。', true);
@@ -417,6 +575,7 @@ export class RoomManager {
     if (room.step < 0) return this._err('NOT_STARTED', '会议还没有开始');
     room.step = -1;
     room.seats.forEach((s) => { s.vote = null; });
+    this._resetBotRound(room);
     room.log = [];
     this._addLog(room, '系统', '房主重开一局，手牌已重新发好，等待开庭。', true);
     this._persist(room);
@@ -429,29 +588,139 @@ export class RoomManager {
     if (this.stepInfo(room)?.k !== 'vote') return false;
     const online = room.seats.filter((s) => s.connected);
     if (!online.length) return false;
-    const pending = online.filter((s) => !s.vote).length;
-    if (pending > 0) return false;
+    if (online.some((s) => !s.vote)) return false;
+    const bots = this._botSeats(room);
+    if (bots.length && bots.some((i) => !room.botVotes[i])) {
+      this._maybeScheduleBotVotes(room);
+      return false;
+    }
     this._enterStep(room, room.step + 1);
     return true;
   }
 
+  /**
+   * 真人全部投完票后，让空席机器人延迟 2–4 秒（可配置）按自己的角色立场自动投票。
+   * 每局每个机器人只投一次；机器人投完才会自动揭晓。
+   */
+  _maybeScheduleBotVotes(room) {
+    if (!room.bots || room.botVoteRound) return;
+    const st = this.stepInfo(room);
+    if (!st || st.k !== 'vote') return;
+    const humans = room.seats.filter((s) => s.connected);
+    if (!humans.length) return;
+    if (humans.some((s) => !s.vote)) return;
+    const bots = this._botSeats(room);
+    if (!bots.length) return;
+    if (bots.every((i) => room.botVotes[i])) return;
+    room.botVoteRound = true;
+    const lo = Math.max(0, Number(this.botVoteDelay[0]) || 0);
+    const hi = Math.max(lo, Number(this.botVoteDelay[1]) || lo);
+    for (const seat of bots) {
+      if (room.botVotes[seat]) continue;
+      const delay = lo + Math.floor(Math.random() * Math.max(1, hi - lo + 1));
+      const timer = setTimeout(() => {
+        room.botTimers = (room.botTimers || []).filter((t) => t !== timer);
+        if (this.rooms.get(room.code) !== room) return;
+        const cur = this.stepInfo(room);
+        if (!cur || cur.k !== 'vote') return;
+        if (!this._isBotSeat(room, seat) || room.botVotes[seat]) return;
+        room.botVotes[seat] = room.roles[seat].stance;
+        this._addLog(room, this._botWho(room.roles[seat]), '已投票。', true);
+        this._persist(room);
+        if (!this._checkVotes(room)) this._broadcast(room);
+      }, delay);
+      room.botTimers.push(timer);
+    }
+  }
+
+  /** 房主在大厅开关机器人补位；开局后锁定，重开后可再调整 */
+  _setBots(room, sid, on) {
+    if (sid !== room.hostSid) return this._err('NOT_HOST', '只有房主可以切换机器人补位');
+    if (room.step >= 0) return this._err('ALREADY_STARTED', '会议开始后不能更改机器人补位；重开一局后再调整');
+    const next = !!on;
+    if (!!room.bots === next) return { ok: true };
+    room.bots = next;
+    this._addLog(room, '系统', next
+      ? '房主开启机器人补位：空席将由机器人入座' + (this.ai && this.ai.key ? '（AI 即兴发言，失败回退脚本台词）' : '（当前未配置模型 Key，使用脚本台词与角色立场）') + '。'
+      : '房主关闭机器人补位，空席保持空缺。', true);
+    this._persist(room);
+    this._broadcast(room);
+    return { ok: true };
+  }
+
+  /** 机器人发言：异步请求模型；成功且仍停在该步就替换预设台词，失败/超时保持预设 */
+  async _botSpeak(room, seat, step) {
+    const role = room.roles[seat];
+    let res = { ok: false };
+    try {
+      res = await botLine(this.ai, {
+        caseInfo: isHorror(room.c)
+          ? { kind: 'horror', no: room.c.no, title: room.c.title, symptom: room.c.symptom, story: room.c.story }
+          : {
+              kind: 'timeline',
+              no: room.c.no, title: room.c.title, symptom: room.c.symptom,
+              baseMs: room.c._base.totalMs, obsMs: room.c._obs.totalMs,
+            },
+        role,
+        priorLines: this._priorSpeakLines(room, seat),
+      });
+    } catch { res = { ok: false }; }
+    try { this.db.recordAi(null, 'bot', !!(res && res.ok), (res && res.usage && res.usage.total_tokens) || 0); } catch { /* 统计失败不影响流程 */ }
+    delete room.botPending[seat];
+    if (this.rooms.get(room.code) !== room || room.step !== step) return;
+    if (res && res.ok && this._isBotSeat(room, seat)) {
+      room.botLines[seat] = res.text;
+      const who = this._botWho(role);
+      for (let i = room.log.length - 1; i >= 0; i--) {
+        const l = room.log[i];
+        if (l && l.who === who && l.text === role.line) { l.text = res.text; break; }
+      }
+    }
+    this._persist(room);
+    this._broadcast(room);
+  }
+
   _enterStep(room, step) {
+    this._clearBotTimers(room);
+    this._clearSpeakTimer(room);
+    room.speakUntil = 0;
+    room.speakMs = 0;
     room.step = step;
+    const n = room.roles.length;
+    let botWillSpeak = -1;
+    if (step >= 2 && step < 2 + n) {
+      const seat = step - 2;
+      if (this._isBotSeat(room, seat) && this.ai && this.ai.key && !room.botCalls[seat]) {
+        room.botCalls[seat] = 1; // 每局每个机器人最多生成 1 次（无论成功与否）
+        room.botPending[seat] = true;
+        botWillSpeak = seat;
+      }
+    }
     const st = this.stepInfo(room);
     if (st.k === 'narrate' || st.k === 'deal') {
       this._addLog(room, '法官', st.text, true);
     } else if (st.k === 'speak') {
       const r = room.roles[st.seat];
-      this._addLog(room, r.name + '（' + r.title + '）', st.text, false);
+      this._addLog(room, st.bot ? this._botWho(r) : r.name + '（' + r.title + '）', st.text, false);
     } else if (st.k === 'vote') {
+      room.botVotes = {};
+      room.botVoteRound = false;
       this._addLog(room, '法官', '投票开始。', true);
+      const bots = this._botSeats(room).length;
+      if (bots) this._addLog(room, '法官', '空席由 ' + bots + ' 位机器人按角色立场参与投票。', true);
     } else if (st.k === 'reveal') {
       this._addLog(room, '法官', '揭晓。', true);
-      const truthEv = room.c._base.events.find((e) => e.id === room.c.incident.event) || { label: room.c.incident.event };
-      this._addLog(room, '真相', truthEv.label + ' +' + room.c.incident.extraMs + 'ms —— ' + room.c.truth.why, false);
+      if (isHorror(room.c)) {
+        this._addLog(room, '真相', (room.c.truth.twist ? room.c.truth.twist + ' —— ' : '') + room.c.truth.why, false);
+      } else {
+        const truthEv = room.c._base.events.find((e) => e.id === room.c.incident.event) || { label: room.c.incident.event };
+        this._addLog(room, '真相', truthEv.label + ' +' + room.c.incident.extraMs + 'ms —— ' + room.c.truth.why, false);
+      }
     }
+    if (st.k === 'speak') this._armSpeak(room, step, 0);
     this._persist(room);
     this._broadcast(room);
+    if (botWillSpeak >= 0) this._botSpeak(room, botWillSpeak, step).catch(() => { delete room.botPending[botWillSpeak]; });
   }
 
   /* ---------- 运维 ---------- */
@@ -462,6 +731,8 @@ export class RoomManager {
       const idle = t - room.updatedAt;
       const noOnline = !room.seats.some((s) => s.connected);
       if (idle > 6 * 3600 * 1000 || (noOnline && idle > 15 * 60 * 1000)) {
+        this._clearBotTimers(room);
+        this._clearSpeakTimer(room);
         for (const set of room.conns.values()) for (const conn of set) { try { conn.close(4000, 'room expired'); } catch { /* ignore */ } }
         this.rooms.delete(code);
         this.db.deleteRoom(code);

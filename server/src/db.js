@@ -50,6 +50,7 @@ CREATE TABLE IF NOT EXISTS rooms (
   step       INTEGER NOT NULL,
   host_sid   TEXT NOT NULL,
   log        TEXT NOT NULL,
+  bots       INTEGER NOT NULL DEFAULT 0,
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL
 );
@@ -81,6 +82,11 @@ export function openDb(file) {
   }
   db.exec('PRAGMA foreign_keys = ON');
   db.exec(SCHEMA);
+  // 旧库迁移：rooms 表补上机器人补位开关列（默认关闭）
+  try {
+    const cols = db.prepare('PRAGMA table_info(rooms)').all().map((r) => r.name);
+    if (cols.length && cols.indexOf('bots') < 0) db.exec('ALTER TABLE rooms ADD COLUMN bots INTEGER NOT NULL DEFAULT 0');
+  } catch { /* 忽略：旧版本 SQLite 不支持时按内存态处理 */ }
 
   const st = {
     userExists: db.prepare('SELECT sid, name FROM users WHERE sid = ?'),
@@ -107,9 +113,9 @@ export function openDb(file) {
     aiInsert: db.prepare('INSERT INTO ai_usage (sid, kind, ok, tokens, ts) VALUES (?, ?, ?, ?, ?)'),
     aiCountSince: db.prepare('SELECT COUNT(*) AS n FROM ai_usage WHERE sid = ? AND kind = ? AND ts >= ?'),
     roomUpsert: db.prepare(
-      'INSERT INTO rooms (code, case_id, step, host_sid, log, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?) ' +
+      'INSERT INTO rooms (code, case_id, step, host_sid, log, bots, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ' +
       'ON CONFLICT(code) DO UPDATE SET case_id = excluded.case_id, step = excluded.step, host_sid = excluded.host_sid, ' +
-      'log = excluded.log, updated_at = excluded.updated_at'
+      'log = excluded.log, bots = excluded.bots, updated_at = excluded.updated_at'
     ),
     roomGet: db.prepare('SELECT * FROM rooms WHERE code = ?'),
     roomAll: db.prepare('SELECT * FROM rooms ORDER BY updated_at DESC'),
@@ -182,7 +188,7 @@ export function openDb(file) {
     },
     saveRoom(room) {
       const now = Date.now();
-      st.roomUpsert.run(room.code, room.caseId, room.step, room.hostSid, JSON.stringify(room.log || []), room.createdAt, now);
+      st.roomUpsert.run(room.code, room.caseId, room.step, room.hostSid, JSON.stringify(room.log || []), room.bots ? 1 : 0, room.createdAt, now);
       st.rpDel.run(room.code);
       for (const s of room.seats) {
         st.rpIns.run(room.code, s.seat, s.sid, s.name, s.roleId, s.vote || null, s.joinedAt);
@@ -202,6 +208,7 @@ export function openDb(file) {
         caseId: r.case_id,
         step: r.step,
         hostSid: r.host_sid,
+        bots: !!r.bots,
         log: JSON.parse(r.log || '[]'),
         createdAt: r.created_at,
         updatedAt: r.updated_at,

@@ -121,6 +121,127 @@
     @keyframes breathe{0%,100%{opacity:.25}50%{opacity:.8}}
   }
 
+  /* ---------- 第一人称 2.5D 圆桌 ---------- */
+  .fpbar{display:flex;align-items:center;gap:6px;padding:8px 11px;border-bottom:1px solid var(--line);background:rgba(10,15,25,.55)}
+  .fpbar .lab{font-size:11px;color:var(--muted);margin-right:2px}
+  .fpbar button{font:600 11.5px/1 inherit;color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+  .fpbar button.on{color:#08120f;background:var(--teal);border-color:var(--teal)}
+  .fpbar .spacer{flex:1}
+  .fpbar .fpnote{font-size:11px;color:var(--dim)}
+  .fpstage{position:relative;height:452px;overflow:hidden;perspective:1100px;background:radial-gradient(120% 90% at 50% 6%,#1b2740 0%,#0c121d 58%,#070a11 100%);transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+  .fpstage.zoom{transform:scale(1.014)}
+  .fpstage::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(72% 62% at 50% 54%,transparent 42%,rgba(0,0,0,.58) 100%)}
+  .fpwall{position:absolute;left:0;right:0;top:0;height:44%;background:linear-gradient(180deg,rgba(24,36,58,.92),rgba(12,18,30,0));border-bottom:1px solid rgba(120,150,190,.12)}
+  .fpwin{position:absolute;left:11%;top:24px;width:76px;height:92px;border-radius:6px;background:linear-gradient(180deg,#16294a,#0d1a2e);border:2px solid #2b3b55;box-shadow:0 0 24px rgba(120,160,255,.12)}
+  .fpwin::after{content:'';position:absolute;inset:6px;border:1px solid rgba(140,170,210,.22);border-radius:2px}
+  .fptable{position:absolute;left:50%;bottom:-52px;width:112%;height:258px;transform:translateX(-50%);border-radius:50%;
+    background:radial-gradient(60% 80% at 50% 28%,#26365a 0%,#17243c 56%,#101a2d 100%);
+    border:1px solid rgba(242,181,60,.28);box-shadow:0 -12px 50px rgba(0,0,0,.55),inset 0 2px 0 rgba(180,210,255,.08)}
+  .fptable::before{content:'';position:absolute;left:8%;right:8%;top:16px;bottom:54px;border-radius:50%;border:1px dashed rgba(242,181,60,.18)}
+  .fphub{position:absolute;left:50%;bottom:104px;transform:translateX(-50%);text-align:center;line-height:1.3;pointer-events:none}
+  .fphub b{display:block;font-size:13px;letter-spacing:2px;color:var(--amber)}
+  .fphub small{font:10.5px var(--mono);color:var(--muted)}
+  .fpseat{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;width:116px;text-align:center;
+    transition:transform .5s cubic-bezier(.2,.7,.2,1),filter .5s,opacity .5s}
+  .fpstage.zoom .fpseat:not(.speak){filter:saturate(.85) brightness(.92)}
+  .fpseat .av{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:#eef4ff;
+    border:2px solid rgba(140,170,210,.4);box-shadow:0 8px 20px rgba(0,0,0,.45);position:relative;transition:box-shadow .4s}
+  .fpseat.bot .av{border-style:dashed;border-color:var(--teal)}
+  .fpseat.off .av{opacity:.45}
+  .fpseat .nm{font-size:12.5px;font-weight:700;color:#dbe6f7;max-width:116px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fpseat .rl{font-size:10.5px;color:var(--muted);max-width:116px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fpseat .badges{display:flex;gap:4px;align-items:center;min-height:15px}
+  .fpseat .aid{font:800 8.5px/1 var(--mono);background:#0d1b1a;color:#8ff0c9;border:1px solid var(--teal);border-radius:4px;padding:3px 4px}
+  .fpseat .chk{width:15px;height:15px;border-radius:50%;background:var(--green);color:#08120f;font-size:10px;display:flex;align-items:center;justify-content:center}
+  .fpseat.speak{transform:translateX(-50%) scale(1.16);z-index:3}
+  .fpseat.speak .av{border-color:var(--amber);box-shadow:0 0 0 6px rgba(242,181,60,.14),0 12px 28px rgba(0,0,0,.55);animation:avfloat 5.2s ease-in-out infinite,avglowHot .95s ease-in-out infinite}
+  .fpseat.speak .nm{color:var(--amber)}
+  .fpwave{display:none;gap:2.5px;align-items:flex-end;height:14px}
+  .fpseat.speak .fpwave{display:flex}
+  .fpwave i{width:3px;height:5px;background:var(--amber);border-radius:2px;animation:fpwave .9s ease-in-out infinite}
+  .fpwave i:nth-child(2){animation-delay:.14s}.fpwave i:nth-child(3){animation-delay:.28s}.fpwave i:nth-child(4){animation-delay:.42s}
+  @keyframes fpwave{0%,100%{height:4px;opacity:.45}50%{height:14px;opacity:1}}
+  .fpme{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:min(95%,640px);z-index:5;border:1px solid rgba(45,212,191,.42);border-radius:14px;
+    padding:9px 13px;background:linear-gradient(180deg,rgba(12,24,26,.95),rgba(10,15,25,.94));box-shadow:0 -8px 28px rgba(0,0,0,.55);cursor:pointer}
+  .fpme .hd{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);flex-wrap:wrap}
+  .fpme .hd b{color:#8ff0c9;font-size:12.5px}
+  .fpme .hd .pov{margin-left:auto;font-size:10.5px;color:var(--dim)}
+  .fpme .txt{font-size:12.6px;line-height:1.72;color:var(--txt);margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
+  .fpme.open .txt{display:block;-webkit-line-clamp:unset;max-height:230px;overflow-y:auto}
+  .fpme .more{font-size:10.5px;color:var(--teal);margin-top:4px}
+  .fpme.open .more{color:var(--dim)}
+  .fpme.speaking{border-color:var(--amber);box-shadow:0 -8px 28px rgba(0,0,0,.55),0 0 0 2px rgba(242,181,60,.22)}
+  .fpme.speaking .hd b{color:var(--amber)}
+  .fpme .mywave{display:none;gap:2.5px;align-items:flex-end;height:13px;margin-left:4px}
+  .fpme.speaking .mywave{display:inline-flex}
+  .fpme .mywave i{width:3px;height:5px;background:var(--amber);border-radius:2px;animation:fpwave .9s ease-in-out infinite}
+  .fpme .mywave i:nth-child(2){animation-delay:.14s}.fpme .mywave i:nth-child(3){animation-delay:.28s}.fpme .mywave i:nth-child(4){animation-delay:.42s}
+  /* ---------- 专属头像 + 发言计时 ---------- */
+  .avart{display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;background:#16213a;object-fit:cover}
+  .fpseat .av{animation:avfloat 5.2s ease-in-out infinite,avglow 6.8s ease-in-out var(--avd,0s) infinite}
+  @keyframes avfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+  .fpseat .av .avfallback{font-size:19px;font-weight:700;color:#eef4ff}
+  .fpseat .left{display:none;font:700 10.5px/1 var(--mono);color:var(--amber);background:rgba(242,181,60,.12);border:1px solid rgba(242,181,60,.35);border-radius:999px;padding:2px 6px}
+  .fpseat.speak .left{display:inline-block}
+  .fpseat.speak .left.low,.fpme .myleft.low{color:#ffab9f;border-color:rgba(248,113,113,.5);background:rgba(248,113,113,.14)}
+  .fpme .myleft{display:none;font:700 11px/1 var(--mono);color:var(--amber);border:1px solid rgba(242,181,60,.35);border-radius:999px;padding:2px 7px}
+  .fpme.speaking .myleft{display:inline-block}
+  .fpme .meav{width:26px;height:26px;border-radius:50%;overflow:hidden;border:1px solid rgba(45,212,191,.5);background:#16213a;flex:none;display:inline-flex;align-items:center;justify-content:center;animation:avglowSm 6.8s ease-in-out var(--avd,0s) infinite}
+  .fpme.speaking .meav{animation:avglowSmHot 1.05s ease-in-out infinite}
+  .fpme .meav svg,.fpme .meav img{width:100%;height:100%}
+  .m-hand .mhandav{width:30px;height:30px;border-radius:50%;overflow:hidden;border:1px solid rgba(45,212,191,.5);background:#16213a;float:right;margin:-2px 0 0 8px}
+  .m-hand .mhandav svg,.m-hand .mhandav img{width:100%;height:100%}
+  .seatclock{display:flex;align-items:center;gap:8px;position:relative;overflow:hidden;margin:0 0 8px;padding:6px 11px;border:1px solid rgba(242,181,60,.3);border-radius:10px;background:rgba(242,181,60,.07)}
+  .seatclock i{position:absolute;left:0;top:0;bottom:0;background:rgba(242,181,60,.14);transition:width .3s linear}
+  .seatclock span{position:relative;font:600 11.5px/1.4 var(--mono);color:var(--amber);letter-spacing:.3px}
+  .seatclock.low{border-color:rgba(248,113,113,.5);background:rgba(248,113,113,.09)}
+  .seatclock.low span{color:#ffab9f}
+  .seatclock.low i{background:rgba(248,113,113,.18)}
+  .saybox .sh .left{font:700 11.5px/1 var(--mono);color:var(--amber);border:1px solid rgba(242,181,60,.35);border-radius:999px;padding:3px 8px}
+  .saybox .sh .left.low{color:#ffab9f;border-color:rgba(248,113,113,.5)}
+  .seatgrid .sav{overflow:hidden;animation:avglow 6.8s ease-in-out var(--avd,0s) infinite}
+  .seatgrid .sav svg,.seatgrid .sav img{width:100%;height:100%}
+  @media (prefers-reduced-motion:reduce){ .fpseat .av,.fpseat.speak .av,.fpme .meav,.seatgrid .sav{animation:none} }
+  /* 写实插画头像：缓慢呼吸/歪头，发言时快速点头 */
+  .avimg{animation:avbreath 7.4s ease-in-out var(--avd,0s) infinite alternate;transform-origin:50% 78%}
+  @keyframes avbreath{from{transform:scale(1.03) rotate(-.7deg)}to{transform:scale(1.085) rotate(.85deg) translateY(-1.2px)}}
+  @keyframes avnod{from{transform:scale(1.04) rotate(-1.7deg)}to{transform:scale(1.1) rotate(1.9deg) translateY(-2px)}}
+  .fpseat.speak .avimg,.fpme.speaking .avimg,.scard.speaking .avimg,.avimg.speaking,.speaking .avimg{animation:avnod .46s ease-in-out infinite alternate}
+  /* 呼吸光：平时冷色微光随呼吸起伏，发言时转成琥珀快光 */
+  @keyframes avglow{
+    0%,100%{box-shadow:0 0 0 1px rgba(45,212,191,.12),0 0 9px 0 rgba(45,212,191,.08),0 8px 20px rgba(0,0,0,.45)}
+    50%{box-shadow:0 0 0 1px rgba(45,212,191,.36),0 0 20px 4px rgba(45,212,191,.30),0 8px 20px rgba(0,0,0,.45)}
+  }
+  @keyframes avglowHot{
+    0%,100%{box-shadow:0 0 0 2px rgba(242,181,60,.50),0 0 12px 1px rgba(242,181,60,.35),0 12px 28px rgba(0,0,0,.55)}
+    50%{box-shadow:0 0 0 3px rgba(242,181,60,.85),0 0 32px 9px rgba(242,181,60,.55),0 12px 28px rgba(0,0,0,.55)}
+  }
+  @keyframes avglowSm{
+    0%,100%{box-shadow:0 0 0 1px rgba(45,212,191,.12),0 0 6px 0 rgba(45,212,191,.10)}
+    50%{box-shadow:0 0 0 1px rgba(45,212,191,.42),0 0 11px 2px rgba(45,212,191,.36)}
+  }
+  @keyframes avglowSmHot{
+    0%,100%{box-shadow:0 0 0 1px rgba(242,181,60,.50),0 0 6px 1px rgba(242,181,60,.30)}
+    50%{box-shadow:0 0 0 2px rgba(242,181,60,.90),0 0 13px 3px rgba(242,181,60,.55)}
+  }
+  .scard.speaking .sav{animation:avglowHot .95s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){ .avimg{animation:none} }
+
+  /* ---------- 自由发言 / 语音面板 ---------- */
+  .saybox{margin-top:12px;border:1px solid rgba(45,212,191,.35);border-radius:14px;padding:11px 13px;background:linear-gradient(180deg,rgba(45,212,191,.08),rgba(15,21,32,.72))}
+  .saybox .sh{display:flex;align-items:baseline;gap:8px;font-size:12.4px;line-height:1.65;color:var(--muted);margin-bottom:9px;flex-wrap:wrap}
+  .saybox .sh b{color:#8ff0c9;font-size:13px}
+  .saybox .mic{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .saybox .micbtn{display:inline-flex;align-items:center;gap:7px}
+  .saybox .micbtn.rec{background:var(--red)!important;border-color:var(--red)!important;color:#150507!important;animation:recpulse 1.1s ease-in-out infinite}
+  @keyframes recpulse{0%,100%{box-shadow:0 0 0 0 rgba(248,113,113,.5)}50%{box-shadow:0 0 0 8px rgba(248,113,113,0)}}
+  .saybox .st{font-size:11.5px;color:var(--muted)}
+  .saybox .sayrow{display:flex;gap:8px;margin-top:9px;align-items:stretch}
+  .saybox textarea{flex:1;min-height:46px;max-height:110px;resize:vertical;border:1px solid var(--line);border-radius:10px;background:rgba(8,12,20,.6);color:var(--txt);
+    padding:9px 11px;font:13px/1.6 inherit;outline:none}
+  .saybox textarea:focus{border-color:rgba(45,212,191,.5)}
+  .saybox .sayrow .btn{flex:0 0 auto}
+
   .rctrl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
   .rctrl .hint{font-size:12px;color:var(--muted)}
 
@@ -152,6 +273,7 @@
   .dossier h4{font-size:17px;margin:7px 0 8px;letter-spacing:.3px}
   .dtags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:11px}
   .dtags span{font-size:10.5px;border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--muted)}
+  .dtags span.gtag{color:#ff9c92;border-color:rgba(248,113,113,.45);background:rgba(248,113,113,.08)}
   .dmeter{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:8px 11px;margin-bottom:11px}
   .dmeter div{display:flex;flex-direction:column;line-height:1.35}
   .dmeter small{font-size:10.5px;color:var(--dim)}
@@ -160,6 +282,12 @@
   .dmeter span{color:var(--dim)}
   .dsym{font-size:12.5px;white-space:pre-wrap;margin:0 0 9px;color:var(--muted)}
   .dbrief{font-size:12px;color:var(--dim);white-space:pre-wrap;margin:0;line-height:1.7}
+  .dstory{max-height:46vh;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:rgba(0,0,0,.18);margin-bottom:4px}
+  .dstory p{font-size:12.4px;line-height:1.85;color:var(--muted);margin:0 0 9px;white-space:pre-wrap}
+  .dstory p:last-child{margin-bottom:0}
+  .dstory p:hover{color:var(--txt)}
+  .dstory-hint{font-size:10.5px;color:var(--dim);margin:6px 0 0}
+  .rt-truth .tvt{font-size:16px;line-height:1.55;font-weight:800;color:var(--rose,#ff9c92);letter-spacing:.3px}
 
   .fieldq{font-size:12.5px;color:var(--muted);margin:4px 0 9px}
   #rvote{border:1px solid var(--line);border-radius:13px;background:rgba(15,21,32,.72);padding:14px 15px;margin-top:12px}
@@ -250,6 +378,99 @@
   .invite b.code{font:800 21px/1 var(--mono);letter-spacing:4px;color:var(--amber);margin:0 4px;vertical-align:-1px}
   .invite small{display:block;color:var(--muted);font-size:12px;margin-top:3px;line-height:1.65}
   .invite .iback{color:var(--dim);font-size:12px;text-decoration:underline;background:none;border:0;padding:0;margin-top:6px;display:inline-block;cursor:pointer}
+
+  /* ---------- 法官拟人化：语音条 / 开场卡牌 ---------- */
+  .bubble .who.jwho{display:flex;align-items:center;gap:7px}
+  .javat{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;
+          background:radial-gradient(circle at 35% 30%, #ffe2a0, #c98a1d 68%, #7a4d0c);color:#1a1204;
+          font-size:13px;font-weight:800;box-shadow:0 0 0 1px rgba(242,181,60,.45), 0 2px 8px rgba(0,0,0,.4);flex:none}
+  .jvoice{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-4px 0 12px;padding:0 2px}
+  .jv-btn{border:1px solid var(--line);background:rgba(15,21,32,.72);color:var(--muted);border-radius:999px;
+          padding:4px 10px;font-size:11.5px;line-height:1.4;transition:.15s}
+  .jv-btn:hover{border-color:rgba(242,181,60,.45);color:var(--txt)}
+  .jv-btn.on{color:var(--amber);border-color:rgba(242,181,60,.42);background:rgba(242,181,60,.09)}
+  .jv-btn.speaking{color:var(--teal);border-color:rgba(45,212,191,.45);background:rgba(45,212,191,.1);
+                   box-shadow:0 0 0 3px rgba(45,212,191,.08)}
+  .jv-sel{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--dim);margin:0;min-width:0}
+  .jvoice select{width:auto;max-width:245px;padding:4px 8px;font-size:11.5px;border-radius:999px;
+                 background:#0b101a;line-height:1.4}
+  .jv-hint{font-size:11.5px;color:var(--dim);flex:1 1 160px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @media (max-width:760px){
+    .jvoice{gap:6px;margin:-2px 0 10px}
+    .jv-sel{flex:1 1 100%}
+    .jvoice select{flex:1;max-width:none;font-size:14px;padding:7px 9px}
+    .jv-hint{flex:1 1 100%}
+  }
+  .openfx{position:fixed;inset:0;z-index:80;pointer-events:none;overflow:hidden;perspective:1000px}
+  .fx-dim{position:absolute;inset:0;opacity:0;transition:opacity .35s ease;
+          background:radial-gradient(720px 500px at 50% 46%, rgba(28,40,68,.82), rgba(5,8,14,.93));
+          backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+  .openfx.on .fx-dim{opacity:1}
+  .fx-head{position:absolute;left:0;right:0;top:clamp(22px,7vh,64px);text-align:center;z-index:5;padding:0 18px;
+           opacity:0;transform:translateY(10px);transition:opacity .45s .18s ease, transform .45s .18s ease}
+  .openfx.on .fx-head{opacity:1;transform:none}
+  .fx-head span{display:block;font:700 10.5px/1.4 var(--mono);letter-spacing:3px;color:var(--amber);margin-bottom:8px}
+  .fx-head b{display:block;font-size:clamp(18px,3.4vw,26px);font-weight:800;letter-spacing:.5px;color:#f4ead4;line-height:1.35}
+  .fx-head small{display:block;font-size:12px;color:var(--muted);margin-top:5px}
+  .fx-skip{position:absolute;right:16px;top:16px;z-index:9;pointer-events:auto;border:1px solid rgba(242,181,60,.35);
+           background:rgba(15,21,32,.72);color:var(--muted);border-radius:999px;padding:5px 12px;font-size:12px}
+  .fx-skip:hover{color:var(--txt);border-color:rgba(242,181,60,.6)}
+  .fx-deck{position:absolute;left:50%;top:50%;width:104px;height:148px;margin:-74px 0 0 -52px;z-index:6;
+           transform-style:preserve-3d;opacity:0;transform:rotateY(0deg) scale(.7);
+           transition:opacity .28s ease, transform .75s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+  .openfx.on .fx-deck{opacity:1;transform:rotateY(0deg) scale(1)}
+  .openfx.on .fx-deck.flip{transform:rotateY(180deg) scale(1)}
+  .openfx.on .fx-deck.gone{opacity:0;transition:opacity .2s ease}
+  .fx-card{position:absolute;inset:0;border-radius:13px;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+           display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden;
+           box-shadow:0 20px 50px rgba(0,0,0,.55), 0 0 0 1px rgba(242,181,60,.25)}
+  .fx-back{background:repeating-linear-gradient(45deg, rgba(242,181,60,.08) 0 1px, transparent 1px 9px),
+           repeating-linear-gradient(-45deg, rgba(242,181,60,.08) 0 1px, transparent 1px 9px),
+           linear-gradient(160deg,#243253,#0d1424);border:1px solid rgba(242,181,60,.5)}
+  .fx-back::before{content:'';position:absolute;inset:7px;border:1px solid rgba(242,181,60,.28);border-radius:8px}
+  .fx-back span{font:800 26px/1 var(--mono);letter-spacing:2px;color:rgba(242,181,60,.85)}
+  .fx-back small{font-size:8px;letter-spacing:2px;color:rgba(242,181,60,.55)}
+  .fx-front{transform:rotateY(180deg);background:linear-gradient(160deg,#3a2c15,#171108 72%);
+            border:1px solid rgba(242,181,60,.75);color:#f2b53c}
+  .fx-seal{font-size:30px;line-height:1;filter:drop-shadow(0 0 10px rgba(242,181,60,.35))}
+  .fx-front b{font-size:12px;letter-spacing:2px;font-weight:800}
+  .fx-front small{font-size:8.5px;letter-spacing:1px;color:rgba(242,181,60,.68)}
+  .fx-fly{position:fixed;width:94px;height:132px;border-radius:12px;z-index:7;pointer-events:none;
+          display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+          background:linear-gradient(160deg,#1c2942,#0d1424);border:1px solid var(--c,#f2b53c);
+          box-shadow:0 18px 38px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.05);
+          transform:translate(-50%,-50%) scale(.72);opacity:0;will-change:transform,opacity}
+  .fx-fly .fa{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+              font-size:19px;font-weight:800;color:#eef4ff;background:var(--bgc,#222c42);border:1.5px solid var(--c,#f2b53c)}
+  .fx-fly b{font-size:12.5px;line-height:1.2}
+  .fx-fly small{font-size:9px;color:#8fa0b8;line-height:1.2;max-width:84px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fx-ring{position:fixed;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;z-index:6;pointer-events:none;
+           border:2px solid var(--c,#f2b53c);box-shadow:0 0 18px var(--c,#f2b53c);opacity:1}
+  @media (max-width:760px){
+    .fx-deck{width:88px;height:124px;margin:-62px 0 0 -44px}
+    .fx-fly{width:80px;height:112px}
+    .fx-fly .fa{width:38px;height:38px;font-size:16px}
+    .fx-head{top:14vh}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .fx-dim,.fx-head,.fx-deck{transition:none!important}
+  }
+  /* ---------- B 档：机器人补位 ---------- */
+  .btn.on{color:var(--teal);border-color:rgba(45,212,191,.45);background:rgba(45,212,191,.09)}
+  .scard.bot{border-color:rgba(45,212,191,.28);background:rgba(20,40,42,.35)}
+  .scard.bot .sinfo b{color:#8ff0c9}
+  .scard .sbadge .sbot{font:800 9px/1 ui-monospace,monospace;color:#08120f;background:var(--teal);
+                       border-radius:4px;padding:2px 4px;letter-spacing:.5px}
+  .bubble.botbubble{border-left-color:var(--teal)}
+  .bubble.botbubble .who{color:var(--teal)}
+  .bubble .botchip{display:inline-block;font:700 10px/1.4 var(--mono);letter-spacing:.5px;border-radius:999px;
+                   padding:1px 7px;margin-left:7px;vertical-align:middle;border:1px solid var(--line);
+                   color:var(--muted);background:rgba(15,21,32,.6)}
+  .bubble .botchip.ai{color:#8ff0c9;border-color:rgba(45,212,191,.4);background:rgba(45,212,191,.1)}
+  .bubble .botchip.think{color:var(--amber);border-color:rgba(242,181,60,.4);background:rgba(242,181,60,.08)}
+  .bubble .bottyping{display:inline-block;color:var(--muted);font-size:13px;letter-spacing:1px;animation:botpulse 1.2s ease-in-out infinite}
+  @keyframes botpulse{0%,100%{opacity:.45}50%{opacity:1}}
+  .vt.botvt{color:#8ff0c9;border-color:rgba(45,212,191,.35);background:rgba(45,212,191,.06)}
   
   /* ===== 手机版专用（竖屏优先） ===== */
   body{font-size:15px}
@@ -347,9 +568,16 @@
         <input id="name" maxlength="16" placeholder="比如：小林" autocomplete="off">
         <label for="case">选择卷宗（房主开局用）</label>
         <select id="case">
-          <option value="cold-start">WW-0417 · 首屏的第六百毫秒（★）</option>
-          <option value="extra-rtt">WW-0503 · 多出来的 140 毫秒（★★）</option>
-          <option value="silent-victim">WW-0611 · 迟到的图片，没迟到的首屏（★★★）</option>
+          <optgroup label="技术排障">
+            <option value="cold-start">WW-0417 · 首屏的第六百毫秒（★）</option>
+            <option value="extra-rtt">WW-0503 · 多出来的 140 毫秒（★★）</option>
+            <option value="silent-victim">WW-0611 · 迟到的图片，没迟到的首屏（★★★）</option>
+          </optgroup>
+          <optgroup label="恐怖推理类">
+            <option value="lift-7f">WW-0713 · 停在七楼的十三秒（★★）</option>
+            <option value="chime-gap">WW-0804 · 停在第七响的钟（★★★）</option>
+            <option value="marble-upstairs">WW-1013 · 楼上的弹珠声（★★★）</option>
+          </optgroup>
         </select>
         <div style="margin-top:14px">
           <button class="btn primary" id="create" style="width:100%">创建房间并开庭 ▶</button>
@@ -400,12 +628,21 @@
 
       <div class="center">
         <div class="bubble" id="bubble">正在连接房间…</div>
+        <div class="jvoice" id="jvoice">
+          <button type="button" class="jv-btn" id="jv-replay" title="重播法官旁白">🔊 重播旁白</button>
+          <button type="button" class="jv-btn on" id="jv-toggle" aria-pressed="true">法官语音：开</button>
+          <label class="jv-sel" for="jv-voice"><span>声线</span>
+            <select id="jv-voice" aria-label="选择法官旁白声线"><option value="auto">自动匹配法官声线</option></select>
+          </label>
+          <span class="jv-hint" id="jv-hint">正在读取浏览器语音库…</span>
+        </div>
         <section class="m-hand">
           <h3>我的身份 <span class="pill teal" id="myrole-pill">等待发牌</span></h3>
           <div id="myhand" class="hand" style="border-color:var(--line);background:rgba(15,21,32,.6);color:var(--dim)">入座后，服务端只会把你一个人的手牌发到这个浏览器。</div>
         </section>
         <div class="tablewrap" id="rseats"></div>
         <div id="rvote" hidden></div>
+        <div id="saybox" hidden></div>
         <div id="rreveal" hidden></div>
         <div class="rctrl" id="rctrl"></div>
       </div>
@@ -422,6 +659,21 @@
 
 </main>
 
+<div class="openfx" id="openfx" hidden aria-hidden="true">
+  <div class="fx-dim"></div>
+  <div class="fx-head">
+    <span>第 1 幕 · 卷宗</span>
+    <b id="fx-case"></b>
+    <small id="fx-sub"></small>
+  </div>
+  <button type="button" class="fx-skip" id="fx-skip">跳过 ▸</button>
+  <div class="fx-deck" id="fx-deck">
+    <div class="fx-card fx-back"><span>WW</span><small>WHATIFWIRE</small></div>
+    <div class="fx-card fx-front"><span class="fx-seal">⚖</span><b>断线侦探社</b><small>法官 · 现在开庭</small></div>
+  </div>
+  <div id="fx-layer"></div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="../../config.js"></script>
@@ -433,6 +685,66 @@
   var OTHER_VERSION = VERSION === 'pc' ? 'm' : 'pc';
   var OTHER_LABEL = '电脑版';
   var ROOT_REL = '../../';
+/* 角色专属头像清单：AI 插画，已裁切 384×384 webp，路径相对站点根 assets/avatars/ */
+var AV_IMG = {
+  'tech:fe': 'tech-fe.webp',
+  'tech:gw': 'tech-gw.webp',
+  'tech:dns': 'tech-dns.webp',
+  'tech:sec': 'tech-sec.webp',
+  'tech:be': 'tech-be.webp',
+  'tech:ops': 'tech-ops.webp',
+  'tech:img': 'tech-img.webp',
+  'tech:cs': 'tech-cs.webp',
+  'lift-7f:lin': 'lift-7f-lin.webp',
+  'lift-7f:man': 'lift-7f-man.webp',
+  'lift-7f:qin': 'lift-7f-qin.webp',
+  'lift-7f:chen': 'lift-7f-chen.webp',
+  'lift-7f:zhe': 'lift-7f-zhe.webp',
+  'lift-7f:zhou': 'lift-7f-zhou.webp',
+  'chime-gap:po': 'chime-gap-po.webp',
+  'chime-gap:jiang': 'chime-gap-jiang.webp',
+  'chime-gap:yuan': 'chime-gap-yuan.webp',
+  'chime-gap:zhou': 'chime-gap-zhou.webp',
+  'chime-gap:wang': 'chime-gap-wang.webp',
+  'chime-gap:chen': 'chime-gap-chen.webp',
+  'marble-upstairs:li': 'marble-upstairs-li.webp',
+  'marble-upstairs:yu': 'marble-upstairs-yu.webp',
+  'marble-upstairs:wu': 'marble-upstairs-wu.webp',
+  'marble-upstairs:zhang': 'marble-upstairs-zhang.webp',
+  'marble-upstairs:chen': 'marble-upstairs-chen.webp',
+  'marble-upstairs:zhao': 'marble-upstairs-zhao.webp',
+};
+
+/* 说话帧清单：同一角色的“正在说话”表情，发言时切换 */
+var AV_TALK = {
+  'tech:fe': 'tech-fe-talk.webp',
+  'tech:gw': 'tech-gw-talk.webp',
+  'tech:dns': 'tech-dns-talk.webp',
+  'tech:sec': 'tech-sec-talk.webp',
+  'tech:be': 'tech-be-talk.webp',
+  'tech:ops': 'tech-ops-talk.webp',
+  'tech:img': 'tech-img-talk.webp',
+  'tech:cs': 'tech-cs-talk.webp',
+  'lift-7f:lin': 'lift-7f-lin-talk.webp',
+  'lift-7f:man': 'lift-7f-man-talk.webp',
+  'lift-7f:qin': 'lift-7f-qin-talk.webp',
+  'lift-7f:chen': 'lift-7f-chen-talk.webp',
+  'lift-7f:zhe': 'lift-7f-zhe-talk.webp',
+  'lift-7f:zhou': 'lift-7f-zhou-talk.webp',
+  'chime-gap:po': 'chime-gap-po-talk.webp',
+  'chime-gap:jiang': 'chime-gap-jiang-talk.webp',
+  'chime-gap:yuan': 'chime-gap-yuan-talk.webp',
+  'chime-gap:zhou': 'chime-gap-zhou-talk.webp',
+  'chime-gap:wang': 'chime-gap-wang-talk.webp',
+  'chime-gap:chen': 'chime-gap-chen-talk.webp',
+  'marble-upstairs:li': 'marble-upstairs-li-talk.webp',
+  'marble-upstairs:yu': 'marble-upstairs-yu-talk.webp',
+  'marble-upstairs:wu': 'marble-upstairs-wu-talk.webp',
+  'marble-upstairs:zhang': 'marble-upstairs-zhang-talk.webp',
+  'marble-upstairs:chen': 'marble-upstairs-chen-talk.webp',
+  'marble-upstairs:zhao': 'marble-upstairs-zhao-talk.webp',
+};
+
   var BASE_REL = '../';
   // 运行时配置（site/config.js）：默认同源；前后端分离时把 apiBase 指向后端地址
   var CFG = window.WW_CONFIG || {};
@@ -451,8 +763,12 @@
   var $ = function(s){ return document.querySelector(s); };
   var $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
 
+  var VIEW_STORE = 'wiw.viewMode.v1';
   var S = { tab:'', online:false, name:'', code:'', seat:null, you:null, state:null, ws:null,
-            status:'idle', retry:0, timer:null, vote:null, left:false, rtt:null, lastPhase:null };
+            status:'idle', retry:0, timer:null, vote:null, left:false, rtt:null, lastPhase:null,
+            openKey:'', spokenKey:'', lastJudgeText:'', viewMode:'fp', speakDeadline:0, speakMs:0, speakBot:false };
+  try { if(localStorage.getItem(VIEW_STORE) === 'top') S.viewMode = 'top'; } catch(e){}
+  var REC = { rec:null, stream:null, chunks:[], recording:false, busy:false, starting:false, timer:null };
 
   /* ---------------- 小工具 ---------------- */
   function esc(s){
@@ -497,14 +813,325 @@
     });
   }
 
+  /* ---------------- 法官旁白：浏览器语音库自动匹配 + 开场卡牌动画 ---------------- */
+  var VOICE_STORE = 'wiw.judgeVoice.v1';
+  var VV = { on:true, name:'auto' };
+  try {
+    var sv = JSON.parse(localStorage.getItem(VOICE_STORE) || 'null');
+    if(sv && typeof sv === 'object'){ VV.on = sv.on !== false; VV.name = String(sv.name || 'auto'); }
+  } catch(e){}
+  var VOICES = [];
+  var speakQueue = [];
+  var speakToken = 0;
+
+  function saveVoice(){ try { localStorage.setItem(VOICE_STORE, JSON.stringify({ on:VV.on, name:VV.name })); } catch(e){} }
+  function voiceScore(v){
+    var n = String((v && v.name) || '');
+    var lang = String((v && v.lang) || '');
+    var s = -500;
+    if(/yunjian|云健|云建/i.test(n)) s = 130;
+    else if(/yunyang|云扬|云阳/i.test(n)) s = 122;
+    else if(/yunze|云泽/i.test(n)) s = 116;
+    else if(/yunxi|云希|云熙/i.test(n)) s = 110;
+    else if(/kangkang|康康/i.test(n)) s = 100;
+    else if(/google.*普通话|普通话/i.test(n)) s = 92;
+    else if(/^zh/i.test(lang) || /chinese|中文|國語/i.test(n)) s = 72;
+    if(/zh-cn|zh_cn|mainland|china|大陆|中国/i.test(lang + ' ' + n)) s += 18;
+    else if(/zh-tw|zh-hk|traditional|台湾|香港/i.test(lang + ' ' + n)) s -= 14;
+    if(/natural|neural|online/i.test(n)) s += 7;
+    if(/xiaoxiao|晓晓|xiaoyi|晓伊|huihui|慧慧|yaoyao|瑶瑶|ting-?ting|婷婷|lili|丽丽|meijia|美佳|sin-?ji|hsiao/i.test(n)) s -= 28;
+    return s;
+  }
+  function voiceDisplay(v){
+    var n = String(v.name || '')
+      .replace(/^Microsoft\s+/i, '')
+      .replace(/\s*-\s*Chinese.*$/i, '')
+      .replace(/\s*\(Natural\)/ig, ' · 自然')
+      .trim();
+    var tag = /yunjian|云健|云建/i.test(v.name || '') ? ' ★法官'
+      : /yunyang|云扬|云阳/i.test(v.name || '') ? ' ★旁白' : '';
+    return n + (v.localService ? '' : ' · 在线') + tag;
+  }
+  function pickVoice(){
+    if(!VOICES.length) return null;
+    if(VV.name !== 'auto'){
+      var hit = null;
+      VOICES.forEach(function(v){ if(!hit && (v.voiceURI || v.name) === VV.name) hit = v; });
+      if(hit) return hit;
+    }
+    return VOICES[0];
+  }
+  function updateVoiceHint(msg){
+    var el = $('#jv-hint'); if(!el) return;
+    if(msg){ el.textContent = msg; return; }
+    if(!window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined'){
+      el.textContent = '此浏览器不支持语音旁白，仅显示文字'; return;
+    }
+    if(!VOICES.length){ el.textContent = '正在读取浏览器语音库…（若一直为空，旁白仅显示文字）'; return; }
+    var v = pickVoice();
+    el.textContent = v ? ('法官声线：' + voiceDisplay(v).replace(/\s★.*$/, '')) : '没有找到中文语音，旁白仅显示文字';
+  }
+  function refreshVoiceList(){
+    var syn = window.speechSynthesis;
+    var list = [];
+    try { list = syn ? syn.getVoices() : []; } catch(e){ list = []; }
+    list = (list || []).filter(function(v){
+      return /^zh/i.test(String(v.lang || '')) || /chinese|普通话|中文|國語/i.test(String(v.name || ''));
+    });
+    list.sort(function(a, b){ return voiceScore(b) - voiceScore(a); });
+    VOICES = list;
+    var sel = $('#jv-voice');
+    if(sel){
+      var current = VV.name;
+      sel.innerHTML = '<option value="auto">自动匹配法官声线</option>' + VOICES.map(function(v){
+        var key = v.voiceURI || v.name;
+        return '<option value="' + esc(key) + '">' + esc(voiceDisplay(v)) + '</option>';
+      }).join('');
+      var exists = current === 'auto' || VOICES.some(function(v){ return (v.voiceURI || v.name) === current; });
+      if(!exists) VV.name = 'auto';
+      sel.value = VV.name;
+    }
+    updateVoiceHint();
+  }
+  function setVoiceOn(on){
+    VV.on = !!on; saveVoice();
+    var t = $('#jv-toggle');
+    if(t){
+      t.textContent = '法官语音：' + (VV.on ? '开' : '关');
+      t.classList.toggle('on', VV.on);
+      t.setAttribute('aria-pressed', VV.on ? 'true' : 'false');
+    }
+    if(!VV.on) cancelSpeech();
+    updateVoiceHint();
+  }
+  function chunkSpeech(text){
+    var src = String(text || '').replace(/\s+/g, ' ').trim();
+    if(!src) return [];
+    var parts = src.match(/[^。！？!?；;，,、\n]+[。！？!?；;，,、\n]?/g) || [src];
+    var out = [], cur = '';
+    parts.forEach(function(piece){
+      if(cur && (cur + piece).length > 74){ out.push(cur); cur = ''; }
+      cur += piece;
+    });
+    if(cur) out.push(cur);
+    return out;
+  }
+  function cancelSpeech(){
+    speakToken++;
+    speakQueue = [];
+    var b = $('#jv-replay'); if(b) b.classList.remove('speaking');
+    try { if(window.speechSynthesis) window.speechSynthesis.cancel(); } catch(e){}
+  }
+  function speakChunks(text, force){
+    if(!VV.on && !force) return;
+    var syn = window.speechSynthesis;
+    if(!syn || typeof SpeechSynthesisUtterance === 'undefined'){
+      updateVoiceHint('此浏览器不支持语音旁白，仅显示文字'); return;
+    }
+    if(!VOICES.length) refreshVoiceList();
+    var voice = pickVoice();
+    if(!voice){ updateVoiceHint('没有找到中文语音；可在「声线」里检查系统语音包，或仅看文字'); return; }
+    cancelSpeech();
+    var chunks = chunkSpeech(text);
+    if(!chunks.length) return;
+    speakQueue = chunks.slice();
+    var token = ++speakToken;
+    setTimeout(function(){
+      if(token !== speakToken) return;
+      for(var i = 0; i < chunks.length; i++){
+        (function(idx){
+          var u = new SpeechSynthesisUtterance(chunks[idx]);
+          u.lang = voice.lang || 'zh-CN';
+          try { u.voice = voice; } catch(e){ /* 某些浏览器不允许重新赋值 voice，退回系统默认声线 */ }
+          u.rate = 0.93; u.pitch = 0.88; u.volume = 1;
+          u.onstart = function(){ if(token !== speakToken) return; var b = $('#jv-replay'); if(b) b.classList.add('speaking'); };
+          u.onend = function(){
+            if(token !== speakToken) return;
+            if(idx === chunks.length - 1){ var b = $('#jv-replay'); if(b) b.classList.remove('speaking'); updateVoiceHint(); }
+          };
+          u.onerror = function(ev){
+            if(token !== speakToken) return;
+            var b = $('#jv-replay'); if(b) b.classList.remove('speaking');
+            var er = ev && ev.error;
+            if(er === 'not-allowed' || er === 'audio-browser') updateVoiceHint('语音被浏览器拦截：点一下「重播旁白」就能启用');
+          };
+          syn.speak(u);
+        })(i);
+      }
+      try { if(syn.paused) syn.resume(); } catch(e){}
+    }, 60);
+  }
+  function currentJudgeText(st){
+    if(!st) return '';
+    var si = st.stepInfo;
+    if(si && (si.k === 'narrate' || si.k === 'deal' || si.k === 'vote')) return si.text || '';
+    if(si && si.k === 'speak' && !si.bot) return si.text || '';      // 真人发言由语音朗读；机器人只显示文字
+    if(si && si.k === 'reveal' && st.reveal) return '揭晓。' + (st.reveal.why || '');
+    return '';
+  }
+  function maybeSpeakJudge(st, force){
+    var text = currentJudgeText(st);
+    if(!text) return;
+    var si0 = st.stepInfo;
+    var key = st.code + ':' + st.step + ':' + st.phase + (si0 && si0.k === 'speak' ? (si0.said ? (':say:' + text.length) : (':line')) : '');
+    if(!force && S.spokenKey === key) return;
+    S.spokenKey = key;
+    S.lastJudgeText = text;
+    speakChunks(text, !!force);
+  }
+  function initVoice(){
+    var syn = window.speechSynthesis;
+    if(syn){ try { syn.onvoiceschanged = refreshVoiceList; } catch(e){} }
+    refreshVoiceList();
+    setTimeout(refreshVoiceList, 300);
+    setTimeout(refreshVoiceList, 1200);
+    var rep = $('#jv-replay');
+    if(rep) rep.addEventListener('click', function(){
+      if(!VV.on) setVoiceOn(true);
+      var text = (S.state && currentJudgeText(S.state)) || S.lastJudgeText || '肃静，现在开庭。';
+      if(S.state && currentJudgeText(S.state)){ S.spokenKey = S.state.code + ':' + S.state.step + ':' + S.state.phase; S.lastJudgeText = text; }
+      speakChunks(text, true);
+    });
+    var tog = $('#jv-toggle');
+    if(tog) tog.addEventListener('click', function(){ setVoiceOn(!VV.on); });
+    var sel = $('#jv-voice');
+    if(sel) sel.addEventListener('change', function(){
+      VV.name = sel.value || 'auto'; saveVoice(); updateVoiceHint();
+      if(VV.on){ S.lastJudgeText = '肃静，现在开庭。'; speakChunks('肃静，现在开庭。', true); }
+    });
+    var skip = $('#fx-skip');
+    if(skip) skip.addEventListener('click', function(){ clearFx(); });
+    setVoiceOn(VV.on);
+  }
+
+  /* ---------- 开场动画：翻牌 → 卡牌飞入各自座位 ---------- */
+  var FX = { timers: [], running:false };
+  function clearFx(){
+    FX.timers.forEach(function(t){ clearTimeout(t); });
+    FX.timers = [];
+    FX.running = false;
+    var box = $('#openfx');
+    if(box){ box.classList.remove('on'); box.hidden = true; }
+    var deck = $('#fx-deck');
+    if(deck) deck.classList.remove('flip', 'gone');
+    var layer = $('#fx-layer');
+    if(layer) layer.innerHTML = '';
+  }
+  function finishOpening(){
+    var box = $('#openfx'); if(!box) return;
+    box.classList.remove('on');
+    FX.timers.push(setTimeout(function(){ clearFx(); }, 340));
+  }
+  function seatTarget(seatNo){
+    var svg = $('#rseats svg');
+    if(svg && svg.getScreenCTM){
+      var g = svg.querySelector('[data-seat="' + seatNo + '"]');
+      var m = null;
+      try { m = svg.getScreenCTM(); } catch(e){ m = null; }
+      if(g && m){
+        var p = seatPos(seatNo);
+        var pt = svg.createSVGPoint(); pt.x = p.x; pt.y = p.y;
+        var sp = pt.matrixTransform(m);
+        if(isFinite(sp.x) && isFinite(sp.y) && (sp.x || sp.y)) return { x: sp.x, y: sp.y };
+      }
+    }
+    var el = $('#rseats [data-grid-seat="' + seatNo + '"]');
+    if(el){
+      var av = el.querySelector('.sav') || el;
+      var r = av.getBoundingClientRect();
+      if(r.width) return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    }
+    return null;
+  }
+  function flyCards(st){
+    var deck = $('#fx-deck'), layer = $('#fx-layer');
+    if(!deck || !layer || typeof layer.animate !== 'function') return;
+    var dr = deck.getBoundingClientRect();
+    var sx = dr.left + dr.width / 2, sy = dr.top + dr.height / 2;
+    if(!sx && !sy){ sx = window.innerWidth / 2; sy = window.innerHeight / 2; }
+    (st.seats || []).forEach(function(seat, i){
+      var t = seatTarget(seat.seat);
+      if(!t) return;
+      FX.timers.push(setTimeout(function(){
+        if(!FX.running) return;
+        var role = (st.case && st.case.seats && st.case.seats[seat.seat]) || {};
+        var col = LAYER_COLOR[role.layer || 'other'] || LAYER_COLOR.other;
+        var card = document.createElement('div');
+        card.className = 'fx-fly';
+        card.style.setProperty('--c', col[1]);
+        card.style.setProperty('--bgc', col[0]);
+        card.style.left = sx.toFixed(1) + 'px';
+        card.style.top = sy.toFixed(1) + 'px';
+        var rn = role.roleName || seat.roleName || '';
+        var rt = role.roleTitle || seat.roleTitle || '';
+        card.innerHTML = '<span class="fa">' + esc(avChar(rn)) + '</span><b>' + esc(rn) + '</b><small>' + esc(rt) + '</small>';
+        layer.appendChild(card);
+        var dx = t.x - sx, dy = t.y - sy;
+        var dir = i % 2 ? 1 : -1;
+        var rot = Math.max(-18, Math.min(18, dx * 0.05 + dy * 0.04 + dir * 5));
+        var anim;
+        try {
+          anim = card.animate([
+            { transform: 'translate(-50%,-50%) translate(0px,0px) rotate(0deg) scale(.72)', opacity: 0, offset: 0 },
+            { transform: 'translate(-50%,-50%) translate(0px,-6px) rotate(' + (dir * 3) + 'deg) scale(1)', opacity: 1, offset: .12 },
+            { transform: 'translate(-50%,-50%) translate(' + (dx * .52).toFixed(1) + 'px,' + (dy * .52 - 36).toFixed(1) + 'px) rotate(' + (rot * .6).toFixed(1) + 'deg) scale(1.04)', opacity: 1, offset: .56 },
+            { transform: 'translate(-50%,-50%) translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) rotate(' + rot.toFixed(1) + 'deg) scale(.26)', opacity: .15, offset: 1 }
+          ], { duration: 900, easing: 'cubic-bezier(.2,.72,.25,1)', fill: 'both' });
+        } catch(e){ card.remove(); return; }
+        anim.onfinish = function(){
+          card.remove();
+          var ring = document.createElement('span');
+          ring.className = 'fx-ring';
+          ring.style.left = t.x.toFixed(1) + 'px';
+          ring.style.top = t.y.toFixed(1) + 'px';
+          ring.style.setProperty('--c', col[1]);
+          layer.appendChild(ring);
+          try {
+            ring.animate([{ transform: 'scale(.35)', opacity: 1 }, { transform: 'scale(2.3)', opacity: 0 }],
+              { duration: 620, easing: 'ease-out' }).onfinish = function(){ ring.remove(); };
+          } catch(e){ setTimeout(function(){ ring.remove(); }, 620); }
+        };
+      }, i * 72));
+    });
+  }
+  function playOpening(st){
+    var box = $('#openfx'); if(!box) return;
+    clearFx();
+    FX.running = true;
+    var c = st.case || {};
+    $('#fx-case').textContent = (c.no || '') + '「' + (c.title || '') + '」';
+    $('#fx-sub').textContent = '法官正在宣读 · ' + ((st.seats && st.seats.length) || c.seatCount || 6) + ' 名当事人入席';
+    box.hidden = false;
+    try { void box.offsetWidth; } catch(e){}
+    box.classList.add('on');
+    var reduced = false;
+    try { reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch(e){}
+    var deck = $('#fx-deck');
+    if(reduced){
+      deck.classList.add('gone');
+      FX.timers.push(setTimeout(finishOpening, 1300));
+      return;
+    }
+    FX.timers.push(setTimeout(function(){ deck.classList.add('flip'); }, 170));
+    FX.timers.push(setTimeout(function(){ deck.classList.add('gone'); flyCards(st); }, 900));
+    var last = 900 + Math.max(0, ((st.seats && st.seats.length) || 6) - 1) * 72 + 900 + 520;
+    FX.timers.push(setTimeout(finishOpening, Math.max(2500, last)));
+  }
+
   /* ---------------- 首页数据 ---------------- */
   function fillCases(){
     return api('GET', '/api/v1/cases').then(function(d){
       var sel = $('#case');
       var prev = sel.value;
-      sel.innerHTML = (d.cases || []).map(function(c){
-        var stars = new Array((c.difficulty || 1) + 1).join('★');
-        return '<option value="' + esc(c.id) + '">' + esc(c.no) + ' · ' + esc(c.title) + '（' + stars + '）</option>';
+      var groups = [{ label: '技术排障', items: [] }, { label: '恐怖推理类', items: [] }];
+      (d.cases || []).forEach(function(c){
+        groups[c.genre === '恐怖推理类' ? 1 : 0].items.push(c);
+      });
+      sel.innerHTML = groups.filter(function(g){ return g.items.length; }).map(function(g){
+        return '<optgroup label="' + esc(g.label) + '">' + g.items.map(function(c){
+          var stars = new Array((c.difficulty || 1) + 1).join('★');
+          return '<option value="' + esc(c.id) + '">' + esc(c.no) + ' · ' + esc(c.title) + '（' + stars + '）</option>';
+        }).join('') + '</optgroup>';
       }).join('');
       if(prev && $$('#case option').some(function(o){ return o.value === prev; })) sel.value = prev;
     }).catch(function(){ /* 离线时保留静态选项 */ });
@@ -552,6 +1179,8 @@
   /* ---------------- 进入 / 离开房间 ---------------- */
   function enterRoom(code, restore){
     S.code = code; S.left = false; S.retry = 0; S.you = null; S.state = null; S.vote = null; S.lastPhase = null;
+    S.openKey = ''; S.spokenKey = ''; S.lastJudgeText = '';
+    clearFx(); cancelSpeech();
     $('#rcode').textContent = code;
     var ivbox = $('#invite'); if(ivbox) ivbox.hidden = true;
     syncUrlRoom(code);
@@ -574,6 +1203,8 @@
 
   function leaveLocal(){
     S.left = true; S.code = ''; S.state = null; S.you = null; S.seat = null; S.vote = null;
+    S.openKey = ''; S.spokenKey = ''; S.lastJudgeText = '';
+    clearFx(); cancelSpeech();
     clearTimeout(S.timer);
     if(S.ws){ try { S.ws.onclose = null; S.ws.close(); } catch(e){} S.ws = null; }
     try { sessionStorage.removeItem('wiw.room'); } catch(e){}
@@ -651,12 +1282,35 @@
     if(m.t === 'state'){
       var prevPhase = S.state ? S.state.phase : null;
       S.state = m;
+      if(m.phase === 'speak' && m.speak){
+        var delay = Math.max(0, (m.speak.until || 0) - (m.serverTime || Date.now()));
+        S.speakDeadline = Date.now() + delay;
+        S.speakMs = m.speak.ms || 0;
+        S.speakBot = !!m.speak.bot;
+      } else { S.speakDeadline = 0; S.speakMs = 0; S.speakBot = false; }
       if(m.phase !== 'vote' && S.lastPhase === 'vote') S.vote = null;
       if(m.phase === 'lobby') S.vote = null;
       if(m.phase === 'reveal' && prevPhase && prevPhase !== 'reveal') S.vote = S.vote || null;
       S.lastPhase = m.phase;
       $('#rcode').textContent = m.code;
+      if(m.phase === 'lobby'){
+        S.openKey = ''; S.spokenKey = ''; S.lastJudgeText = '';
+        clearFx(); cancelSpeech();
+      }
       renderAll();
+      if(m.phase === 'narrate' && m.step === 0){
+        var ok = m.code + ':' + m.step;
+        if(S.openKey !== ok){
+          S.openKey = ok; S.spokenKey = ok;
+          S.lastJudgeText = currentJudgeText(m);
+          playOpening(m);
+          FX.timers.push(setTimeout(function(){
+            if(S.state && S.state.code === m.code && S.state.step === 0) speakChunks(S.lastJudgeText, false);
+          }, 760));
+        }
+      } else {
+        maybeSpeakJudge(m);
+      }
       return;
     }
     if(m.t === 'pong'){
@@ -670,6 +1324,38 @@
     }
   }
 
+  /* ---------------- 发言倒计时 ---------------- */
+  function tickClock(){
+    var st = S.state;
+    var on = !!(st && st.phase === 'speak' && S.speakDeadline);
+    var left = on ? Math.max(0, S.speakDeadline - Date.now()) : -1;
+    var secs = on ? Math.ceil(left / 1000) : 0;
+    var txt = left < 0 ? '' : (left <= 0 ? '时间到' : secs + ' 秒');
+    $$('.seatclock').forEach(function(el){
+      if(left < 0){ el.style.display = 'none'; return; }
+      el.style.display = '';
+      el.classList.toggle('low', left <= 10000);
+      var b = el.querySelector('span'), i = el.querySelector('i');
+      if(b) b.textContent = left <= 0 ? '发言时间到 · 即将进入下一位' : ((S.speakBot ? '机器人发言 · 剩余 ' : '发言计时 · 剩余 ') + secs + ' 秒');
+      if(i) i.style.width = Math.max(0, Math.min(100, left / (S.speakMs || 1) * 100)) + '%';
+    });
+    $$('[data-left]').forEach(function(el){
+      if(el.getAttribute('data-left') === 'me'){
+        el.textContent = left < 0 ? '' : (left <= 0 ? '时间到' : secs + 's');
+      } else {
+        el.textContent = left < 0 ? '' : (left <= 0 ? '时间到' : secs + 's');
+      }
+      el.classList.toggle('low', left >= 0 && left <= 10000);
+    });
+    var sl = $('#say-left');
+    if(sl){
+      sl.textContent = left < 0 ? '' : (left <= 0 ? '时间到' : '剩余 ' + secs + ' 秒');
+      sl.style.display = left < 0 ? 'none' : '';
+      sl.classList.toggle('low', left >= 0 && left <= 10000);
+    }
+  }
+  setInterval(tickClock, 300);
+
   /* ---------------- 渲染：整体 ---------------- */
   function renderAll(){
     var st = S.state; if(!st) return;
@@ -678,6 +1364,7 @@
     renderBubble(st);
     renderSeats(st);
     renderVote(st);
+    renderSay(st);
     renderReveal(st);
     renderControls(st);
     renderPlayers(st);
@@ -708,41 +1395,59 @@
   function renderDossier(st){
     var c = st.case;
     var stars = new Array((c.difficulty || 1) + 1).join('★');
-    $('#dossier').innerHTML =
+    var isHorror = c.genre === '恐怖推理类';
+    var head =
       '<div class="dno">' + esc(c.no) + ' <span class="stars">' + stars + '</span></div>' +
       '<h4>' + esc(c.title) + '</h4>' +
-      '<div class="dtags">' + (c.tags || []).map(function(t){ return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' +
-      '<div class="dmeter">' +
-        '<div><small>基准 SOP</small><b>' + c.baseMs + 'ms</b></div>' +
-        '<span>→</span>' +
-        '<div><small>现场观测</small><b class="amber">' + c.obsMs + 'ms</b></div>' +
-      '</div>' +
-      '<p class="dsym">' + esc(c.symptom) + '</p>' +
-      '<p class="dbrief">' + esc(c.brief) + '</p>';
+      '<div class="dtags">' + (c.genre ? '<span class="gtag">' + esc(c.genre) + '</span>' : '') +
+        (c.speakSeconds ? '<span class="gtag">发言限时 ' + c.speakSeconds + ' 秒/人</span>' : '') +
+        (c.tags || []).map(function(t){ return '<span>' + esc(t) + '</span>'; }).join('') + '</div>';
+    $('#dossier').innerHTML = head + (isHorror
+      ? '<p class="dsym">' + esc(c.symptom) + '</p>' +
+        '<div class="dstory">' + String(c.story || '').split(/\n\n/).map(function(p){ return '<p>' + esc(p) + '</p>'; }).join('') + '</div>' +
+        '<p class="dstory-hint">读故事、听发言，再从细节里认出真相。投票不显示选项对错。</p>'
+      : '<div class="dmeter">' +
+          '<div><small>基准 SOP</small><b>' + c.baseMs + 'ms</b></div>' +
+          '<span>→</span>' +
+          '<div><small>现场观测</small><b class="amber">' + c.obsMs + 'ms</b></div>' +
+        '</div>' +
+        '<p class="dsym">' + esc(c.symptom) + '</p>' +
+        '<p class="dbrief">' + esc(c.brief) + '</p>') +
+      '<p class="dstory-hint" style="margin-top:8px">角色头像：AI 生成的角色专属插画，按人物性格逐张绘制</p>';
   }
 
+  function judgeWho(){ return '<span class="who jwho"><span class="javat" aria-hidden="true">⚖</span>法官</span>'; }
   function renderBubble(st){
     var b = $('#bubble'), si = st.stepInfo;
-    b.classList.remove('speaking');
+    b.classList.remove('speaking', 'botbubble');
     if(!si){
-      b.innerHTML = '<span class="who">法官</span>等待开庭。房主点「开始会议」后，会先宣读卷宗，再给每位当事人发一张只有自己能看到的手牌。';
+      b.innerHTML = judgeWho() + '等待开庭。房主点「开始会议」后，会先宣读卷宗，再给每位当事人发一张只有自己能看到的手牌。';
       return;
     }
     if(si.k === 'speak'){
       var role = st.case.seats[si.seat] || { roleName: '?', roleTitle: '' };
       b.classList.add('speaking');
+      if(si.bot){
+        b.classList.add('botbubble');
+        var chip = si.pending
+          ? '<span class="botchip think">思考中…</span>'
+          : (si.ai ? '<span class="botchip ai">AI 即兴</span>' : '<span class="botchip">脚本</span>');
+        b.innerHTML = '<span class="who">🤖 机器人 · ' + esc(role.roleName) + ' · ' + esc(role.roleTitle) + '（第 ' + (si.seat + 1) + ' 席）' + chip + '</span>' +
+          (si.pending ? '<span class="bottyping">正在看手牌…</span>' : esc(si.text));
+        return;
+      }
       b.innerHTML = '<span class="who">' + esc(role.roleName) + ' · ' + esc(role.roleTitle) + '（第 ' + (si.seat + 1) + ' 席）</span>' + esc(si.text);
       return;
     }
     if(si.k === 'vote'){
-      b.innerHTML = '<span class="who">法官</span>' + esc(si.text);
+      b.innerHTML = judgeWho() + '' + esc(si.text);
       return;
     }
     if(si.k === 'reveal'){
-      b.innerHTML = '<span class="who">法官</span>揭晓。真相在下方，票型也已公开。';
+      b.innerHTML = judgeWho() + '揭晓。真相在下方，票型也已公开。';
       return;
     }
-    b.innerHTML = '<span class="who">法官</span>' + esc(si.text);
+    b.innerHTML = judgeWho() + '' + esc(si.text);
   }
 
   /* ---------------- 渲染：圆桌座位（SVG） ---------------- */
@@ -752,18 +1457,129 @@
     tls:   ['#2b2248', '#a78bfa'],
     http:  ['#3a2714', '#f0a35e'],
     render:['#183631', '#2dd4bf'],
-    other: ['#222c42', '#8fa0b8']
+    other: ['#222c42', '#8fa0b8'],
+    scene: ['#1d2938', '#9fb3c8'],
+    sound: ['#17304d', '#60a5fa'],
+    time:  ['#41301a', '#f2b53c'],
+    light: ['#2b2248', '#a78bfa'],
+    figure:['#431f26', '#f87171']
   };
   function avChar(roleName){
     var n = String(roleName || '?');
     if(/^阿[A-Za-z]/.test(n)) return n.charAt(1).toUpperCase();
     return n.slice(-1);
   }
+  var AV_TECH_ROLES = { fe:1, gw:1, dns:1, sec:1, be:1, ops:1, img:1, cs:1 };
+  var AV_BASE = '../../assets/avatars/';
+  function avImgUrl(key, talk){ return AV_BASE + ((talk && AV_TALK[key]) || AV_IMG[key] || ''); }
+  function avDelay(key){
+    var h = 0; for (var i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) % 97;
+    return (-(h % 70) / 10).toFixed(1);
+  }
+  function avArtKey(caseId, roleId){
+    if(!roleId || !caseId) return '';
+    var k = String(caseId) + ':' + roleId;
+    if(AV_IMG[k]) return k;
+    if(AV_TECH_ROLES[roleId] && AV_IMG['tech:' + roleId]) return 'tech:' + roleId;
+    return '';
+  }
+  function avHtml(caseId, roleId, roleName, speaking){
+    var key = avArtKey(caseId, roleId);
+    if(key) return '<img class="avart avimg' + (speaking ? ' speaking' : '') + '" src="' + avImgUrl(key, speaking) + '" style="--avd:' + avDelay(key) + 's" alt="" decoding="async">';
+    return '<span class="avfallback">' + esc(avChar(roleName)) + '</span>';
+  }
+  function avNestedSvg(caseId, roleId, x, y, size, speaking){
+    var key = avArtKey(caseId, roleId);
+    if(!key) return '';
+    var h = size / 2;
+    return '<image href="' + avImgUrl(key, speaking) + '" x="' + (-h) + '" y="' + (-h) + '" width="' + size + '" height="' + size + '" preserveAspectRatio="xMidYMid slice"/>';
+  }
+  /* 空闲时预取说话帧，首次切图不闪 */
+  (function(){
+    var go = function(){
+      if(typeof AV_TALK === 'undefined') return;
+      Object.keys(AV_TALK).forEach(function(k){ var im = new Image(); im.src = AV_BASE + AV_TALK[k]; });
+    };
+    if(typeof requestIdleCallback === 'function') requestIdleCallback(go, {timeout: 4000}); else setTimeout(go, 1500);
+  })();
   function seatPos(i){
     var a = (-90 + i * 60) * Math.PI / 180;
     return { x: 320 + 236 * Math.cos(a), y: 200 + 120 * Math.sin(a) };
   }
+  function isFP(){ return VERSION === 'pc' && S.viewMode === 'fp'; }
+  function fpBar(){
+    return '<div class="fpbar"><span class="lab">视角</span>' +
+      '<button type="button" data-vm="fp" class="' + (S.viewMode === 'fp' ? 'on' : '') + '">第一人称</button>' +
+      '<button type="button" data-vm="top" class="' + (S.viewMode === 'top' ? 'on' : '') + '">俯瞰</button>' +
+      '<span class="spacer"></span><span class="fpnote">' + (S.viewMode === 'fp' ? '你坐在桌边 · 其余在对面' : '俯视全场 · 便于复盘') + '</span></div>';
+  }
+  function setViewMode(v){
+    S.viewMode = (v === 'top') ? 'top' : 'fp';
+    try { localStorage.setItem(VIEW_STORE, S.viewMode); } catch(e){}
+    if(S.state) renderSeats(S.state);
+  }
+  function fpSeatPos(k){ return [[11,128],[22,228],[50,268],[78,228],[89,128]][Math.min(4, Math.max(0, k - 1))]; }
+  function fpHtml(st){
+    var si = st.stepInfo;
+    var speakingSeat = si && si.k === 'speak' ? si.seat : -1;
+    var me = S.seat == null ? 0 : S.seat;
+    var n = st.seats.length;
+    var seats = '';
+    for(var k = 1; k < n; k++){
+      var seat = st.seats[(me + k) % n];
+      if(!seat) continue;
+      var p = fpSeatPos(k);
+      var col = LAYER_COLOR[(st.case.seats[seat.seat] || {}).layer || 'other'] || LAYER_COLOR.other;
+      var spk = speakingSeat === seat.seat;
+      var cls = 'fpseat' + (spk ? ' speak' : '') + (seat.bot ? ' bot' : '') + (seat.occupied && !seat.connected ? ' off' : '');
+      seats += '<div class="' + cls + '" data-fpseat="' + seat.seat + '" style="left:' + p[0] + '%;bottom:' + p[1] + 'px;--avd:' + avDelay(avArtKey(st.case.id, seat.roleId) || String(seat.roleId)) + 's">' +
+        '<div class="av" style="background:' + col[0] + '">' + avHtml(st.case.id, seat.roleId, seat.roleName, spk) + '</div>' +
+        '<div class="fpwave" aria-hidden="true"><i></i><i></i><i></i><i></i></div>' +
+        '<div class="left" data-left="1"></div>' +
+        '<div class="nm">' + (seat.occupied ? esc(seat.name) + (seat.isHost ? ' · 房主' : '') : (seat.bot ? '机器人' : '空席')) + '</div>' +
+        '<div class="rl">' + esc(seat.roleName) + ' · ' + esc(seat.roleTitle) + '</div>' +
+        '<div class="badges">' + (seat.bot ? '<span class="aid">AI</span>' : '') + (seat.voted ? '<span class="chk">✓</span>' : '') + '</div>' +
+      '</div>';
+    }
+    var you = S.you || {};
+    var hand = you.hand || '等待发牌…（入座后，服务端只会把你一个人的手牌发到这个浏览器）';
+    var meKey = avArtKey(st.case.id, (S.you || {}).roleId || '');
+    var meSpk = speakingSeat >= 0 && speakingSeat === me;
+    var meAv = meKey ? '<span class="meav" aria-hidden="true" style="--avd:' + avDelay(meKey) + 's">' + avHtml(st.case.id, (S.you || {}).roleId, you.roleName, meSpk) + '</span>' : '';
+    return fpBar() +
+      '<div class="fpstage' + (speakingSeat >= 0 ? ' zoom' : '') + '">' +
+        '<div class="fpwall"><div class="fpwin"></div></div>' +
+        '<div class="fptable"></div>' +
+        '<div class="seatclock" style="position:absolute;left:12px;right:12px;top:10px;z-index:6;margin:0;display:none"><i></i><span></span></div>' +
+        '<div class="fphub"><b>' + esc(PHASE_LABEL[st.phase] || '') + '</b><small>' + (st.step >= 0 ? (st.step + 1) : 0) + ' / ' + st.totalSteps + ' 步</small></div>' +
+        seats +
+        '<div class="fpme' + (speakingSeat >= 0 && speakingSeat === me ? ' speaking' : '') + '" id="fpme" role="button" tabindex="0" title="点击展开 / 收起你的剧本">' +
+          '<div class="hd">' + meAv + '<b>' + esc(you.roleName || '我的角色') + '</b><span>' + esc(you.roleTitle || '') + '</span>' +
+          '<span class="mywave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
+          '<span class="myleft" data-left="me"></span>' +
+          '<span class="pov">' + (speakingSeat >= 0 && speakingSeat === me ? '轮到你发言' : '第一人称 · 仅你可见') + '</span></div>' +
+          '<div class="txt">' + esc(hand) + '</div>' +
+          '<div class="more">点击卡片展开完整剧本</div>' +
+        '</div>' +
+      '</div>';
+  }
+  function bindFp(){
+    $$('#rseats .fpbar button[data-vm]').forEach(function(b){
+      b.addEventListener('click', function(){ setViewMode(b.getAttribute('data-vm')); });
+    });
+    var card = $('#fpme');
+    if(card){
+      card.addEventListener('click', function(){ card.classList.toggle('open'); });
+      card.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); card.classList.toggle('open'); } });
+    }
+  }
+
   function renderSeats(st){
+    if(isFP()){
+      $('#rseats').innerHTML = fpHtml(st);
+      bindFp();
+      return;
+    }
     var si = st.stepInfo;
     var speakingSeat = si && si.k === 'speak' ? si.seat : -1;
     var s = '';
@@ -772,10 +1588,12 @@
     s += '<defs>' +
       '<radialGradient id="rtGlow" cx="50%" cy="46%" r="60%"><stop offset="0" stop-color="#243155"/><stop offset="1" stop-color="#0b1018"/></radialGradient>' +
       '<linearGradient id="rtTable" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3854"/><stop offset="1" stop-color="#161f31"/></linearGradient>' +
+      st.seats.map(function(se){ return '<clipPath id="sc' + se.seat + '"><circle cx="0" cy="0" r="25"/></clipPath>'; }).join('') +
       '</defs>';
     s += '<rect width="640" height="424" fill="url(#rtGlow)"/>';
     s += '<ellipse cx="320" cy="200" rx="178" ry="84" fill="url(#rtTable)" stroke="rgba(242,181,60,.42)" stroke-width="1.6"/>';
     s += '<ellipse cx="320" cy="200" rx="158" ry="71" fill="none" stroke="rgba(242,181,60,.18)" stroke-width="1" stroke-dasharray="3 6"/>';
+    s += '<g opacity="0.9" pointer-events="none" aria-hidden="true"><circle cx="320" cy="158" r="16" fill="#1a1408" stroke="rgba(242,181,60,.55)" stroke-width="1.2"/><text x="320" y="164" text-anchor="middle" font-size="16" font-weight="800" fill="#f2b53c" font-family="serif">法</text></g>';
     var phaseText = PHASE_LABEL[st.phase] || '';
     s += '<text x="320" y="194" text-anchor="middle" font-size="16" font-weight="700" fill="#f2b53c" letter-spacing="1">' + esc(phaseText) + '</text>';
     s += '<text x="320" y="214" text-anchor="middle" font-size="11.5" fill="#8fa0b8" font-family="ui-monospace,monospace">' +
@@ -792,9 +1610,18 @@
         s += '<circle class="halo" r="31" fill="none" stroke="#f2b53c" stroke-width="1.5" opacity="0.55"/>';
         s += '<circle r="36" fill="rgba(242,181,60,.12)"/>';
       }
-      if(seat.occupied){
-        s += '<circle r="25" fill="' + col[0] + '" stroke="' + col[1] + '" stroke-width="1.8"' + (seat.connected ? '' : ' opacity="0.5"') + '/>';
-        s += '<text y="6" text-anchor="middle" font-size="17" font-weight="700" fill="#eef4ff" opacity="' + (seat.connected ? '1' : '.55') + '">' + esc(avChar(seat.roleName)) + '</text>';
+      if(seat.occupied || seat.bot){
+        s += '<circle r="25" fill="' + col[0] + '" stroke="' + (seat.bot ? '#2dd4bf' : col[1]) + '" stroke-width="1.8"' +
+             (seat.occupied && !seat.connected ? ' opacity="0.5"' : '') + (seat.bot ? ' stroke-dasharray="5 3"' : '') + '/>';
+        if(avArtKey(st.case.id, seat.roleId)){
+          s += '<g clip-path="url(#sc' + seat.seat + ')" opacity="' + (seat.occupied && !seat.connected ? '.5' : '1') + '">' + avNestedSvg(st.case.id, seat.roleId, 0, 0, 50, speaking) + '</g>';
+        } else {
+          s += '<text y="6" text-anchor="middle" font-size="17" font-weight="700" fill="#eef4ff" opacity="' + (seat.occupied && !seat.connected ? '.55' : '1') + '">' + esc(avChar(seat.roleName)) + '</text>';
+        }
+        if(seat.bot){
+          s += '<g transform="translate(18,-18)"><circle r="8.5" fill="#0d1b1a" stroke="#2dd4bf" stroke-width="1.2"/>' +
+               '<text y="3" text-anchor="middle" font-size="8" font-weight="800" fill="#8ff0c9" font-family="ui-monospace,monospace">AI</text></g>';
+        }
       } else {
         s += '<circle r="25" fill="rgba(15,21,32,.7)" stroke="rgba(140,170,210,.32)" stroke-width="1.4" stroke-dasharray="4 4"/>';
         s += '<text y="6" text-anchor="middle" font-size="15" fill="#52617a">' + (seat.seat + 1) + '</text>';
@@ -807,12 +1634,12 @@
       if(seat.occupied && !seat.connected){
         s += '<circle cx="18" cy="18" r="5" fill="#f87171" stroke="#0b1018" stroke-width="1.5"/>';
       }
-      var primary = seat.occupied ? (seat.name + (isYou ? '（你）' : '')) : '空席';
+      var primary = seat.occupied ? (seat.name + (isYou ? '（你）' : '')) : (seat.bot ? '机器人' : '空席');
       var secondary = seat.occupied
         ? (seat.roleTitle + (seat.isHost ? ' · 房主' : ''))
         : (seat.roleName + ' · ' + seat.roleTitle);
-      s += '<text class="seat-name' + (seat.occupied ? '' : ' seat-empty') + '" y="44" text-anchor="middle" font-size="13.5" fill="' +
-           (speaking ? '#f2b53c' : seat.occupied ? (isYou ? '#8ff0c9' : '#dbe6f7') : '#63728a') + '">' + esc(primary) + '</text>';
+      s += '<text class="seat-name' + (seat.occupied || seat.bot ? '' : ' seat-empty') + '" y="44" text-anchor="middle" font-size="13.5" fill="' +
+           (speaking ? '#f2b53c' : seat.occupied ? (isYou ? '#8ff0c9' : '#dbe6f7') : seat.bot ? '#7fe0d2' : '#63728a') + '">' + esc(primary) + '</text>';
       s += '<text class="seat-role" y="58" text-anchor="middle" fill="#8fa0b8">' + esc(secondary) + '</text>';
       s += '</g>';
     });
@@ -827,21 +1654,26 @@
       var col = LAYER_COLOR[(st.case.seats[seat.seat] || {}).layer || 'other'] || LAYER_COLOR.other;
       var isYou = S.seat === seat.seat;
       var speaking = speakingSeat === seat.seat;
-      var cls = 'scard' + (seat.occupied ? '' : ' empty') + (speaking ? ' speaking' : '') + (isYou ? ' me' : '') + (seat.occupied && !seat.connected ? ' offline' : '');
-      var primary = seat.occupied ? (esc(seat.name) + (isYou ? '（你）' : '')) : '空席';
+      var cls = 'scard' + (seat.occupied ? '' : (seat.bot ? ' bot' : ' empty')) + (speaking ? ' speaking' : '') + (isYou ? ' me' : '') + (seat.occupied && !seat.connected ? ' offline' : '');
+      var primary = seat.occupied ? (esc(seat.name) + (isYou ? '（你）' : '')) : (seat.bot ? '机器人' : '空席');
       var secondary = seat.occupied
         ? (esc(seat.roleTitle) + (seat.isHost ? ' · 房主' : ''))
         : (esc(seat.roleName) + ' · ' + esc(seat.roleTitle));
-      g += '<div class="' + cls + '" data-grid-seat="' + seat.seat + '">' +
-        '<div class="sav" style="' + (seat.occupied ? 'background:' + col[0] + ';border-color:' + col[1] : '') + '">' +
-          (seat.occupied ? esc(avChar(seat.roleName)) : (seat.seat + 1)) + '</div>' +
+      g += '<div class="' + cls + '" data-grid-seat="' + seat.seat + '" style="--avd:' + avDelay(avArtKey(st.case.id, seat.roleId) || String(seat.roleId)) + 's">' +
+        '<div class="sav" style="' + ((seat.occupied || seat.bot) ? 'background:' + col[0] + ';border-color:' + (seat.bot ? '#2dd4bf' : col[1]) : '') + '">' +
+          ((seat.occupied || seat.bot) ? avHtml(st.case.id, seat.roleId, seat.roleName, speaking) : (seat.seat + 1)) + '</div>' +
         '<div class="sinfo"><b>' + primary + '</b><small>' + secondary + '</small></div>' +
         '<span class="sbadge">' + (seat.voted ? '<span class="chk">✓</span>' : '') +
+          (seat.bot ? '<span class="sbot">AI</span>' : '') +
           (seat.occupied && !seat.connected ? '<span class="off" title="未连接"></span>' : '') + '</span>' +
       '</div>';
     });
     g += '</div>';
-    $('#rseats').innerHTML = s + g;
+    var clock = '<div class="seatclock" style="display:none"><i></i><span></span></div>';
+    $('#rseats').innerHTML = (VERSION === 'pc' ? fpBar() : '') + clock + s + g;
+    $$('#rseats .fpbar button[data-vm]').forEach(function(b){
+      b.addEventListener('click', function(){ setViewMode(b.getAttribute('data-vm')); });
+    });
   }
 
   /* ---------------- 渲染：投票 ---------------- */
@@ -854,7 +1686,8 @@
     var voted = mine.voted || !!S.vote;
     var cands = st.candidates || [];
     var chosen = S.vote;
-    var html = '<div class="fieldq">你正以「<b>' + esc(S.you.roleName) + ' · ' + esc(S.you.roleTitle) + '</b>」的身份投票：指认哪个环节被加了时间？</div>';
+    var qtext = st.case.kind === 'horror' ? (st.case.question && st.case.question.q ? st.case.question.q : '真相是哪一个？') : '指认哪个环节被加了时间？';
+    var html = '<div class="fieldq">你正以「<b>' + esc(S.you.roleName) + ' · ' + esc(S.you.roleTitle) + '</b>」的身份投票：' + esc(qtext) + '</div>';
     html += '<div class="opts" id="rt-opts">' + cands.map(function(c){
       return '<button type="button" class="opt' + (chosen === c.id ? ' on' : '') + '" data-target="' + esc(c.id) + '"' + (voted && !chosen ? ' disabled' : '') + '>' +
              '<span class="k">?</span><span>' + esc(c.label) + '</span></button>';
@@ -863,9 +1696,12 @@
       var pickedLabel = '';
       if(chosen){ cands.forEach(function(c){ if(c.id === chosen) pickedLabel = c.label; }); }
       html += '<p class="vhint">' + (pickedLabel ? '你投给了：<b>' + esc(pickedLabel) + '</b>（揭晓前还可以改投）。' : '你已经投过票了。') +
-              ' 已投 ' + st.votesSubmitted + ' / 在线 ' + st.votesNeeded + ' 人，全部投完自动揭晓。</p>';
+              ' 已投 ' + st.votesSubmitted + ' / 共需 ' + st.votesNeeded + ' 票' + (st.bots ? '（含 ' + st.botSeats + ' 个机器人）' : '') +
+              '，全部投完自动揭晓。</p>';
     } else {
-      html += '<p class="vhint">投票不公开到揭晓为止。所有在线玩家都投完，服务端会自动进入揭晓。</p>';
+      html += '<p class="vhint">投票不公开到揭晓为止。' +
+              (st.bots ? '空席机器人会在所有真人投完后延迟 2–4 秒按角色立场补票；' : '') +
+              '所有票到齐后，服务端会自动进入揭晓。</p>';
     }
     box.innerHTML = html;
     $$('#rt-opts .opt').forEach(function(btn){
@@ -879,6 +1715,118 @@
     });
   }
 
+  /* ---------------- 自由发言：录音 → 服务端转写 → say ---------------- */
+  function recMime(){
+    var list = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+    for(var i = 0; i < list.length; i++){
+      try { if(window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(list[i])) return list[i]; } catch(e){}
+    }
+    return '';
+  }
+  function updateSayUi(msg){
+    var btn = $('#mic-btn');
+    if(!btn) return;
+    btn.textContent = REC.busy ? '正在转写…' : (REC.recording ? '■ 正在录音，点我结束' : '🎙 点击开始说话');
+    btn.classList.toggle('rec', REC.recording);
+    btn.disabled = !!REC.busy;
+    var st = $('#say-st');
+    if(st) st.textContent = msg || (REC.busy ? '正在识别你的语音…' : REC.recording ? '正在录音…再点一次结束（最长 20 秒）' : '也可以直接打字。语音会转成文字发送，全场可见。');
+  }
+  function stopStream(){
+    try { if(REC.stream) REC.stream.getTracks().forEach(function(t){ t.stop(); }); } catch(e){}
+    REC.stream = null;
+  }
+  function toggleRec(){
+    if(REC.busy || REC.starting) return;
+    if(REC.recording){ stopRec(); return; }
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder){
+      updateSayUi('此浏览器不支持录音，请直接在下面输入文字发言。'); return;
+    }
+    cancelSpeech();
+    REC.starting = true;
+    navigator.mediaDevices.getUserMedia({ audio:true }).then(function(stream){
+      REC.starting = false;
+      REC.stream = stream;
+      REC.chunks = [];
+      var mime = recMime();
+      var rec;
+      try { rec = mime ? new MediaRecorder(stream, { mimeType:mime }) : new MediaRecorder(stream); }
+      catch(e){ try { rec = new MediaRecorder(stream); } catch(e2){ stopStream(); updateSayUi('录音初始化失败，请直接输入文字。'); return; } }
+      REC.rec = rec;
+      rec.ondataavailable = function(e){ if(e.data && e.data.size) REC.chunks.push(e.data); };
+      rec.onstop = function(){
+        var mt = rec.mimeType || 'audio/webm';
+        var blob = new Blob(REC.chunks, { type:mt });
+        REC.rec = null; REC.recording = false;
+        clearTimeout(REC.timer); REC.timer = null;
+        stopStream();
+        uploadRec(blob, mt);
+      };
+      rec.start();
+      REC.recording = true;
+      updateSayUi();
+      REC.timer = setTimeout(function(){ if(REC.recording) stopRec(); }, 20000);
+    }).catch(function(){
+      REC.starting = false;
+      stopStream();
+      updateSayUi('没有拿到麦克风权限（或设备没有麦克风）；可以点地址栏的权限图标重试，或直接打字发言。');
+    });
+  }
+  function stopRec(){
+    if(!REC.rec || !REC.recording) return;
+    try { REC.rec.stop(); } catch(e){ REC.recording = false; stopStream(); }
+  }
+  function uploadRec(blob){
+    REC.busy = true; updateSayUi();
+    var fr = new FileReader();
+    fr.onload = function(){
+      api('POST', '/api/v1/ai/transcribe', { audio: String(fr.result || '') }).then(function(d){
+        REC.busy = false;
+        var text = String((d && d.text) || '').trim();
+        if(!text){ updateSayUi('没听清这一句，再说一次，或直接打字发言。'); return; }
+        var ta = $('#say-text'); if(ta) ta.value = text;
+        updateSayUi('识别结果：' + text);
+        if(send({ t:'say', text:text })) toast('已把你的发言广播给全场');
+      }).catch(function(err){
+        REC.busy = false;
+        updateSayUi((err && err.message) || '语音转写失败，请直接打字发言。');
+        toast('语音转写不可用，已切换到文字输入');
+      });
+    };
+    fr.onerror = function(){ REC.busy = false; updateSayUi('读取录音失败，请直接打字发言。'); };
+    fr.readAsDataURL(blob);
+  }
+  function renderSay(st){
+    var box = $('#saybox');
+    var si = st && st.stepInfo;
+    var myTurn = !!(st && st.phase === 'speak' && si && si.k === 'speak' && si.seat === S.seat && !si.bot && S.you);
+    if(!myTurn){ box.hidden = true; box.innerHTML = ''; if(REC.recording) stopRec(); return; }
+    var said = si.said ? si.text : '';
+    box.hidden = false;
+    if(box.getAttribute('data-step') === String(st.step)){
+      var ta0 = $('#say-text');
+      if(ta0 && document.activeElement === ta0) return; // 正在输入时不打断
+    }
+    box.setAttribute('data-step', String(st.step));
+    box.innerHTML =
+      '<div class="sh"><b>轮到你发言</b><span id="say-left" class="left"></span><span>照着「我的身份」里的手牌念也行，或者自由说一句你的推理与补充 —— 语音会转成文字，全场可见。</span></div>' +
+      '<div class="mic">' +
+        '<button type="button" class="btn micbtn" id="mic-btn">🎙 点击开始说话</button>' +
+        '<span class="st" id="say-st"></span>' +
+      '</div>' +
+      '<div class="sayrow">' +
+        '<textarea id="say-text" maxlength="200" placeholder="也可以直接打字：补充一句你的推理或观察（最多 200 字）">' + esc(said) + '</textarea>' +
+        '<button type="button" class="btn primary" id="say-send">' + (said ? '再说一次' : '发送发言') + '</button>' +
+      '</div>';
+    $('#mic-btn').addEventListener('click', toggleRec);
+    $('#say-send').addEventListener('click', function(){
+      var t = String(($('#say-text') || {}).value || '').trim();
+      if(!t){ toast('先写一句再发送'); return; }
+      if(send({ t:'say', text:t })) toast('已发送你的发言');
+    });
+    updateSayUi(said ? '你已发言：' + said : '');
+  }
+
   /* ---------------- 渲染：揭晓 ---------------- */
   function renderReveal(st){
     var box = $('#rreveal');
@@ -887,21 +1835,30 @@
     var r = st.reveal;
     var rows = r.votes.map(function(v){
       var mine = v.seat === S.seat;
-      return '<span class="vt ' + (v.ok ? 'ok' : 'no') + (mine ? ' mine' : '') + '">' +
-             esc(v.name) + (v.byPlayer ? '' : '（角色立场）') + ' → ' + esc(v.pickLabel) + (v.ok ? ' ✓' : ' ✗') + '</span>';
+      return '<span class="vt ' + (v.ok ? 'ok' : 'no') + (mine ? ' mine' : '') + (v.bot ? ' botvt' : '') + '">' +
+             esc(v.name) + (v.bot || v.byPlayer ? '' : '（角色立场）') + ' → ' + esc(v.pickLabel) + (v.ok ? ' ✓' : ' ✗') + '</span>';
     }).join('');
     var myVote = r.votes.filter(function(v){ return v.seat === S.seat; })[0];
+    var isHorror = r.kind === 'horror';
     var mineTxt = myVote && myVote.byPlayer
-      ? '你（' + esc(myVote.name) + '）投了「' + esc(myVote.pickLabel) + '」——' + (myVote.ok ? '指认正确。' : '指认错误。')
+      ? '你（' + esc(myVote.name) + '）投了「' + esc(myVote.pickLabel) + '」——' + (myVote.ok ? (isHorror ? '选对了。' : '指认正确。') : (isHorror ? '选错了。' : '指认错误。'))
       : '你没有投票，系统按你角色的立场计入了票型。';
-    box.innerHTML =
-      '<div class="rt-truth">' +
-        '<div class="tk">真 相</div>' +
-        '<div class="tv">' + esc(r.eventLabel) + '<span>+' + r.extraMs + 'ms</span></div>' +
-        '<p>' + esc(r.why) + '</p>' +
-        '<div class="vrow">' + rows + '</div>' +
-        '<p class="vhint" style="margin:0">' + r.right + ' / ' + r.total + ' 人指对。' + mineTxt + '</p>' +
-      '</div>';
+    box.innerHTML = isHorror
+      ? '<div class="rt-truth">' +
+          '<div class="tk">真 相</div>' +
+          '<div class="tvt">' + esc(r.twist || r.eventLabel) + '</div>' +
+          '<p style="white-space:pre-wrap">' + esc(r.why) + '</p>' +
+          (r.explain ? '<p class="vhint" style="margin:0 0 10px">' + esc(r.explain) + '</p>' : '') +
+          '<div class="vrow">' + rows + '</div>' +
+          '<p class="vhint" style="margin:0">' + r.right + ' / ' + r.total + ' 人答对。' + mineTxt + '</p>' +
+        '</div>'
+      : '<div class="rt-truth">' +
+          '<div class="tk">真 相</div>' +
+          '<div class="tv">' + esc(r.eventLabel) + '<span>+' + r.extraMs + 'ms</span></div>' +
+          '<p>' + esc(r.why) + '</p>' +
+          '<div class="vrow">' + rows + '</div>' +
+          '<p class="vhint" style="margin:0">' + r.right + ' / ' + r.total + ' 人指对。' + mineTxt + '</p>' +
+        '</div>';
   }
 
   /* ---------------- 渲染：操作区 ---------------- */
@@ -910,23 +1867,35 @@
     var me = S.you ? st.seats[S.seat] : null;
     var isHost = !!(me && me.isHost);
     var online = st.seats.filter(function(s){ return s.connected; }).length;
+    var occupied = st.seats.filter(function(s){ return s.occupied; }).length;
     var html = '';
     if(st.phase === 'lobby'){
       var hostSeat = st.seats.filter(function(s){ return s.isHost; })[0];
       if(isHost){
-        html = '<button class="btn primary" data-act="start"' + (online < 2 ? ' disabled' : '') + '>开始会议 ▶</button>' +
-               '<span class="hint">' + (online < 2
-                 ? '至少 2 人在线才能开庭，还差 ' + (2 - online) + ' 人（可以让同学加入，或在本机再开一个标签页）'
-                 : '在线 ' + online + ' 人，已入座 ' + st.seats.filter(function(s){ return s.occupied; }).length + ' / ' + st.seats.length + '，可以开庭') + '</span>';
+        var canStart = online >= 2 || (st.bots && online >= 1);
+        var botBtn = '<button class="btn' + (st.bots ? ' on' : '') + '" data-act="bots" aria-pressed="' + (st.bots ? 'true' : 'false') + '">机器人补位：' + (st.bots ? '开' : '关') + '</button>';
+        var tip;
+        if(st.bots){
+          tip = '在线 ' + online + ' 人 + 机器人 ' + st.botSeats + ' 席（空席已由机器人入座）' +
+                (st.botAI ? '；已配置模型 Key，机器人会即兴说一句并回退脚本台词。' : '；当前未配置模型 Key，机器人用脚本台词与角色立场投票。') +
+                (online < 2 ? ' 已开启补位，1 人即可开庭。' : '');
+        } else if(online < 2){
+          tip = '至少 2 人在线才能开庭，还差 ' + (2 - online) + ' 人；也可以开启「机器人补位」，空席交给机器人（1 人即可开庭）。';
+        } else {
+          tip = '在线 ' + online + ' 人，已入座 ' + occupied + ' / ' + st.seats.length + '，可以开庭。开启「机器人补位」后，空席将由机器人补齐。';
+        }
+        html = '<button class="btn primary" data-act="start"' + (canStart ? '' : ' disabled') + '>开始会议 ▶</button>' + botBtn +
+               '<span class="hint">' + esc(tip) + '</span>';
       } else {
         html = '<span class="hint">等待房主' + (hostSeat && hostSeat.name ? '（' + esc(hostSeat.name) + '）' : '') +
-               '开庭… 已入座 ' + st.seats.filter(function(s){ return s.occupied; }).length + ' / ' + st.seats.length + ' 座</span>';
+               '开庭… 已入座 ' + occupied + ' / ' + st.seats.length + ' 座' +
+               (st.bots ? ' · 机器人补位已开启（' + st.botSeats + ' 席）' : '') + '</span>';
       }
     } else if(st.phase === 'vote'){
       var mine = S.you ? st.seats[S.seat] : null;
       var done = mine && mine.voted;
       html = '<span class="hint">' + (done ? '你已投票，等其他人投完…' : S.you ? '请在下方投出你的一票。' : '正在读取你的身份…') +
-             '（' + st.votesSubmitted + ' / ' + online + ' 已投）</span>';
+             '（' + st.votesSubmitted + ' / ' + st.votesNeeded + ' 已投' + (st.bots ? '，含 ' + st.botSeats + ' 个机器人' : '') + '）</span>';
     } else if(st.phase === 'reveal'){
       html = isHost
         ? '<button class="btn" data-act="restart">重开一局（同一卷宗）</button><span class="hint">会清空票型并重新发牌；想换卷宗可以回首页新建房间。</span>'
@@ -936,9 +1905,11 @@
       if(isHost){
         html = '<button class="btn primary" data-act="next">下一步 ▶</button>' +
                '<span class="hint">第 ' + (st.step + 1) + ' / ' + st.totalSteps + ' 步' +
-               (si && si.k === 'speak' ? ' · 第 ' + (si.seat + 1) + ' 席发言' : '') + '</span>';
+               (si && si.k === 'speak' ? (si.bot ? ' · 第 ' + (si.seat + 1) + ' 席机器人发言' : ' · 第 ' + (si.seat + 1) + ' 席发言') : '') + '</span>';
       } else if(si && si.k === 'speak' && si.seat === S.seat){
         html = '<span class="hint" style="color:var(--teal)">轮到你发言了：照着「我的手牌」把内容说出来，然后等房主点下一步。</span>';
+      } else if(si && si.k === 'speak' && si.bot){
+        html = '<span class="hint">🤖 第 ' + (si.seat + 1) + ' 席机器人正在发言，等房主点下一步。</span>';
       } else {
         html = '<span class="hint">等待房主推进… 第 ' + (st.step + 1) + ' / ' + st.totalSteps + ' 步</span>';
       }
@@ -950,6 +1921,7 @@
         if(act === 'start') send({ t:'start' });
         else if(act === 'next') send({ t:'advance' });
         else if(act === 'restart') send({ t:'restart' });
+        else if(act === 'bots') send({ t:'bots', on: !(S.state && S.state.bots) });
       });
     });
   }
@@ -958,12 +1930,14 @@
   function renderPlayers(st){
     $('#rplayers').innerHTML = st.seats.map(function(s){
       var tags = '';
+      if(s.bot) tags += '<span class="pill teal" style="font-size:10px;padding:1px 6px">机器人</span>';
       if(s.isHost) tags += '<span class="star" title="房主">★</span>';
       if(S.seat === s.seat) tags += '<span class="pill teal" style="font-size:10px;padding:1px 6px">你</span>';
+      var online = s.occupied ? s.connected : s.bot;
       return '<div class="prow' + (S.seat === s.seat ? ' me' : '') + '">' +
         '<span class="no">' + (s.seat + 1) + '</span>' +
-        '<div><b>' + (s.occupied ? esc(s.name) : '空席') + '</b><span class="prole">' + esc(s.roleName) + ' · ' + esc(s.roleTitle) + '</span></div>' +
-        '<span class="tags">' + tags + '<i class="dot' + (s.connected ? ' on' : '') + '" title="' + (s.connected ? '在线' : '未连接') + '"></i></span>' +
+        '<div><b>' + (s.occupied ? esc(s.name) : (s.bot ? '机器人' : '空席')) + '</b><span class="prole">' + esc(s.roleName) + ' · ' + esc(s.roleTitle) + '</span></div>' +
+        '<span class="tags">' + tags + '<i class="dot' + (online ? ' on' : '') + '" title="' + (s.bot ? '机器人' : s.connected ? '在线' : '未连接') + '"></i></span>' +
       '</div>';
     }).join('');
   }
@@ -1140,6 +2114,7 @@
         }
       });
     }
+    initVoice();
     wake(1);
   }
 

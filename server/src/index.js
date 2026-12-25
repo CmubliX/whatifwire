@@ -2,7 +2,7 @@
 /**
  * 入口：node server/src/index.js
  * 环境变量：PORT / HOST / WW_DB / WW_SITE_DIR / WW_COOKIE_SECURE / WW_COOKIE_SAMESITE / WW_PUBLIC_ORIGIN /
- *           WW_AI_KEY / WW_AI_BASE / WW_AI_MODEL / WW_AI_VISION_MODEL / WW_AI_DAILY_LIMIT
+ *           WW_AI_KEY / WW_AI_BASE / WW_AI_MODEL / WW_AI_VISION_MODEL / WW_AI_ASR_MODEL / WW_AI_DAILY_LIMIT
  */
 import { createApp } from './app.js';
 

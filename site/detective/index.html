@@ -68,6 +68,16 @@
   .pill{font-size:10.5px;border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--muted)}
   .pill.new{color:var(--teal);border-color:rgba(45,212,191,.4)}
   .pill.mine{color:var(--amber);border-color:rgba(242,181,60,.4)}
+  .pill.horror{color:#ff9c92;border-color:rgba(248,113,113,.48);background:rgba(248,113,113,.08)}
+  .hubsec{margin-top:24px}
+  .hubsec:first-child{margin-top:0}
+  .hubhead{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px}
+  .hubhead h2{font-size:16px;letter-spacing:.4px;margin:0}
+  .hubhead .hsub{font-size:11.5px;color:var(--dim)}
+  .hubhead .hcnt{margin-left:auto;font:11px/1 ui-monospace,Menlo,monospace;color:var(--dim);letter-spacing:1px}
+  .cards.horror .ccard{border-color:rgba(248,113,113,.18);background:linear-gradient(170deg,#1a151c 0%,#110f16 100%)}
+  .cards.horror .ccard:hover{border-color:rgba(248,113,113,.42)}
+  .cards.horror .ccard h3{letter-spacing:.3px}
 
   /* ---------- generic panel ---------- */
   .panel{border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(180deg,var(--panel) 0%,var(--panel2) 100%);
@@ -99,6 +109,25 @@
   .paper .symptom b{background:linear-gradient(transparent 62%,rgba(200,60,40,.28) 62%)}
   .paper .stampbox{position:absolute;right:20px;bottom:14px;transform:rotate(-7deg);border:2px solid var(--stamp);
       color:var(--stamp);font:700 11px/1 Georgia,serif;letter-spacing:2px;padding:6px 9px;border-radius:4px;opacity:.55}
+
+  /* ---------- horror story ---------- */
+  .hstory .story{font-size:14.5px;line-height:1.95;margin:12px 0 0;white-space:pre-wrap}
+  .hstory .story p{margin:0 0 12px}
+  .hstory .story p:last-child{margin-bottom:0}
+  .hstory .story p:hover{background:linear-gradient(90deg,rgba(60,45,20,.06),transparent)}
+  #h-reveal{margin-top:4px}
+  .hboil{border:1px solid rgba(226,80,74,.32);border-radius:14px;padding:20px 22px;margin-top:14px;
+         background:radial-gradient(120% 120% at 0% 0%,rgba(226,80,74,.12),rgba(12,10,14,.9) 62%)}
+  .hboil .k{font:700 10.5px/1 ui-monospace,monospace;letter-spacing:2.4px;color:#ff9c92;margin-bottom:10px}
+  .hboil .twist{font-size:20px;line-height:1.55;font-weight:800;color:#f4ead4;letter-spacing:.3px;margin:0 0 14px}
+  .hboil .why{font-size:13.4px;line-height:1.95;color:#cbd5e6;white-space:pre-wrap;margin:0}
+  .hboil .mine{margin-top:14px;font-size:12.4px;color:var(--muted);border-top:1px dashed rgba(226,80,74,.28);padding-top:10px}
+  .hboil.ok{border-color:rgba(52,211,153,.35);background:radial-gradient(120% 120% at 0% 0%,rgba(52,211,153,.1),rgba(12,14,18,.9) 62%)}
+  .hboil.ok .k{color:#8ff0c9}
+  .opt.right{border-color:var(--green);background:rgba(52,211,153,.08)}
+  .opt.right .k{color:var(--green)}
+  .opt.wrong{border-color:var(--red);background:rgba(226,80,74,.08)}
+  .opt.wrong .k{color:var(--red)}
 
   /* ---------- timeline rows ---------- */
   .rowwrap{margin:12px 0 2px}
@@ -149,6 +178,7 @@
             background:#1e1618;color:#ff9c92;border:1px solid #55292a;border-radius:4px;padding:1px 4px;white-space:nowrap}
   .L-user{color:#6e7d92}.L-dns{color:var(--blue)}.L-tcp{color:var(--teal)}.L-tls{color:var(--violet)}
   .L-http{color:var(--amber)}.L-render{color:var(--green)}.L-other{color:#8d9bb5}
+  .L-scene{color:#9fb3c8}.L-sound{color:#60a5fa}.L-time{color:#f2b53c}.L-light{color:#a78bfa}.L-figure{color:#f87171}
   .legend{display:flex;gap:13px;flex-wrap:wrap;margin-top:10px;font-size:11px;color:var(--muted)}
   .legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
   .switches{display:flex;gap:14px;align-items:center;margin:8px 0 2px;font-size:12px;color:var(--muted)}
@@ -261,6 +291,96 @@
   @media(max-width:900px){.rt-grid{grid-template-columns:1fr}}
   .rt-stage{padding:10px 12px 14px}
   .rtsvg{width:100%;height:auto;display:block}
+  /* ---------- 第一人称 2.5D 圆桌 ---------- */
+  .rtclock{display:inline-flex;align-items:center;gap:6px;margin-left:8px;padding:4px 9px;border:1px solid rgba(242,181,60,.32);border-radius:999px;background:rgba(242,181,60,.08);position:relative;overflow:hidden}
+  .rtclock i{position:absolute;left:0;top:0;bottom:0;background:rgba(242,181,60,.16);transition:width .3s linear}
+  .rtclock b{position:relative;font:600 11.5px var(--mono);color:var(--amber)}
+  .rtclock.low{border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.1)}
+  .rtclock.low b{color:#ffab9f}
+  .rtclock.low i{background:rgba(248,113,113,.2)}
+  .rtclock[hidden]{display:none}
+  .rt-turnlimit{color:var(--amber)}
+    .fpstage{position:relative;height:456px;overflow:hidden;border-radius:12px;perspective:1100px;
+    background:radial-gradient(120% 90% at 50% 6%,#1b2740 0%,#0c121d 58%,#070a11 100%);transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+  .fpstage.zoom{transform:scale(1.014)}
+  .fpstage::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(72% 62% at 50% 54%,transparent 42%,rgba(0,0,0,.58) 100%)}
+  .fpwall{position:absolute;left:0;right:0;top:0;height:44%;background:linear-gradient(180deg,rgba(24,36,58,.92),rgba(12,18,30,0));border-bottom:1px solid rgba(120,150,190,.12)}
+  .fpwin{position:absolute;left:11%;top:24px;width:76px;height:92px;border-radius:6px;background:linear-gradient(180deg,#16294a,#0d1a2e);border:2px solid #2b3b55;box-shadow:0 0 24px rgba(120,160,255,.12)}
+  .fpwin::after{content:'';position:absolute;inset:6px;border:1px solid rgba(140,170,210,.22);border-radius:2px}
+  .fptable{position:absolute;left:50%;bottom:-52px;width:112%;height:258px;transform:translateX(-50%);border-radius:50%;
+    background:radial-gradient(60% 80% at 50% 28%,#26365a 0%,#17243c 56%,#101a2d 100%);
+    border:1px solid rgba(242,181,60,.28);box-shadow:0 -12px 50px rgba(0,0,0,.55),inset 0 2px 0 rgba(180,210,255,.08)}
+  .fptable::before{content:'';position:absolute;left:8%;right:8%;top:16px;bottom:54px;border-radius:50%;border:1px dashed rgba(242,181,60,.18)}
+  .fphub{position:absolute;left:50%;bottom:104px;transform:translateX(-50%);text-align:center;line-height:1.3;pointer-events:none}
+  .fphub b{display:block;font-size:13px;letter-spacing:2px;color:var(--amber)}
+  .fphub small{font:10.5px var(--mono);color:var(--muted)}
+  .fpseat{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;width:116px;text-align:center;cursor:pointer;
+    transition:transform .5s cubic-bezier(.2,.7,.2,1),filter .5s}
+  .fpstage.zoom .fpseat:not(.speak){filter:saturate(.85) brightness(.92)}
+  .fpseat .av{width:56px;height:56px;border-radius:50%;overflow:hidden;border:2px solid rgba(140,170,210,.4);box-shadow:0 8px 20px rgba(0,0,0,.45);background:#111927;transition:box-shadow .4s}
+  .fpseat .av svg{width:100%;height:100%;display:block}
+  .fpseat .nm{font-size:12.5px;font-weight:700;color:#dbe6f7;max-width:116px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fpseat .rl{font-size:10.5px;color:var(--muted);max-width:116px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fpseat.speak{transform:translateX(-50%) scale(1.16);z-index:3}
+  .fpseat.speak .av{border-color:var(--amber);box-shadow:0 0 0 6px rgba(242,181,60,.14),0 12px 28px rgba(0,0,0,.55)}
+  .fpseat.speak .nm{color:var(--amber)}
+  .fpwave{display:none;gap:2.5px;align-items:flex-end;height:14px}
+  .fpseat.speak .fpwave{display:flex}
+  .fpwave i{width:3px;height:5px;background:var(--amber);border-radius:2px;animation:fpwave .9s ease-in-out infinite}
+  .fpwave i:nth-child(2){animation-delay:.14s}.fpwave i:nth-child(3){animation-delay:.28s}.fpwave i:nth-child(4){animation-delay:.42s}
+  @keyframes fpwave{0%,100%{height:4px;opacity:.45}50%{height:14px;opacity:1}}
+  .fpme{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:min(95%,640px);z-index:5;border:1px solid rgba(45,212,191,.42);border-radius:14px;
+    padding:9px 13px;background:linear-gradient(180deg,rgba(12,24,26,.95),rgba(10,15,25,.94));box-shadow:0 -8px 28px rgba(0,0,0,.55);cursor:pointer}
+  .fpme .hd{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);flex-wrap:wrap}
+  .fpme .hd b{color:#8ff0c9;font-size:12.5px}
+  .fpme .hd .pov{margin-left:auto;font-size:10.5px;color:var(--dim)}
+  .fpme .meav{width:26px;height:26px;border-radius:50%;overflow:hidden;border:1px solid rgba(45,212,191,.5);background:#16213a;flex:none;display:inline-flex;align-items:center;justify-content:center}
+  .fpme .meav svg{width:100%;height:100%}
+  .fpme .txt{font-size:12.6px;line-height:1.72;color:var(--txt);margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
+  .fpme.open .txt{display:block;-webkit-line-clamp:unset;max-height:230px;overflow-y:auto}
+  .fpme .more{font-size:10.5px;color:var(--teal);margin-top:4px}
+  .fpme.open .more{color:var(--dim)}
+  /* 专属头像：铺满圆形容器 + 轻微呼吸/说话动画 */
+  /* 写实插画头像：缓慢呼吸/歪头，发言时快速点头 */
+  .avart{display:block;border-radius:50%;overflow:hidden;background:#16213a;object-fit:cover}
+  img.avart,img.avsvg{object-fit:cover;border-radius:50%}
+  .avimg{animation:avbreath 7.4s ease-in-out var(--avd,0s) infinite alternate;transform-origin:50% 78%}
+  @keyframes avbreath{from{transform:scale(1.03) rotate(-.7deg)}to{transform:scale(1.085) rotate(.85deg) translateY(-1.2px)}}
+  @keyframes avnod{from{transform:scale(1.04) rotate(-1.7deg)}to{transform:scale(1.1) rotate(1.9deg) translateY(-2px)}}
+  .fpseat.speak .avimg,.fpme.speaking .avimg,.avart.speaking{animation:avnod .46s ease-in-out infinite alternate}
+  .fpseat .av .avart,.fpme .meav .avart{width:100%;height:100%}
+  .hcard .hd .avart{width:26px;height:26px;flex:none}
+  .avsvg.avart{border-radius:50%;background:#16213a}
+  .hcard .hd .avsvg.avart{background:#16213a}
+  .lkprev .avsvg.avart{width:150px;height:150px;border-radius:50%;background:#16213a}
+  /* 呼吸光：平时冷色微光随呼吸起伏，发言时转成琥珀快光 */
+  @keyframes avglow{
+    0%,100%{box-shadow:0 0 0 1px rgba(45,212,191,.12),0 0 9px 0 rgba(45,212,191,.08),0 8px 20px rgba(0,0,0,.45)}
+    50%{box-shadow:0 0 0 1px rgba(45,212,191,.36),0 0 20px 4px rgba(45,212,191,.30),0 8px 20px rgba(0,0,0,.45)}
+  }
+  @keyframes avglowHot{
+    0%,100%{box-shadow:0 0 0 2px rgba(242,181,60,.50),0 0 12px 1px rgba(242,181,60,.35),0 12px 28px rgba(0,0,0,.55)}
+    50%{box-shadow:0 0 0 3px rgba(242,181,60,.85),0 0 32px 9px rgba(242,181,60,.55),0 12px 28px rgba(0,0,0,.55)}
+  }
+  @keyframes avglowSm{
+    0%,100%{box-shadow:0 0 0 1px rgba(45,212,191,.12),0 0 6px 0 rgba(45,212,191,.10)}
+    50%{box-shadow:0 0 0 1px rgba(45,212,191,.42),0 0 11px 2px rgba(45,212,191,.36)}
+  }
+  @keyframes avglowSmHot{
+    0%,100%{box-shadow:0 0 0 1px rgba(242,181,60,.50),0 0 6px 1px rgba(242,181,60,.30)}
+    50%{box-shadow:0 0 0 2px rgba(242,181,60,.90),0 0 13px 3px rgba(242,181,60,.55)}
+  }
+  .fpseat .av{animation:avglow 6.8s ease-in-out var(--avd,0s) infinite}
+  .fpseat.speak .av{animation:avglowHot .95s ease-in-out infinite}
+  .fpme .meav{animation:avglowSm 6.8s ease-in-out var(--avd,0s) infinite}
+  .fpme.speaking .meav{animation:avglowSmHot 1.05s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){ .avimg,.fpseat .av,.fpme .meav{animation:none} }
+  .fpme.speaking{border-color:var(--amber);box-shadow:0 -8px 28px rgba(0,0,0,.55),0 0 0 2px rgba(242,181,60,.22)}
+  .fpme.speaking .hd b{color:var(--amber)}
+  .fpme .mywave{display:none;gap:2.5px;align-items:flex-end;height:13px;margin-left:4px}
+  .fpme.speaking .mywave{display:inline-flex}
+  .fpme .mywave i{width:3px;height:5px;background:var(--amber);border-radius:2px;animation:fpwave .9s ease-in-out infinite}
+  .fpme .mywave i:nth-child(2){animation-delay:.14s}.fpme .mywave i:nth-child(3){animation-delay:.28s}.fpme .mywave i:nth-child(4){animation-delay:.42s}
   .rtsvg text{font-family:inherit}
   /* ---------- 圆桌场景与人物 ---------- */
   .seat{cursor:pointer}
@@ -376,14 +496,15 @@
     <div class="hero">
       <h1>有些延迟不是问题，<span>是证据。</span></h1>
       <p class="lead" style="max-width:640px">这里没有"标准答案动画"。只有一份发案的现场时间线、一份昨天的基准、几张可能说谎的线索卡。<br>
-      你要指认：<b>哪个环节被多加了时间、加了多少毫秒</b> —— 然后用引擎把现场逐毫秒重演一遍，验证你的假设。</p>
+      你要指认：<b>哪个环节被多加了时间、加了多少毫秒</b> —— 然后用引擎把现场逐毫秒重演一遍，验证你的假设。<br>
+      卷宗分为两组：<b>技术排障</b>按时间线推演，<b>恐怖推理类</b>是另一套玩法——读一段怪谈，从细节里翻出那个细思极恐的真相。</p>
       <div class="kpis">
         <div class="kpi"><b id="k-solved">0</b>件已结案</div>
         <div class="kpi"><b id="k-score">0</b>总侦查分</div>
         <div class="kpi"><b id="k-cases">0</b>卷宗在册</div>
       </div>
     </div>
-    <div class="cards" id="hub-cards"></div>
+    <div id="hub-cards"></div>
     <p class="foot">引擎确定性重放 · 相同输入永远得到相同指纹 · 所有案件都由同一个通用求解器运行，包括你自己写的</p>
   </section>
 
@@ -408,7 +529,7 @@
         <span class="hint" style="margin:0">黄色圈 = 比基准晚的事件（可能只是被上游连累）</span>
       </div>
       <div id="rows-host"></div>
-      <div class="legend">
+      <div class="legend" id="c-legend">
         <span><i style="background:var(--blue)"></i>DNS</span><span><i style="background:var(--teal)"></i>TCP</span>
         <span><i style="background:var(--violet)"></i>TLS</span><span><i style="background:var(--amber)"></i>HTTP</span>
         <span><i style="background:var(--green)"></i>渲染</span>
@@ -447,6 +568,37 @@
     </div>
   </section>
 
+  <!-- ============ 恐怖推理 ============ -->
+  <section id="v-horror" hidden>
+    <div class="chead">
+      <div>
+        <div class="no" id="h-no"></div>
+        <h1 id="h-title"></h1>
+        <div class="meta" id="h-meta"></div>
+      </div>
+      <div class="right"><button class="ghost" id="h-back">← 案件簿</button></div>
+    </div>
+
+    <div class="paper" id="h-story"></div>
+
+    <div class="grid2">
+      <div class="panel">
+        <h2><span class="tag">细节</span> 每一条都在等你看第二眼</h2>
+        <p class="hint">恐怖推理不扣线索分。慢慢看，别急着下结论。</p>
+        <div class="clues" id="h-clues"></div>
+      </div>
+      <div class="panel">
+        <h2><span class="tag">细思</span> 那晚真正发生的是什么？</h2>
+        <div class="fieldq" id="h-q"></div>
+        <div class="opts" id="h-opts"></div>
+        <button class="primary" id="h-submit" disabled style="margin-top:12px">写下你的判断</button>
+        <p class="hint" id="h-subhint" style="margin-top:8px"></p>
+      </div>
+    </div>
+
+    <div id="h-reveal"></div>
+  </section>
+
   <!-- ============ 结案报告 ============ -->
   <section id="v-report" hidden></section>
 
@@ -472,7 +624,9 @@
         <button id="rt-auto">自动播放</button>
         <button class="ghost" id="rt-reset">重开这一局</button>
         <button id="rt-shuffle" title="全员随机换一套造型；点单个座位可单独换装">随机造型</button>
+        <button id="rt-fpmode" title="切换第一人称 / 俯瞰视角">视角：第一人称</button>
         <span class="hint" id="rt-stepinfo">0 / 0</span>
+        <span class="rtclock" id="rt-clock" hidden><i></i><b></b></span>
       </div>
     </div>
 
@@ -542,10 +696,11 @@
       <h3>角色造型 · <span id="lk-name"></span></h3>
       <button class="ghost" id="lk-close">关闭</button>
     </div>
-    <p class="hint">点圆桌上的任意座位就能打开这里。发型、颜色、衣服和配饰都可以换，改完马上戴上，只保存在你本机。</p>
+    <p class="hint" id="lk-hint">点圆桌上的任意座位就能打开这里。发型、颜色、衣服和配饰都可以换，改完马上戴上，只保存在你本机。</p>
+    <p class="hint" id="lk-artnote" hidden>这个角色用的是<b>专属头像</b>——按人物性格单独绘制的插画。手牌与发言内容不变。<br>头像插画：AI 生成的角色专属插画（逐角色提示词，本地裁切为 384px 圆形）。</p>
     <div class="lkbody">
       <div class="lkprev" id="lk-prev"></div>
-      <div class="lkform">
+      <div class="lkform" id="lk-form">
         <div class="lkrow"><span class="lklb">发型</span><div class="lkchips" id="lk-hair"></div></div>
         <div class="lkrow"><span class="lklb">发色</span><div class="lksw" id="lk-hairColor"></div></div>
         <div class="lkrow"><span class="lklb">肤色</span><div class="lksw" id="lk-skin"></div></div>
@@ -554,10 +709,10 @@
         <div class="lkrow"><span class="lklb">配饰</span><div class="lkchips" id="lk-acc"></div></div>
       </div>
     </div>
-    <div class="lkfoot">
+    <div class="lkfoot" id="lk-foot">
       <button id="lk-rand">随机造型</button>
       <button class="ghost" id="lk-reset">恢复默认</button>
-      <span class="hint">改动实时生效 · 存在本机</span>
+      <span class="hint" id="lk-footnote">改动实时生效 · 存在本机</span>
     </div>
   </div>
 </div>
@@ -769,6 +924,114 @@ const BUILTIN = [
       answer:1,
       explain:'DAG 里首屏只依赖 HTML：start = 依赖的最晚 end。图片分支的 end 再大，也不在 paint 的依赖集合里，因此不会进入它的排程——这就是旁路。反过来说：拿"图片慢"去解释"整页慢"，是把并行当串行。'},
     truth:{ why:'图片响应 320→700ms：图片服务限流导致排队，380ms 落在 img_resp。它的下游只有 img_paint，与 paint 无依赖关系——首屏仍是 286ms，一分未动。但 LCP（最大内容绘制）从 320 涨到 921ms，所以用户"体感整页慢"是真实的，只是慢的不是首屏文字。这案子的教训是双向的：别把并行路径的延迟算进首屏预算，也别用"首屏没变"去否认用户的体感。' }
+  },
+  {
+    id:'lift-7f', no:'WW-0713', title:'停在七楼的十三秒', difficulty:2,
+    genre:'恐怖推理类', kind:'horror', tags:['旧住院楼','13 秒'],
+    symptom:'旧住院楼的 7 楼封了三年。那晚电梯在 7 楼停了 13 秒，门开一条缝——到 8 楼才发现，电梯载的不止她一个。',
+    story:[
+      '市三院旧住院楼 12 层。7 楼三年前就封死了：防火门浇了水泥，电梯的 7 楼按钮也被撬掉，只剩一个黑洞。',
+      '凌晨 02:13，夜班护士林晚从 1 楼进电梯，按了 8。电梯在 7 楼停住。门开了一条缝，外面是水泥墙，消毒水味里混着铁锈味。她按关门，门合上，电梯继续往上。',
+      '到 8 楼，她跟值班的小满说：刚才 7 楼有人按电梯。',
+      '小满脸一下白了：7 楼封了三年，按钮都撬了，谁按？',
+      '两人去看监控。02:13:08 林晚进轿厢；02:13:13 电梯在 7 楼停；13 秒后门合上；02:13:26 到 8 楼。轿厢里始终只有她一个人。',
+      '可小满把画面倒回 02:12——电梯那会儿还停在 1 楼，门开着，轿厢里空空的。没人按过任何一层。',
+      '是 7 楼自己把电梯叫上去的。'
+    ].join('\n\n'),
+    clues:[
+      {kind:'监控', name:'轿厢监控', text:'02:13:13—02:13:26 电梯停靠 7 楼 13 秒，门开一条缝。画面里只有林晚，没有第二个人进出。'},
+      {kind:'层门', name:'7 楼层门', text:'7 楼防火门是水泥封死的；电梯层门门缝却有新鲜撬痕，痕在井道一侧。'},
+      {kind:'轿顶', name:'轿顶检修', text:'次日维保：8 楼停车位的轿顶上有一枚 43 码鞋印，鞋底沾着 7 楼施工层的灰。'},
+      {kind:'口供', name:'林晚的口供', text:'「门开缝那 13 秒，我听见头顶『咚』的一声，像有什么东西踩在轿厢上面。」'}
+    ],
+    question:{
+      q:'那 13 秒里，发生了什么？',
+      options:[
+        '电梯主板老化误停，13 秒后自动复位',
+        '有人从 7 楼撬开层门，爬进井道踩上轿顶，随电梯一起上了 8 楼',
+        '林晚自己按了 7 楼，只是忘了',
+        '7 楼的水泥墙里有人按了层门按钮'
+      ],
+      answer:1,
+      explain:'轿厢监控只拍轿厢内部，拍不到轿顶。7 楼层门门缝的撬痕是从井道一侧撬的；8 楼轿顶留着一枚沾了 7 楼施工灰的鞋印。那 13 秒，是有人挤进层门、踩上轿顶落位的时间——林晚听见的那声「咚」，就是他的脚。'
+    },
+    truth:{
+      twist:'她一直以为电梯里只有自己。其实那晚，电梯载了她，也载了从 7 楼爬上去的那个「人」。',
+      why:'7 楼封了三年，按钮撬了，防火门浇了水泥——可井道里那段层门还在。门缝有从里侧撬开的痕，轿顶那枚 43 码鞋印上，沾着只此一处才有的施工灰。\n\n那 13 秒不是故障。是有人把 7 楼当成了入口：撬开层门，从井道里爬上来，落在轿顶，跟着电梯一路到 8 楼。\n\n林晚在轿厢里什么都没看见——监控也什么都没看见，因为镜头照不到轿顶。\n\n只是那晚之后，8 楼夜班表上多了一行手写的字：轿顶有声响，勿仰头查看。'
+    }
+  },
+  {
+    id:'chime-gap', no:'WW-0804', title:'停在第七响的钟', difficulty:3,
+    genre:'恐怖推理类', kind:'horror', tags:['祖宅座钟','点人'],
+    symptom:'老宅的座钟每晚敲十二下，敲的是屋里的人。今年忌日，它停在第七响，然后敲了十三下。',
+    story:[
+      '祖宅堂屋的座钟是爷爷亲手打的，一百二十年了，只在每天 23:15 报时，敲十二下。',
+      '爷爷说过：这钟不是报时辰，是点人。屋里几口人，它就敲几下；多出来的一下，是留给还没进门的。',
+      '爷爷走后的第一个忌日，钟在第七响后停住了，停了九秒，才把剩下五响敲完。阿婆说别怕，他在数人。',
+      '今年忌日，一家十二口都回了老宅：阿婆、大伯一家、二伯一家、我爸我妈、我，还有我哥刚满月的女儿，被阿婆抱在怀里。',
+      '23:15，钟响了。一、二、三、四、五、六、七——停。',
+      '这次停得比往年都久，久到堂屋里的蜡烛晃了一下。然后它接着敲：八、九、十、十一、十二。正好十二下。大伯舒了口气：今年齐了。',
+      '可钟没停。',
+      '第十三响。',
+      '阿婆没抬头，只把怀里的孩子往毯子里裹了裹：「别问了。数到谁，谁就是。」'
+    ].join('\n\n'),
+    clues:[
+      {kind:'机芯', name:'报时轮检查', text:'报时轮有 13 个齿。第 13 齿的齿尖是后锉的，磨痕比其余十二齿新得多。'},
+      {kind:'口供', name:'阿婆的话', text:'「你爷爷走那年，亲手把第十三齿锉短了。他说他走了，这一下就别再响，省得你们怕。」'},
+      {kind:'录音', name:'钟声录音', text:'第 7 响后静默 9.0 秒，比往年都长；第 13 响比前十二响轻，尾音却更长，像从门外飘进来。'},
+      {kind:'遗物', name:'爷爷的工具盒', text:'那把锉刀的刃口，比去年多了一道新磨出来的亮痕。'}
+    ],
+    question:{
+      q:'第十三响是怎么来的？',
+      options:[
+        '机芯老化，齿轮多转了一格',
+        '钟的报时轮本来就有第十三齿——爷爷当年多打的那一齿，留给还没进门的，那晚它自己响了',
+        '阿婆怀里孩子的手碰到了摆锤',
+        '是堂屋墙外的回声'
+      ],
+      answer:1,
+      explain:'报时轮 13 齿，第 13 齿的齿尖磨痕最新。爷爷当年亲手把它锉短——走了以后这一响就别再响。今年忌日它响了，齿尖上多了一道新锉的亮痕；工具盒里那把锉刀，也比去年多了一道新痕。'
+    },
+    truth:{
+      twist:'钟不敲空。它敲十三下，就是屋里站了十三个。',
+      why:'爷爷说过，这钟点人：十二响给屋里的人，多出来的一响，留给还没进门的。\n\n他走的那年，把第十三齿锉平了——「我走以后这一下别再响」。可今年忌日它响了。齿尖有一道新磨出来的亮痕，工具盒里那把锉刀也是。\n\n有人把它重新锉尖了。\n\n阿婆没抬头，只说了一句「数到谁，谁就是」。\n\n钟敲完十三响，屋里还是十二个人。多出来的那个，已经站在门口了——钟点的就是他。'
+    }
+  },
+  {
+    id:'marble-upstairs', no:'WW-1013', title:'楼上的弹珠声', difficulty:3,
+    genre:'恐怖推理类', kind:'horror', tags:['空置房','弹珠'],
+    symptom:'602 空了六年，每晚 00:08 天花板准时响起弹珠声。那晚它多滚了 13 秒——滚进了儿童房。',
+    story:[
+      '老小区，六层，没有电梯。502 的楼上 602，空了六年。',
+      '每晚 00:08，502 的天花板准时响起弹珠声：落地，弹两下，滚向墙角，被捡起来。二十八秒，一秒不差。',
+      '502 的妈妈每晚被吵醒，起身去儿童房看一眼——从睁眼到推开门，十二秒七。儿子睡得很沉。',
+      '那晚，弹珠声滚了四十一秒，比平时多出十三秒。',
+      '她还是十二秒七推开门。儿子坐起来了，仰着脸看天花板。',
+      '「妈妈，」他说，「它今天滚到我们床上来了。」',
+      '她低头。儿子的被子上，落着一层细白的灰，正从一个浅浅的坑里往外散。她伸手去摸——灰是温的。'
+    ].join('\n\n'),
+    clues:[
+      {kind:'空置', name:'602 现状', text:'602 门锁锈死，屋里的灰层平整无脚印；水电六年前就停了。'},
+      {kind:'声源', name:'声源测定', text:'00:08 的弹珠声，声源不在 602 地面，在 502 儿童房正上方 30 厘米处——楼板夹层里。'},
+      {kind:'楼板', name:'楼板结构', text:'砖混预制板，板与板之间是 40 厘米空腔；入口在 502 卫生间吊顶的检修口，螺丝是从里侧拧松的。'},
+      {kind:'口供', name:'孩子的原话', text:'「楼上有个哥哥，每晚滚弹珠，滚到墙角就捡走。那晚他说，滚到床上了。」'},
+      {kind:'落灰', name:'天花板落灰', text:'儿童房天花板落了一层细白灰，检测是水泥灰；温度比室温高 2 度。'}
+    ],
+    question:{
+      q:'弹珠声到底从哪里传出来？',
+      options:[
+        '602 来了个偷住的租客',
+        '是楼上的水管在水锤',
+        '不在 602——在 502 自家天花板上面 30 厘米的楼板夹层里，有人住在那里，每晚就在孩子头顶滚弹珠',
+        '是天花板里的老鼠'
+      ],
+      answer:2,
+      explain:'602 门锁锈死、灰层平整、水电已停，不可能有人。声源测定在 502 儿童房正上方 30 厘米——楼板夹层。砖混预制板之间是 40 厘米空腔，从 502 卫生间吊顶的检修口就能进。孩子喊的「楼上哥哥」，其实一直在他们头顶，隔着一层 30 厘米的水泥板。'
+    },
+    truth:{
+      twist:'他不是在楼上。他在你们家天花板里，和你儿子隔着一层三十厘米的水泥板——已经六年了。',
+      why:'602 空了六年：门锁锈死，灰层平整，水电归零。可弹珠声一秒不差，每晚 00:08 准时响。\n\n声源不在 602 地面，而在 502 儿童房正上方 30 厘米处——砖混预制板之间那条 40 厘米的空腔。入口在自家卫生间吊顶的检修口，螺丝是从里面拧松的。\n\n那 13 秒，是它滚到了床的正上方。孩子听见的「哥哥」，就在水泥板背面，离他三十厘米。\n\n那晚落在他被子上的灰是温的。检测出来是水泥灰。\n\n第二天，物业凿开检修口。空腔里铺着一张凉席、一盒玻璃弹珠，还有十二天没吃完的饼干。'
+    }
   }
 ];
 
@@ -781,6 +1044,18 @@ function normalizeCase(raw){
   if(!c.title) c.title = '未命名卷宗';
   if(!c.no) c.no = 'WW-'+String(c.id).replace(/[^a-z0-9]/gi,'').slice(-4).toUpperCase().padStart(4,'0');
   if(!c.difficulty) c.difficulty = 2;
+  if(c.kind==='horror'){
+    if(!c.story || typeof c.story!=='string') throw new Error('恐怖推理缺少 story（故事正文）');
+    if(!c.question || !Array.isArray(c.question.options) || c.question.options.length<2) throw new Error('恐怖推理缺少 question.options');
+    if(typeof c.question.answer!=='number' || !c.question.options[c.question.answer]) throw new Error('question.answer 越界');
+    if(!c.truth || !c.truth.why) throw new Error('恐怖推理缺少 truth.why');
+    if(!Array.isArray(c.clues)) c.clues=[];
+    if(!c.symptom) c.symptom = c.story.split('\n')[0];
+    if(!c.truth.twist) c.truth.twist = '';
+    if(!c.question.explain) c.question.explain = '';
+    if(!c.tags) c.tags=[];
+    return c;
+  }
   if(!Array.isArray(c.events) || !c.events.length) throw new Error('缺少 events 数组');
   c.events.forEach(function(e,i){
     if(!e.id) throw new Error('第 '+(i+1)+' 个事件缺少 id');
@@ -877,7 +1152,7 @@ function progHasWork(p){
 /* ==================================================================
  * 状态
  * ================================================================== */
-const S = { view:'hub', c:null, picked:null, hyp:null, attempts:0, clues:{}, showBase:false, fieldPick:null, verdict:null, maxMs:0, quizDone:false, delta:200, reason:'', res:null };
+const S = { view:'hub', c:null, picked:null, hyp:null, attempts:0, clues:{}, showBase:false, fieldPick:null, verdict:null, maxMs:0, quizDone:false, delta:200, reason:'', res:null, hPick:null };
 
 /* 把存档字段装回状态 S（不碰 DOM） */
 function hydrateState(c, p){
@@ -920,7 +1195,7 @@ function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('sh
  * ================================================================== */
 function show(view){
   S.view=view;
-  ['hub','case','report','editor','table'].forEach(function(v){ $('#v-'+v).hidden = (v!==view); });
+  ['hub','case','report','editor','table','horror'].forEach(function(v){ $('#v-'+v).hidden = (v!==view); });
   $$('nav button[data-nav]').forEach(function(b){ b.classList.toggle('on', b.dataset.nav===view); });
   window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -931,32 +1206,45 @@ function show(view){
 function renderHub(){
   const best = bestMap(), list = allCases();
   const host = $('#hub-cards'); host.innerHTML='';
-  list.forEach(function(raw){
-    const c = raw.__norm || (raw.__norm = (function(){ try{ return normalizeCase(raw); }catch(e){ return null; } })());
-    if(!c) return;
-    const b = best[c.id];
-    const mine = customCases().some(x=>x.id===c.id);
-    const card = document.createElement('article');
-    card.className='ccard'; card.dataset.case=c.id; card.setAttribute('role','button'); card.tabIndex=0;
-    let dots=''; for(let i=1;i<=5;i++) dots += '<i class="'+(i<=(c.difficulty||2)?'on':'')+'"></i>';
-    card.innerHTML =
-      '<div class="no">'+c.no+'</div>'+
-      '<h3>'+c.title+'</h3>'+
-      '<p>'+String(c.symptom).split('\n')[0]+'</p>'+
-      '<div class="foot">'+
-        (mine?'<span class="pill mine">自制</span>':'<span class="pill new">内置</span>')+
-        (c.tags||[]).slice(0,2).map(t=>'<span class="pill">'+t+'</span>').join('')+
-        (b?'<span class="pill" style="color:#8ff0c9;border-color:rgba(52,211,153,.4)">最佳 '+b.grade+' · '+b.score+'</span>':'')+
-        ((!b && progHasWork(progOf(c.id)))?'<span class="pill" style="color:#ffd98a;border-color:rgba(242,181,60,.45)">续查中</span>':'')+
-        '<button class="rt-entry" type="button" data-rt="'+c.id+'">圆桌会议</button>'+
-        '<span class="dots">'+dots+'</span>'+
-      '</div>'+
-      (b?'<div class="seal" style="--seal:#8b8f9a">已 结 案</div>':'');
-    card.addEventListener('click', ()=>openCase(c.id));
-    card.addEventListener('keydown', function(ev){ if(ev.key==='Enter') openCase(c.id); });
-    const rb=card.querySelector('.rt-entry');
-    if(rb) rb.addEventListener('click', function(ev){ ev.stopPropagation(); startTable(c.id); });
-    host.appendChild(card);
+  const normal=[], horror=[];
+  list.forEach(function(raw){ (raw.genre==='恐怖推理类' ? horror : normal).push(raw); });
+  const groups=[];
+  if(normal.length) groups.push({t:'技术排障', sub:'网络与性能时间线', items:normal, cls:''});
+  if(horror.length) groups.push({t:'恐怖推理类', sub:'细思极恐 · 读故事找真相', items:horror, cls:' horror'});
+
+  groups.forEach(function(g){
+    const sec=document.createElement('section'); sec.className='hubsec';
+    sec.innerHTML='<div class="hubhead"><h2>'+g.t+'</h2><span class="hsub">'+g.sub+'</span><span class="hcnt">'+g.items.length+' 卷</span></div>';
+    const grid=document.createElement('div'); grid.className='cards'+g.cls;
+    g.items.forEach(function(raw){
+      const c = raw.__norm || (raw.__norm = (function(){ try{ return normalizeCase(raw); }catch(e){ return null; } })());
+      if(!c) return;
+      const b = best[c.id];
+      const mine = customCases().some(x=>x.id===c.id);
+      const card = document.createElement('article');
+      card.className='ccard'; card.dataset.case=c.id; card.setAttribute('role','button'); card.tabIndex=0;
+      let dots=''; for(let i=1;i<=5;i++) dots += '<i class="'+(i<=(c.difficulty||2)?'on':'')+'"></i>';
+      card.innerHTML =
+        '<div class="no">'+c.no+'</div>'+
+        '<h3>'+c.title+'</h3>'+
+        '<p>'+String(c.symptom).split('\n')[0]+'</p>'+
+        '<div class="foot">'+
+          (mine?'<span class="pill mine">自制</span>':(c.genre?'':'<span class="pill new">内置</span>'))+
+          (c.genre?'<span class="pill horror">'+c.genre+'</span>':'')+
+          (c.tags||[]).slice(0,2).map(t=>'<span class="pill">'+t+'</span>').join('')+
+          (b?'<span class="pill" style="color:#8ff0c9;border-color:rgba(52,211,153,.4)">最佳 '+b.grade+' · '+b.score+'</span>':'')+
+          ((!b && progHasWork(progOf(c.id)))?'<span class="pill" style="color:#ffd98a;border-color:rgba(242,181,60,.45)">续查中</span>':'')+
+          '<button class="rt-entry" type="button" data-rt="'+c.id+'">圆桌会议</button>'+
+          '<span class="dots">'+dots+'</span>'+
+        '</div>'+
+        (b?'<div class="seal" style="--seal:#8b8f9a">已 结 案</div>':'');
+      card.addEventListener('click', ()=>openCase(c.id));
+      card.addEventListener('keydown', function(ev){ if(ev.key==='Enter') openCase(c.id); });
+      const rb=card.querySelector('.rt-entry');
+      if(rb) rb.addEventListener('click', function(ev){ ev.stopPropagation(); startTable(c.id); });
+      grid.appendChild(card);
+    });
+    sec.appendChild(grid); host.appendChild(sec);
   });
   const solved = Object.keys(best).length;
   const total = Object.keys(best).reduce(function(a,k){ return a + (best[k].score||0); },0);
@@ -980,6 +1268,12 @@ function openCase(id, opts){
   const useSaved = (saved && !saved.verdict) ? saved : null;
   if(saved && saved.verdict) progSet(id, null); // 已结案的卷宗再次打开 = 开新的一局
   S.c = c;
+  if(c.kind==='horror'){
+    if(location.hash !== '#/case/'+id){ try{ history.replaceState(null,'','#/case/'+id); }catch(e){} }
+    show('horror');
+    openHorror(c);
+    return;
+  }
   hydrateState(c, useSaved);
   S.maxMs = Math.max.apply(null, c._base.events.map(e=>e.end).concat(c._obs.events.map(e=>e.end))) * 1.1;
   if(location.hash !== '#/case/'+id){ try{ history.replaceState(null,'','#/case/'+id); }catch(e){} }
@@ -992,7 +1286,15 @@ function renderCase(){
   const c=S.c;
   $('#c-no').textContent = c.no+' · 卷宗';
   $('#c-title').textContent = c.title;
-  $('#c-meta').textContent = '难度 '+(c.difficulty||2)+'/5 · 事件 '+c.events.length+' 个 · 基准 '+c._base.totalMs+'ms → 现场 '+c._obs.totalMs+'ms';
+  $('#c-meta').textContent = '难度 '+(c.difficulty||2)+'/5 · 事件 '+c.events.length+' 个 · 基准 '+c._base.totalMs+'ms → 现场 '+c._obs.totalMs+'ms'+(c.genre?' · 类型 '+c.genre:'');
+  (function(){
+    const lg=$('#c-legend'); if(!lg) return;
+    const tech=[['dns','#60a5fa','DNS'],['tcp','#2dd4bf','TCP'],['tls','#a78bfa','TLS'],['http','#f2b53c','HTTP'],['render','#34d399','渲染']];
+    const horror=[['scene','#9fb3c8','现场 / 动作'],['sound','#60a5fa','声音'],['time','#f2b53c','计时'],['light','#a78bfa','光影'],['figure','#f87171','人影']];
+    let items = c.genre ? horror : tech;
+    if(c.genre){ const has={}; c.events.forEach(function(e){ has[e.layer]=1; }); items=items.filter(function(x){ return has[x[0]]; }); }
+    lg.innerHTML = items.map(function(x){ return '<span><i style="background:'+x[1]+'"></i>'+x[2]+'</span>'; }).join('');
+  })();
   $('#c-dossier').innerHTML =
     '<div class="ph"><span class="t">现 场 卷 宗</span><span class="d">'+c.no+'</span></div>'+
     '<p class="symptom">'+String(c.symptom).replace(/\n/g,'<br>')+'</p>'+
@@ -1036,6 +1338,11 @@ function renderCase(){
 
   $('#delta').value = S.delta;
   $('#reason').value = S.reason || '';
+  (function(){
+    const sets = c.genre ? [[1000,'+1s'],[4000,'+4s'],[9000,'+9s'],[13000,'+13s']]
+                         : [[60,'+60'],[140,'+140'],[300,'+300'],[600,'+600']];
+    $$('.presets button').forEach(function(b,i){ if(sets[i]){ b.dataset.d=sets[i][0]; b.textContent=sets[i][1]; } });
+  })();
   $('#show-base').checked = S.showBase;
   renderKitReset();
   if(S.picked){
@@ -1047,13 +1354,116 @@ function renderCase(){
   }
 }
 
+/* ---------- 恐怖推理：读故事 → 翻细节 → 指认 → 细思极恐 ---------- */
+function escH(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function openHorror(c){
+  S.hPick = null;
+  renderHorror();
+}
+
+function renderHorror(){
+  const c = S.c;
+  $('#h-no').textContent = c.no + ' · 怪谈志';
+  $('#h-title').textContent = c.title;
+  $('#h-meta').textContent = '难度 ' + (c.difficulty||2) + '/5 · 类型 恐怖推理类 · 细思极恐';
+
+  const paras = String(c.story).split(/\n{2,}/);
+  $('#h-story').innerHTML = '<div class="ph"><span class="t">故 事</span><span class="d">' + c.no + '</span></div>' +
+    '<div class="story">' + paras.map(function(p){ return '<p>' + escH(p) + '</p>'; }).join('') + '</div>';
+
+  // 细节卡（不扣分）
+  const ch = $('#h-clues'); ch.innerHTML = '';
+  c.clues.forEach(function(k, i){
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'clue'; btn.dataset.clue = i;
+    btn.innerHTML = '<div class="t"><span class="kind">' + escH(k.kind) + '</span><span class="nm">' + escH(k.name) + '</span></div>' +
+      '<div class="body">' + escH(k.text) + '</div>';
+    btn.addEventListener('click', function(){
+      btn.classList.toggle('open');
+    });
+    ch.appendChild(btn);
+  });
+
+  // 问题
+  $('#h-q').textContent = c.question.q;
+  const oh = $('#h-opts'); oh.innerHTML = '';
+  c.question.options.forEach(function(o, i){
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'opt'; b.dataset.i = i;
+    b.innerHTML = '<span class="k">' + String.fromCharCode(65 + i) + '</span><span>' + escH(o) + '</span>';
+    b.addEventListener('click', function(){
+      if(S.hDone) return;
+      S.hPick = i;
+      $$('.opt', oh).forEach(function(x){ x.classList.toggle('on', x === b); });
+      $('#h-submit').disabled = false;
+    });
+    oh.appendChild(b);
+  });
+  $('#h-submit').disabled = true;
+  $('#h-submit').textContent = '写下你的判断';
+  $('#h-subhint').textContent = '先别急。读完故事、翻遍细节，再选一个你觉得最像真的解释。';
+  $('#h-reveal').innerHTML = '';
+  S.hDone = false;
+  $('#h-back').onclick = function(){ history.replaceState(null,'','#/'); renderHub(); show('hub'); };
+  $('#h-submit').onclick = submitHorror;
+}
+
+function submitHorror(){
+  if(S.hDone || S.hPick==null) return;
+  const c = S.c;
+  S.hDone = true;
+  const ok = S.hPick === c.question.answer;
+  const score = ok ? 100 : 30;
+  const grade = ok ? 'S' : 'C';
+  const best = bestMap(); const prev = best[c.id];
+  if(!prev || score > prev.score){ best[c.id] = { score: score, grade: grade, ts: Date.now() }; lsSet(K_BEST, best); }
+
+  $$('#h-opts .opt').forEach(function(b){
+    const i = Number(b.dataset.i);
+    b.classList.remove('on');
+    if(i === c.question.answer) b.classList.add('right');
+    if(i === S.hPick && i !== c.question.answer) b.classList.add('wrong');
+  });
+  $('#h-submit').disabled = true;
+  $('#h-submit').textContent = ok ? '猜中了' : '真相不是这个';
+  $('#h-subhint').textContent = ok
+    ? '你看着那个细节，把它读对了。但读对了才更睡不着。'
+    : '差一点。把「真相」读完，再回头看一遍故事。';
+
+  const picked = c.question.options[S.hPick];
+  $('#h-reveal').innerHTML =
+    '<div class="hboil' + (ok ? ' ok' : '') + '">' +
+      '<div class="k">真 相</div>' +
+      '<p class="twist">' + escH(c.truth.twist) + '</p>' +
+      '<p class="why">' + escH(c.truth.why) + '</p>' +
+      (c.question.explain ? '<div class="mine" style="border-color:rgba(242,181,60,.3)"><b>为什么是这里：</b>' + escH(c.question.explain) + '</div>' : '') +
+      '<div class="mine">你的判断：' + escH(picked) + '　·　' + (ok ? '对' : '不对') +
+        '　·　' + c.question.options.length + ' 个说法里，只有一个是那晚真正发生的事。</div>' +
+    '</div>' +
+    '<div class="btnrow">' +
+      '<button id="h-again">重读这一案</button>' +
+      '<button id="h-hub" class="ghost">回案件簿</button>' +
+      '<button id="h-next" class="primary" style="width:auto">下一卷宗 →</button>' +
+    '</div>';
+  $('#h-again').onclick = function(){ openHorror(c); };
+  $('#h-hub').onclick = function(){ history.replaceState(null,'','#/'); renderHub(); show('hub'); };
+  $('#h-next').onclick = function(){
+    const list = allCases().filter(function(x){ try{ normalizeCase(x); return true; }catch(e){ return false; } });
+    const i = list.findIndex(function(x){ return String(x.id)===String(c.id); });
+    const nxt = list[(i+1)%list.length];
+    openCase(nxt.id);
+  };
+  $('#h-reveal').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
 /* ---------- 时间线行渲染 ---------- */
 function renderRows(){
   const host=$('#rows-host'); host.innerHTML='';
   const c=S.c;
   const shiftMarks={}; c._shifted.forEach(function(s){ shiftMarks[s.id]={kind:'shift'}; });
 
-  if(S.showBase) renderRow(host,{ label:'基准 SOP（昨天正常）', sub:'端到端 '+c._base.totalMs+'ms', sim:c._base });
+  if(S.showBase) renderRow(host,{ label: c.genre ? '基准记录（平常那晚）' : '基准 SOP（昨天正常）', sub:'端到端 '+c._base.totalMs+'ms', sim:c._base });
 
   renderRow(host,{ label:'现场观测（案发时）', sub:'端到端 '+c._obs.totalMs+'ms · 指纹 '+c._obs.fingerprint, sim:c._obs, pickable:true, marks:shiftMarks });
 
@@ -1568,6 +1978,38 @@ function randomCase(){
  * 圆桌会议：角色、发言序列、视角切换
  * ================================================================== */
 /* ==================================================================
+ * 角色专属头像（AI 生成插画：逐角色提示词生成，本地裁切 384px webp）
+ * ================================================================== */
+var AV_IMG = {
+  'tech:fe': 'tech-fe.webp', 'tech:gw': 'tech-gw.webp', 'tech:dns': 'tech-dns.webp', 'tech:sec': 'tech-sec.webp',
+  'tech:be': 'tech-be.webp', 'tech:ops': 'tech-ops.webp', 'tech:img': 'tech-img.webp', 'tech:cs': 'tech-cs.webp',
+  'lift-7f:lin': 'lift-7f-lin.webp', 'lift-7f:man': 'lift-7f-man.webp', 'lift-7f:qin': 'lift-7f-qin.webp',
+  'lift-7f:chen': 'lift-7f-chen.webp', 'lift-7f:zhe': 'lift-7f-zhe.webp', 'lift-7f:zhou': 'lift-7f-zhou.webp',
+  'chime-gap:po': 'chime-gap-po.webp', 'chime-gap:jiang': 'chime-gap-jiang.webp', 'chime-gap:yuan': 'chime-gap-yuan.webp',
+  'chime-gap:zhou': 'chime-gap-zhou.webp', 'chime-gap:wang': 'chime-gap-wang.webp', 'chime-gap:chen': 'chime-gap-chen.webp',
+  'marble-upstairs:li': 'marble-upstairs-li.webp', 'marble-upstairs:yu': 'marble-upstairs-yu.webp',
+  'marble-upstairs:wu': 'marble-upstairs-wu.webp', 'marble-upstairs:zhang': 'marble-upstairs-zhang.webp',
+  'marble-upstairs:chen': 'marble-upstairs-chen.webp', 'marble-upstairs:zhao': 'marble-upstairs-zhao.webp'
+};
+var AV_TALK = {
+  'tech:fe': 'tech-fe-talk.webp', 'tech:gw': 'tech-gw-talk.webp', 'tech:dns': 'tech-dns-talk.webp', 'tech:sec': 'tech-sec-talk.webp',
+  'tech:be': 'tech-be-talk.webp', 'tech:ops': 'tech-ops-talk.webp', 'tech:img': 'tech-img-talk.webp', 'tech:cs': 'tech-cs-talk.webp',
+  'lift-7f:lin': 'lift-7f-lin-talk.webp', 'lift-7f:man': 'lift-7f-man-talk.webp', 'lift-7f:qin': 'lift-7f-qin-talk.webp',
+  'lift-7f:chen': 'lift-7f-chen-talk.webp', 'lift-7f:zhe': 'lift-7f-zhe-talk.webp', 'lift-7f:zhou': 'lift-7f-zhou-talk.webp',
+  'chime-gap:po': 'chime-gap-po-talk.webp', 'chime-gap:jiang': 'chime-gap-jiang-talk.webp', 'chime-gap:yuan': 'chime-gap-yuan-talk.webp',
+  'chime-gap:zhou': 'chime-gap-zhou-talk.webp', 'chime-gap:wang': 'chime-gap-wang-talk.webp', 'chime-gap:chen': 'chime-gap-chen-talk.webp',
+  'marble-upstairs:li': 'marble-upstairs-li-talk.webp', 'marble-upstairs:yu': 'marble-upstairs-yu-talk.webp',
+  'marble-upstairs:wu': 'marble-upstairs-wu-talk.webp', 'marble-upstairs:zhang': 'marble-upstairs-zhang-talk.webp',
+  'marble-upstairs:chen': 'marble-upstairs-chen-talk.webp', 'marble-upstairs:zhao': 'marble-upstairs-zhao-talk.webp'
+};
+var AV_BASE = '../assets/avatars/';
+function avImgUrl(key, talk){ return AV_BASE + ((talk && AV_TALK[key]) || AV_IMG[key] || ''); }
+function avDelay(key){ let h = 0; for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) % 97; return (-(h % 70) / 10).toFixed(1); }
+/* 空闲时预取说话帧，首次切图不闪 */
+(function(){ const go = function(){ Object.keys(AV_TALK).forEach(function(k){ const im = new Image(); im.src = AV_BASE + AV_TALK[k]; }); };
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(go, {timeout: 4000}); else setTimeout(go, 1500); })();
+
+/* ==================================================================
  * 角色造型系统：程序化人物头像（纯 SVG，零依赖，可任意换装）
  *   look = { hair, hairColor, skin, cloth, clothColor, glasses, headset, beard }
  * ================================================================== */
@@ -1698,6 +2140,10 @@ function avCloth(style, c, skin) {
 function avatarMarkup(look, opt) {
   opt = opt || {};
   const uid = 'av' + (++_avSeq);
+  if (look && look.art && AV_IMG[look.art]) {
+    return '<defs><clipPath id="' + uid + 'c"><circle cx="50" cy="50" r="50"/></clipPath></defs>' +
+      '<g clip-path="url(#' + uid + 'c)"><image href="' + avImgUrl(look.art, opt.speaking) + '" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid slice"/></g>';
+  }
   const skin = AV_SKINS[look.skin % AV_SKINS.length];
   const skinD = avAdj(skin, -0.16);
   const hair = AV_HAIRS[look.hairColor % AV_HAIRS.length];
@@ -1757,6 +2203,9 @@ function avatarMarkup(look, opt) {
 function avatarSvg(look, opt) {
   opt = opt || {};
   const size = opt.size || 28;
+  if (look && look.art && AV_IMG[look.art]) {
+    return `<img class="avsvg avart avimg${opt.speaking ? ' speaking' : ''}" src="${avImgUrl(look.art, opt.speaking)}" width="${size}" height="${size}" style="--avd:${avDelay(look.art)}s" alt="" decoding="async">`;
+  }
   return `<svg class="avsvg" width="${size}" height="${size}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${avatarMarkup(look, opt)}</svg>`;
 }
 
@@ -1780,6 +2229,14 @@ const AV_LOOKS = {
   'auto-cs1':    { hair: 'beret', hairColor: 1, skin: 0, cloth: 'tee', clothColor: 7, glasses: true, headset: true, beard: false },
 };
 const AV_DEFAULT_LOOK = { hair: 'short', hairColor: 0, skin: 1, cloth: 'hoodie', clothColor: 1, glasses: false, headset: false, beard: false };
+const AV_TECH_ROLES = { fe:1, gw:1, dns:1, sec:1, be:1, ops:1, img:1, cs:1 };
+function avArtKey(caseId, roleId){
+  if(!roleId) return '';
+  const k = String(caseId || '') + ':' + roleId;
+  if(AV_IMG[k]) return k;
+  if(AV_TECH_ROLES[roleId] && AV_IMG['tech:' + roleId]) return 'tech:' + roleId;
+  return '';
+}
 
 /* 运行时造型表（可被用户改）：key 为角色 id，未覆盖的用默认 */
 const AV_STORE_KEY = 'whatifwire.looks.v1';
@@ -1788,7 +2245,11 @@ try { AV_CUSTOM = JSON.parse(localStorage.getItem(AV_STORE_KEY) || '{}') || {}; 
 function avLookOf(r) {
   const id = (r && r.id) || '';
   const base = Object.assign({}, AV_DEFAULT_LOOK, AV_LOOKS[id] || {});
-  return Object.assign(base, AV_CUSTOM[id] || {});
+  const out = Object.assign(base, AV_CUSTOM[id] || {});
+  let cid = '';
+  try { cid = T && T.c ? T.c.id : ''; } catch (e) {}
+  out.art = avArtKey(cid, id);
+  return out;
 }
 function avSaveLook(id, look) {
   AV_CUSTOM[id] = look;
@@ -1868,6 +2329,66 @@ const ROLE_PRESETS = {
     {id:'ops', name:'小何', title:'监控值班', emoji:'🧑‍🚀', layer:'other', stance:'img_resp',
      hand:'LCP 320→921ms；FP 未变；端到端首屏 SLO 未违约。',
      line:'SLO 根本没违约，首屏一直是 286ms。真正变的是 LCP。'}
+  ],
+  'lift-7f':[
+    {id:'lin', name:'林晚', title:'夜班护士', emoji:'👩‍⚕️', layer:'scene', stance:'h3',
+     hand:'我 02:13:00 进梯，按的是 8 楼。7 楼停下那 13 秒，头顶响了一声「咚」——不像是门外传来的。',
+     line:'我没按过 7 楼。可那 13 秒里，我头顶响了一声「咚」——像有人踩到了轿厢上面。'},
+    {id:'man', name:'小满', title:'8 楼夜班', emoji:'🧑‍🎓', layer:'scene', stance:'h3',
+     hand:'我陪她看监控：02:13:13 停 7 楼，13 秒后门合。轿厢里只有她——可镜头只拍轿厢里面，照不到轿顶。',
+     line:'监控里确实只有她。可镜头只拍轿厢里面，顶上有什么，谁都看不见。'},
+    {id:'qin', name:'老秦', title:'电梯维保', emoji:'🧰', layer:'time', stance:'h0',
+     hand:'运行日志：02:13:13 7F 停靠 13 秒，无故障码、无内呼记录；主板复位记录为零。',
+     line:'控制板上没有 7 楼内呼，也没有故障码。主板好好地，凭什么自己停在 7 楼？'},
+    {id:'chen', name:'陈姐', title:'监控室', emoji:'📹', layer:'light', stance:'h2',
+     hand:'7 楼防火门是水泥封死的；电梯层门门缝却有新鲜撬痕，痕在井道那一侧。',
+     line:'7 楼走廊封死了，可层门上有撬痕——还是从井道里侧撬的。有人动过那扇门。'},
+    {id:'zhe', name:'阿哲', title:'夜班保安', emoji:'👮', layer:'figure', stance:'h1',
+     hand:'巡楼时我踩过 7 楼施工层，灰是干的，踩上去留印。8 楼轿顶那枚 43 码鞋印，沾的就是那种灰。',
+     line:'7 楼的灰踩上去会留印。轿顶那枚 43 码鞋印，沾的就是它——有人上去过。'},
+    {id:'zhou', name:'老周', title:'电工', emoji:'🔌', layer:'light', stance:'h0',
+     hand:'停靠期间照明回路没有闪烁，井道照明独立空开，当晚也没跳闸。',
+     line:'电是干净的，灯没闪、空开没跳。主板没理由误停——除非有人从外面按住了它。'}
+  ],
+  'chime-gap':[
+    {id:'po', name:'阿婆', title:'守钟人', emoji:'👵', layer:'time', stance:'h1',
+     hand:'这钟点人：屋里几口人，就敲几下。爷爷走那年亲手把第十三齿锉短了——这话只有我听过。',
+     line:'钟不敲空。多出来的那一下，总得有人站在门口，才数得进去。'},
+    {id:'jiang', name:'老钟匠', title:'修表师傅', emoji:'🛠️', layer:'sound', stance:'h1',
+     hand:'报时轮一共 13 个齿。第 13 齿的齿尖是后锉尖的，磨痕比其余十二个新得多。',
+     line:'轮子有十三个齿，第十三齿的尖是新磨出来的——有人把它重新锉尖了。'},
+    {id:'yuan', name:'阿远', title:'堂弟', emoji:'🧑‍🎓', layer:'figure', stance:'h3',
+     hand:'我站在堂屋门口。第十三响的时候，门是关着的、风停了，可桌上的蜡烛还晃了一下。',
+     line:'门窗都关着，风也停了，可蜡烛还在晃。像有人从门口走过去。'},
+    {id:'zhou', name:'小周', title:'录音师', emoji:'🎙️', layer:'sound', stance:'h1',
+     hand:'录音：第 7 响后静默 9.0 秒，比往年都长；第 13 响比前十二响轻，尾音反而更长，像从门外飘进来。',
+     line:'第 7 响之后空了 9 秒。第十三响轻得不像钟里敲出来的——倒像门外有人应了一声。'},
+    {id:'wang', name:'王伯', title:'邻居', emoji:'🧔', layer:'scene', stance:'h0',
+     hand:'我听了这钟四十年：昨晚 35 秒，那晚 39 秒；齿轮咬死的东西，不会多转一格。',
+     line:'我听了四十年，齿轮咬死的东西坏不到多敲一下。别拿老化来搪塞。'},
+    {id:'chen', name:'老陈', title:'村电工', emoji:'🧑‍🔧', layer:'light', stance:'h1',
+     hand:'电表 23:15 无波动；驱动摆锤的只有一组线圈，那晚没有跳闸、没有虚接。',
+     line:'电表没动、线圈没虚接。要响十三下，只能是轮子里本来就多着一个齿。'}
+  ],
+  'marble-upstairs':[
+    {id:'li', name:'李晓', title:'502 妈妈', emoji:'👩', layer:'scene', stance:'h1',
+     hand:'每晚 00:08 我都被吵醒，从睁眼到推开儿童房门是 12.7 秒。那晚也是 12.7 秒，一秒不多。',
+     line:'我每晚都数着时间去看他，12.7 秒，那晚也一样。推门时他正仰头看天花板。'},
+    {id:'yu', name:'小宇', title:'502 孩子', emoji:'🧒', layer:'figure', stance:'h2',
+     hand:'楼上哥哥每晚滚弹珠，滚到墙角就捡走。那晚他说：今天滚到我们床上了。',
+     line:'妈妈，楼上哥哥说，今天滚到我们床上了。'},
+    {id:'wu', name:'老吴', title:'物业', emoji:'🧔', layer:'time', stance:'h0',
+     hand:'602 空了六年：门锁锈死、水电归零、屋里灰层平整无脚印。单元门禁 00:07 前后无人进出。',
+     line:'602 六年没人住，门都锈死了。可声音总得有个出处吧？'},
+    {id:'zhang', name:'张婶', title:'402 邻居', emoji:'👵', layer:'sound', stance:'h2',
+     hand:'我住 402，头顶从来不响弹珠；只有 502 的头顶才响。那晚我这边听了 41 秒，比平时长 13 秒。',
+     line:'我住楼下什么都听不见，只有 502 头顶响——那东西不在 502 下面。'},
+    {id:'chen', name:'老陈', title:'水电工', emoji:'🧑‍🔧', layer:'light', stance:'h2',
+     hand:'声源仪：声从 502 儿童房正上方 30 厘米处来，不在 602 地面。预制板之间是 40 厘米空腔。',
+     line:'声源不在 602 地面，在她家天花板正上方 30 厘米——板缝里。水锤可没这么均匀。'},
+    {id:'zhao', name:'小赵', title:'保安', emoji:'👮', layer:'scene', stance:'h1',
+     hand:'6 楼走廊监控：00:07 前后没人上过六楼；602 门磁从未触发，门锁锈死没动过。',
+     line:'没人上过六楼。那声音不是从六楼来的——它一直就在五楼。'}
   ]
 };
 
@@ -1899,14 +2420,34 @@ function autoRoles(c){
   return roles.slice(0,7);
 }
 
-const T={ c:null, roles:[], seq:[], i:-1, log:[], auto:false, timer:null, persp:'god', vote:null, speaking:null, votes:null };
+function speakMsFor(c){
+  const d=Number(c && c.difficulty)||1;
+  return d<=1?60000:(d===2?75000:90000);
+}
+const T={ c:null, roles:[], seq:[], i:-1, log:[], auto:false, timer:null, persp:'god', vote:null, speaking:null, votes:null, until:0 };
 const AV={'小林':'林','阿May':'M','老周':'周','小陈':'陈','老K':'K','小何':'何','小蔡':'蔡','小满':'满'};
 const avOf = function(r){ return AV[r.name] || String(r.name||'?').slice(0,1); };
 const role = function(id){ return T.roles.find(function(r){ return r.id===id; }) || {id:id,name:'?',title:'',av:'?',layer:'other'}; };
 
+/* 恐怖推理类：投票选项 id 统一为 h0/h1/…，与问题选项一一对应 */
+function hCands(c){ return (c.question.options||[]).map(function(t,i){ return { id:'h'+i, label:t }; }); }
+function hPickLabel(c,id){
+  const i = Number(String(id).replace(/^h/,''));
+  return (c.question && c.question.options && isFinite(i) && c.question.options[i] != null) ? c.question.options[i] : String(id);
+}
+function hTruthId(c){ return 'h'+c.question.answer; }
+
 function buildSeq(c, roles){
   const seq=[];
-  seq.push({ k:'narrate', phase:'卷宗', text:'现在开庭。'+c.no+'「'+c.title+'」——基准 '+c._base.totalMs+'ms，现场 '+c._obs.totalMs+'ms。各位只讲自己手上的数据，不许编。' });
+  if(c.kind==='horror'){
+    seq.push({ k:'narrate', phase:'卷宗', text:'现在开庭。'+c.no+'「'+c.title+'」——先听故事，再听各位手上的那一段。每人只说自己看到、听到的，不许编。每人发言限时 '+Math.round(speakMsFor(c)/1000)+' 秒。' });
+    seq.push({ k:'deal', phase:'搜证', text:'发牌：'+roles.length+' 名当事人，每人一张私密线索牌，只有本人能看。可以切视角看别人的牌。' });
+    roles.forEach(function(r){ seq.push({ k:'speak', phase:'发言', roleId:r.id, text:r.line }); });
+    seq.push({ k:'vote', phase:'投票', text:'投票：真相是哪一个？' });
+    seq.push({ k:'reveal', phase:'揭晓', text:'' });
+    return seq;
+  }
+  seq.push({ k:'narrate', phase:'卷宗', text:'现在开庭。'+c.no+'「'+c.title+'」——基准 '+c._base.totalMs+'ms，现场 '+c._obs.totalMs+'ms。各位只讲自己手上的数据，不许编。每人发言限时 '+Math.round(speakMsFor(c)/1000)+' 秒。' });
   seq.push({ k:'deal', phase:'搜证', text:'发牌：'+roles.length+' 名当事人，每人一份私密手牌，只有本人能看。可以切视角看别人的牌。' });
   roles.forEach(function(r){ seq.push({ k:'speak', phase:'发言', roleId:r.id, text:r.line }); });
   seq.push({ k:'vote', phase:'投票', text:'投票指认：谁被多加了时间？' });
@@ -1916,12 +2457,21 @@ function buildSeq(c, roles){
 
 function fillTableCaseSel(activeId){
   const sel=$('#rt-case'); sel.innerHTML='';
+  const groups=[{t:'技术排障', items:[]},{t:'恐怖推理类', items:[]}];
   allCases().forEach(function(raw){
     let ok=true; try{ normalizeCase(raw); }catch(e){ ok=false; }
     if(!ok) return;
-    const o=document.createElement('option'); o.value=raw.id; o.textContent=(raw.no?raw.no+' · ':'')+(raw.title||raw.id);
-    if(String(raw.id)===String(activeId)) o.selected=true;
-    sel.appendChild(o);
+    groups[raw.genre==='恐怖推理类'?1:0].items.push(raw);
+  });
+  groups.forEach(function(g){
+    if(!g.items.length) return;
+    const pg=document.createElement('optgroup'); pg.label=g.t;
+    g.items.forEach(function(raw){
+      const o=document.createElement('option'); o.value=raw.id; o.textContent=(raw.no?raw.no+' · ':'')+(raw.title||raw.id);
+      if(String(raw.id)===String(activeId)) o.selected=true;
+      pg.appendChild(o);
+    });
+    sel.appendChild(pg);
   });
 }
 function fillPerspSel(){
@@ -1941,7 +2491,7 @@ function startTable(caseId){
   T.c=c;
   T.roles=(ROLE_PRESETS[c.id]?ROLE_PRESETS[c.id]:autoRoles(c)).map(function(r,i){ return Object.assign({layer:'other'},r,{seat:i}); });
   T.seq=buildSeq(c,T.roles);
-  T.i=-1; T.log=[]; T.persp='god'; T.vote=null; T.speaking=null; T.votes=null; stopAuto();
+  T.i=-1; T.log=[]; T.persp=(FP.on && T.roles.length)?T.roles[0].id:'god'; T.vote=null; T.speaking=null; T.votes=null; T.until=0; stopAuto();
   if(location.hash!=='#/table/'+c.id){ try{ history.replaceState(null,'','#/table/'+c.id); }catch(e){} }
   show('table');
   $('#rt-title').textContent=c.title;
@@ -1958,8 +2508,40 @@ function startTable(caseId){
   renderTableViews();
 }
 
+let FP = { on:true };
+function fpTableHtml(){
+  const n=T.roles.length; if(!n) return '';
+  const meIdx=Math.max(0, T.roles.findIndex(function(r){ return r.id===T.persp; }));
+  const me=T.roles[meIdx];
+  let seats='';
+  for(let k=1;k<n;k++){
+    const r=T.roles[(meIdx+k)%n];
+    const p=[[11,128],[22,228],[50,268],[78,228],[89,128]][Math.min(4,Math.max(0,k-1))];
+    const speaking=T.speaking===r.id;
+    seats+='<div class="fpseat'+(speaking?' speak':'')+'" data-rid="'+r.id+'" style="left:'+p[0]+'%;bottom:'+p[1]+'px;--avd:'+avDelay(r.id)+'s">'+
+      '<div class="av">'+avatarSvg(avLookOf(r),{size:56,speaking:speaking,bg:LAYER_BG[r.layer]||LAYER_BG.other})+'</div>'+
+      '<div class="fpwave" aria-hidden="true"><i></i><i></i><i></i><i></i></div>'+
+      '<div class="nm">'+r.name+'</div>'+
+      '<div class="rl">'+r.title+'</div></div>';
+  }
+  const st=T.i>=0?T.seq[T.i]:null;
+  const phase=st?st.phase:'未开庭';
+  const meSpeak=T.speaking===me.id;
+  return '<div class="fpstage'+(T.speaking?' zoom':'')+'">'+
+    '<div class="fpwall"><div class="fpwin"></div></div><div class="fptable"></div>'+
+    '<div class="fphub"><b>'+phase+'</b><small>'+(T.i>=0?(T.i+1):0)+' / '+T.seq.length+' 幕</small></div>'+
+    seats+
+    '<div class="fpme'+(meSpeak?' speaking':'')+'" id="fpme" role="button" tabindex="0" title="点击展开 / 收起你的剧本">'+
+      '<div class="hd"><span class="meav" aria-hidden="true" style="--avd:'+avDelay(me.id)+'s">'+avatarSvg(avLookOf(me),{size:26,speaking:meSpeak})+'</span><b>'+me.name+'</b><span>'+me.title+'</span><span class="mywave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="pov">'+(meSpeak?'轮到你发言':'第一人称 · 你的剧本')+'</span></div>'+
+      '<div class="txt">'+me.hand+'</div>'+
+      '<div class="more">点击卡片展开完整剧本</div>'+
+    '</div>'+
+  '</div>';
+}
+
 function renderTableViews(){
-  $('#rt-svg').innerHTML=seatsSvg();
+  const fpbtn=$('#rt-fpmode'); if(fpbtn) fpbtn.textContent='视角：'+(FP.on?'第一人称':'俯瞰');
+  $('#rt-svg').innerHTML=FP.on?fpTableHtml():seatsSvg();
   $('#rt-hands').innerHTML=handsHtml();
   $('#rt-handwho').textContent = T.persp==='god' ? '· 上帝视角' : ('· 你正以「'+role(T.persp).name+' '+role(T.persp).title+'」的身份');
   $$('#rt-steps .s').forEach(function(el){
@@ -1972,7 +2554,8 @@ function renderTableViews(){
 }
 
 /* —— 圆桌场景：会议室 + 桌上物件 + 人物头像 —— */
-const LAYER_BG = { dns:'#41301a', tcp:'#1a3654', tls:'#2e254c', http:'#402c17', render:'#1c3d37', other:'#26314a' };
+const LAYER_BG = { dns:'#41301a', tcp:'#1a3654', tls:'#2e254c', http:'#402c17', render:'#1c3d37', other:'#26314a',
+  scene:'#243243', sound:'#17304d', time:'#41301a', light:'#2e254c', figure:'#4a1f24' };
 
 function deskItem(ix, iy, r, speaking){
   let out='<g transform="translate('+ix.toFixed(1)+','+iy.toFixed(1)+')">';
@@ -2134,7 +2717,16 @@ function lkCommit(){
 function renderLookModal(){
   if(!LK.rid) return;
   const lk=LK.look;
+  const isArt = !!(lk.art && AV_IMG[lk.art]);
   $('#lk-prev').innerHTML=avatarSvg(lk,{size:150, speaking:T.speaking===LK.rid});
+  const form=$('#lk-form'), foot=$('#lk-foot'), note=$('#lk-artnote'), hint=$('#lk-hint');
+  if(form) form.style.display = isArt ? 'none' : '';
+  if(foot) foot.style.display = isArt ? 'none' : '';
+  if(note) note.hidden = !isArt;
+  if(hint) hint.textContent = isArt
+    ? '专属头像 · 由角色性格单独设定；点击圆桌上其他座位可查看别人的头像。'
+    : '点圆桌上的任意座位就能打开这里。发型、颜色、衣服和配饰都可以换，改完马上戴上，只保存在你本机。';
+  if(isArt) return;
   function chips(host, list, key){
     const h=$(host); h.innerHTML='';
     list.forEach(function(it){
@@ -2188,6 +2780,7 @@ function enterStep(i){
   T.i=i;
   const st=T.seq[i];
   T.speaking = st.k==='speak' ? st.roleId : null;
+  T.until = st.k==='speak' ? Date.now()+speakMsFor(T.c) : 0;
   if(st.k==='narrate'||st.k==='deal'){ pushLog('法官', st.text, true); bubble('法官', st.text); }
   if(st.k==='speak'){ const r=role(st.roleId); pushLog(r.name+'（'+r.title+'）', st.text, false); bubble(avOf(r)+' '+r.name+' · '+r.title, st.text); }
   if(st.k==='vote'){ pushLog('法官', '投票开始。', true); bubble('法官', '投票：'+st.text); }
@@ -2210,11 +2803,31 @@ function nextStep(){
   enterStep(T.i+1);
 }
 
+function tickTableClock(){
+  const el=$('#rt-clock'), cur=T.i>=0?T.seq[T.i]:null;
+  if(!el) return;
+  if(!T.c || !cur || cur.k!=='speak' || !T.until || $('#v-table').hidden){ el.hidden=true; return; }
+  const left=Math.max(0,T.until-Date.now());
+  const ms=speakMsFor(T.c);
+  el.hidden=false;
+  el.classList.toggle('low', left<=10000);
+  const b=el.querySelector('b'), i=el.querySelector('i');
+  if(b) b.textContent = left<=0 ? '时间到' : '发言 ' + String(Math.ceil(left/1000)).padStart(2,'0') + 's';
+  if(i) i.style.width = Math.max(0,Math.min(100,left/ms*100)) + '%';
+  if(left<=0 && cur.k==='speak'){
+    T.until=0;
+    toast('发言时间到，自动进入下一位');
+    nextStep();
+  }
+}
+setInterval(tickTableClock, 250);
+
 function finalVotes(){
+  const right = T.c.kind==='horror' ? hTruthId(T.c) : T.c.incident.event;
   return T.roles.map(function(r){
     let pick=r.stance;
     if(r.id===T.persp && T.vote) pick=T.vote;
-    return { r:r, pick:pick, ok:pick===T.c.incident.event };
+    return { r:r, pick:pick, ok:pick===right };
   });
 }
 
@@ -2227,9 +2840,22 @@ function renderVote(){
       box.innerHTML='<p class="hint" style="margin:10px 0 0">当前是上帝视角，不能投票。点「下一步」直接揭晓；想投票就在右上角切到某个角色。</p>';
       return;
     }
+    const me=role(T.persp);
+    if(T.c.kind==='horror'){
+      const hc=hCands(T.c);
+      box.innerHTML='<div class="fieldq" style="margin-top:12px">你正以「'+me.name+' · '+me.title+'」的身份投票：'+T.c.question.q+'</div><div class="opts" id="rt-opts">'+
+        hc.map(function(o){
+          return '<button type="button" class="opt'+(T.vote===o.id?' on':'')+'" data-e="'+o.id+'"><span class="k">?</span><span>'+o.label+'</span></button>';
+        }).join('')+'</div>'+
+        (T.vote?'<p class="hint" style="margin:9px 0 0">已投：'+hPickLabel(T.c,T.vote)+'。按「下一步」揭晓。</p>'
+               :'<p class="hint" style="margin:9px 0 0">投完票才能揭晓。你的这一票，会替换该角色原本会投的那个选项。</p>');
+      $$('#rt-opts .opt').forEach(function(b){
+        b.addEventListener('click', function(){ T.vote=b.dataset.e; $('#rt-next').disabled=false; renderVote(); });
+      });
+      return;
+    }
     const cands=[]; T.roles.forEach(function(r){ if(cands.indexOf(r.stance)<0) cands.push(r.stance); });
     if(cands.length<2) cands.push(T.c.incident.event);
-    const me=role(T.persp);
     box.innerHTML='<div class="fieldq" style="margin-top:12px">你正以「'+me.name+' · '+me.title+'」的身份投票：指认哪个环节被加了时间？</div><div class="opts" id="rt-opts">'+
       cands.map(function(id){
         const e=T.c._base.events.find(function(x){ return x.id===id; })||{label:id};
@@ -2243,9 +2869,28 @@ function renderVote(){
     return;
   }
   // reveal
-  const c=T.c, inc=c.incident;
-  const truthEv=c._base.events.find(function(e){ return e.id===inc.event; })||{label:inc.event};
+  const c=T.c;
   const vs=T.votes||finalVotes();
+  if(c.kind==='horror'){
+    const right=vs.filter(function(v){ return v.ok; }).length;
+    const my=vs.find(function(v){ return v.r.id===T.persp; });
+    let mineH='';
+    if(my) mineH='你（'+my.r.name+'）的票：'+hPickLabel(c,my.pick)+' —— '+(my.ok?'<span style="color:#8ff0c9">选对了</span>':'<span style="color:#ffab9f">选错了</span>')+'。';
+    box.innerHTML='<div class="rt-truth">'+
+      '<div class="tk">真 相</div>'+
+      '<div class="tv">'+c.truth.twist+'</div>'+
+      '<p style="white-space:pre-wrap">'+c.truth.why+'</p>'+
+      (c.question.explain?'<p style="color:#9fb3c8">'+c.question.explain+'</p>':'')+
+      '<div class="vrow">'+vs.map(function(v){
+          return '<span class="vt '+(v.ok?'ok':'no')+'">'+avOf(v.r)+' '+v.r.name+' → '+hPickLabel(c,v.pick)+(v.ok?' ✓':' ✗')+'</span>';
+        }).join('')+'</div>'+
+      '<p class="hint" style="margin:0">'+right+' / '+vs.length+' 人选对。'+(mineH?'<br>'+mineH:'')+'</p>'+
+    '</div>';
+    $('#rt-next').disabled=true;
+    return;
+  }
+  const inc=c.incident;
+  const truthEv=c._base.events.find(function(e){ return e.id===inc.event; })||{label:inc.event};
   const right=vs.filter(function(v){ return v.ok; }).length;
   const my=vs.find(function(v){ return v.r.id===T.persp; });
   let mineTxt='';
@@ -2324,13 +2969,27 @@ function init(){
   $('#rt-auto').addEventListener('click', function(){ if(T.auto) stopAuto(); else startAuto(); });
   $('#rt-reset').addEventListener('click', resetTable);
   $('#rt-svg').addEventListener('click', function(e){
+    const card=e.target.closest ? e.target.closest('.fpme') : null;
+    if(card){ card.classList.toggle('open'); return; }
     const g=e.target.closest ? e.target.closest('.seat') : null;
     if(g && g.dataset.rid) openLookModal(g.dataset.rid);
+    const f=e.target.closest ? e.target.closest('.fpseat') : null;
+    if(f && f.dataset.rid) openLookModal(f.dataset.rid);
+  });
+  $('#rt-fpmode').addEventListener('click', function(){
+    FP.on=!FP.on;
+    if(FP.on && T.persp==='god' && T.roles.length){ T.persp=T.roles[0].id; fillPerspSel(); }
+    renderTableViews(); renderVote();
+    const st=T.i>=0?T.seq[T.i]:null;
+    $('#rt-next').disabled = !!(st && st.k==='vote' && T.persp!=='god' && !T.vote) || T.i>=T.seq.length-1;
+    toast(FP.on?'已切到第一人称——你的剧本在桌沿那张卡片里':'已切回俯瞰视角');
   });
   $('#rt-shuffle').addEventListener('click', function(){
     if(!T.roles.length) return;
-    T.roles.forEach(function(r){ avSaveLook(r.id, avRandomLook()); });
-    renderTableViews(); toast('全员换装了——点任意座位可单独再调');
+    let n=0;
+    T.roles.forEach(function(r){ if(!avArtKey(T.c&&T.c.id, r.id)){ avSaveLook(r.id, avRandomLook()); n++; } });
+    if(!n){ toast('这局角色都用了专属头像，不能再随机换装'); return; }
+    renderTableViews(); toast('已给 '+n+' 位可换装角色换了造型——点座位还能单个调');
   });
   $('#lk-close').addEventListener('click', closeLookModal);
   $('#look-modal').addEventListener('click', function(e){ if(e.target===$('#look-modal')) closeLookModal(); });

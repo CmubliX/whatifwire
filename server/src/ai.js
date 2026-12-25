@@ -13,14 +13,16 @@ export function readAiConfig(env = process.env) {
     visionModel: env.WW_AI_VISION_MODEL || env.WW_AI_MODEL || 'gpt-4o-mini',
     dailyLimit: Math.max(1, Number(env.WW_AI_DAILY_LIMIT) || 100),
     timeoutMs: Math.max(5000, Number(env.WW_AI_TIMEOUT_MS) || 45000),
+    botTimeoutMs: Math.max(200, Number(env.WW_AI_BOT_TIMEOUT_MS) || 6000),
+    asrModel: env.WW_AI_ASR_MODEL || 'gpt-4o-mini-transcribe',
   };
 }
 
 export function aiStatus(ai) {
-  return { configured: !!ai.key, model: ai.key ? ai.model : null, base: ai.key ? ai.base : null, dailyLimit: ai.dailyLimit };
+  return { configured: !!ai.key, model: ai.key ? ai.model : null, asrModel: ai.key ? (ai.asrModel || null) : null, base: ai.key ? ai.base : null, dailyLimit: ai.dailyLimit };
 }
 
-async function callModel(ai, { messages, model, maxTokens = 700, temperature = 0.3 }) {
+async function callModel(ai, { messages, model, maxTokens = 700, temperature = 0.3, timeoutMs }) {
   if (!ai.key) {
     return {
       status: 503,
@@ -31,7 +33,7 @@ async function callModel(ai, { messages, model, maxTokens = 700, temperature = 0
     };
   }
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), ai.timeoutMs);
+  const timer = setTimeout(() => ctrl.abort(), Number(timeoutMs) > 0 ? Number(timeoutMs) : ai.timeoutMs);
   try {
     const r = await fetch(ai.base + '/chat/completions', {
       method: 'POST',
@@ -150,4 +152,154 @@ export async function grade({ ai, db, sid, body }) {
   return { status: 200, body: { ok: true, raw, parsed, model: r.body.model, usage: r.body.usage } };
 }
 
+const MAX_AUDIO_BYTES = 2 * 1024 * 1024;
+
+/** POST /api/v1/ai/transcribe —— 玩家自由发言的语音转写代理（音频只在内存里转发，不落盘） */
+export async function transcribe({ ai, db, sid, body }) {
+  const b = body || {};
+  const dataUrl = typeof b.audio === 'string' ? b.audio : '';
+  const m = /^data:(audio\/[a-z0-9.+-]+)(?:;[a-z0-9=._-]+)*;base64,([A-Za-z0-9+/=]+)$/i.exec(dataUrl);
+  if (!m) return { status: 400, body: { ok: false, error: 'BAD_AUDIO', message: '需要 data:audio/webm;base64,… 格式的音频' } };
+  const mime = m[1].toLowerCase();
+  let buf;
+  try { buf = Buffer.from(m[2], 'base64'); } catch { buf = null; }
+  if (!buf || !buf.length) return { status: 400, body: { ok: false, error: 'EMPTY_AUDIO', message: '音频是空的' } };
+  if (buf.length > MAX_AUDIO_BYTES) return { status: 413, body: { ok: false, error: 'AUDIO_TOO_LARGE', message: '录音太长或太大（上限 2MB，约 20 秒）' } };
+  if (!ai.key) {
+    return {
+      status: 503,
+      body: {
+        ok: false, error: 'AI_NOT_CONFIGURED',
+        message: '服务端未配置语音转写（设置 WW_AI_KEY，可选 WW_AI_ASR_MODEL）再重启；也可以先手动输入文字发言。',
+      },
+    };
+  }
+  const ext = /webm/.test(mime) ? 'webm' : /mp4|m4a/.test(mime) ? 'mp4' : /mpeg|mp3/.test(mime) ? 'mp3' : /ogg/.test(mime) ? 'ogg' : /wav/.test(mime) ? 'wav' : 'webm';
+  const model = b.model && typeof b.model === 'string' && b.model.length < 60 ? b.model : (ai.asrModel || 'gpt-4o-mini-transcribe');
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), Number(ai.timeoutMs) > 0 ? Number(ai.timeoutMs) : ai.timeoutMs);
+  try {
+    const form = new FormData();
+    form.append('file', new Blob([buf], { type: mime }), 'voice.' + ext);
+    form.append('model', model);
+    form.append('language', 'zh');
+    form.append('response_format', 'json');
+    const r = await fetch(ai.base + '/audio/transcriptions', {
+      method: 'POST',
+      headers: { authorization: 'Bearer ' + ai.key },
+      body: form,
+      signal: ctrl.signal,
+    });
+    const txt = await r.text();
+    let data = null;
+    try { data = JSON.parse(txt); } catch { /* 上游返回非 JSON */ }
+    if (!r.ok) {
+      const detail = (data && data.error && data.error.message) ? data.error.message : txt;
+      db.recordAi(sid, 'transcribe', false, 0);
+      return { status: 502, body: { ok: false, error: 'AI_UPSTREAM', message: '语音识别返回 ' + r.status + '：' + String(detail).slice(0, 200) } };
+    }
+    const text = String((data && data.text) || '').trim();
+    if (!text) {
+      db.recordAi(sid, 'transcribe', false, 0);
+      return { status: 200, body: { ok: false, error: 'ASR_EMPTY', message: '没听清这一句，再说一次，或直接输入文字。' } };
+    }
+    db.recordAi(sid, 'transcribe', true, 0);
+    return { status: 200, body: { ok: true, text: text.slice(0, 300), model: (data && data.model) || model } };
+  } catch (e) {
+    const aborted = e && (e.name === 'AbortError' || e.code === 'ABORT_ERR');
+    db.recordAi(sid, 'transcribe', false, 0);
+    return { status: aborted ? 504 : 502, body: { ok: false, error: aborted ? 'AI_TIMEOUT' : 'AI_FETCH_FAILED', message: aborted ? '语音识别超时，再试一次或直接输入文字。' : '访问语音识别接口失败：' + String(e && e.message).slice(0, 160) } };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export { callModel };
+
+/* ---------- B 档：空席机器人补位发言 ---------- */
+
+const BOT_MAX_CHARS = 45;
+const BOT_BANNED = /真相|凶手|幕后|就是它|一定是|肯定是|绝对是|正确答案/;
+const BOT_PREFIX = /^(?:结果|结论|答案|台词|发言|旁白)\s*[:：]\s*/;
+
+/**
+ * 构造机器人发言的提示词。只接收「公开案情 + 自己手牌 + 前面已公开的发言」，
+ * 真凶、额外毫秒、他人手牌在函数签名层面就进不来。
+ */
+export function botMessages({ caseInfo, role, priorLines }) {
+  const horror = caseInfo && caseInfo.kind === 'horror';
+  const sys = [
+    '你在多人推理桌游《断线侦探社》的圆桌会议里扮演一名当事人，现在轮到你发言。',
+    '只输出这一句台词本身，不要前缀、引号、Markdown、括号说明或解释。',
+    '硬性要求：',
+    '1. 只说一句话，中文口语，最多 45 个字，像围坐在桌边说话。',
+    horror
+      ? '2. 必须引用你手牌里的一个具体细节或数字（如 13 秒、43 码、602 室），不能只讲空话。'
+      : '2. 必须引用你手牌里的至少一个具体数字（带 ms 或「毫秒」），不能只讲空话。',
+    horror
+      ? '3. 只能使用你的手牌和下方故事里的信息，不要编造其他细节，不要提毫秒、时间线、延迟。'
+      : '3. 只能使用你的手牌和下方公开案情里的信息，不要编造其他组件的数据。',
+    '4. 不要点名谁是幕后原因，不要下结论，不要替其他玩家做判断，不要复述真相。',
+    '5. 可以表达你的困惑或对自己那一段的观察，但不要长篇推理，也不要连续提问。',
+  ].join('\n');
+  const prior = (priorLines || []).slice(-6).map((l) => '- ' + l.name + '：' + String(l.text || '').slice(0, 70));
+  const publicInfo = horror
+    ? ['【公开故事】', caseInfo.no + '「' + caseInfo.title + '」', String(caseInfo.story || caseInfo.symptom || '').slice(0, 900)]
+    : ['【公开案情】', caseInfo.no + '「' + caseInfo.title + '」', String(caseInfo.symptom || '').slice(0, 300), '基准总耗时 ' + caseInfo.baseMs + 'ms，现场总耗时 ' + caseInfo.obsMs + 'ms。'];
+  const user = [
+    ...publicInfo,
+    prior.length ? '\n【前面已经公开的发言】\n' + prior.join('\n') : '',
+    '\n【你的角色与手牌（只有你自己知道）】',
+    '你是「' + role.name + '」（' + role.title + '）。',
+    '手牌：' + String(role.hand || '').slice(0, 400),
+    horror
+      ? '\n现在请说出你这一句台词（≤45 字，必须引用手牌里的一个细节或数字）：'
+      : '\n现在请说出你这一句台词（≤45 字，必须引用手牌里的一个数字）：',
+  ].filter(Boolean).join('\n');
+  return [
+    { role: 'system', content: sys },
+    { role: 'user', content: user },
+  ];
+}
+
+/** 校验并清理模型输出；不合规返回 null（调用方回退到预设台词） */
+export function cleanBotLine(raw, role, opts) {
+  let t = String(raw == null ? '' : raw).replace(/\r/g, '').split('\n').map((x) => x.trim()).filter(Boolean)[0] || '';
+  t = t.replace(/^```[a-z]*\s*/i, '').replace(/```$/, '').trim();
+  t = t.replace(/^[-*•]\s+/, '').replace(/^[0-9]+[.、)]\s*/, '');
+  const name = String(role.name || '');
+  const title = String(role.title || '');
+  if (name || title) {
+    const re = new RegExp('^(?:' + [name, title].filter(Boolean).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?:\\s*[（(][^）)]*[）)])?\\s*[:：]\\s*');
+    t = t.replace(re, '');
+  }
+  t = t.replace(BOT_PREFIX, '').trim();
+  t = t.replace(/^["'“‘「『]+/, '').replace(/["'”’」』]+$/, '').trim();
+  if (!t) return null;
+  if (BOT_BANNED.test(t)) return null;
+  // 只保留到第一个完整句子，避免模型塞进第二句
+  const firstStop = t.search(/[。！？!?]/);
+  if (firstStop > 0) t = t.slice(0, firstStop + 1);
+  if (t.length > BOT_MAX_CHARS) return null;
+  if (opts && opts.kind === 'horror') return t;
+  const nums = (String(role.hand || '').match(/\d{2,}/g) || []);
+  if (!nums.length) return null;
+  if (!nums.some((n) => t.includes(n))) return null;
+  return t;
+}
+
+/** 让机器人根据自己手牌说一句；失败/超时/不合规都返回 ok:false，由房间回退预设台词 */
+export async function botLine(ai, { caseInfo, role, priorLines, timeoutMs }) {
+  if (!ai || !ai.key) return { ok: false, reason: 'NO_KEY' };
+  const messages = botMessages({ caseInfo, role, priorLines });
+  const r = await callModel(ai, {
+    messages, model: ai.model,
+    maxTokens: 90, temperature: 0.7,
+    timeoutMs: Number(timeoutMs) > 0 ? Number(timeoutMs) : ai.botTimeoutMs,
+  });
+  if (r.status !== 200) return { ok: false, reason: (r.body && r.body.error) || 'UPSTREAM' };
+  const text = cleanBotLine(r.body.content, role, caseInfo);
+  if (!text) return { ok: false, reason: 'NONCOMPLIANT' };
+  return { ok: true, text, model: r.body.model, usage: r.body.usage || null };
+}
+
